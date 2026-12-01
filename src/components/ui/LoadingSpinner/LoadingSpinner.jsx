@@ -1,12 +1,5 @@
-/**
- * @file LoadingSpinner.jsx
- * @description Komponent interfejsu użytkownika LoadingSpinner.
- */
-
-// === IMPORTY I ZALEŻNOŚCI ===
 import './LoadingSpinner.css';
 
-// === STAŁE I ETYKIETY JĘZYKOWE ===
 /**
  * Spinner ładowania w stylu MAQ (identyczny z /welcome).
  *
@@ -15,16 +8,12 @@ import './LoadingSpinner.css';
  * @param {'sm' | 'md' | 'lg'} [props.size='md']
  * @param {string} [props.className]
  */
-
-// === GŁÓWNY KOMPONENT WIDOKU ===
 export default function LoadingSpinner({
   label = 'Ładowanie…',
   size = 'md',
   className = '',
 }) {
-
-// === RENDEROWANIE WIDOKU ===
-return (
+  return (
     <div
       className={['maq-loading-spinner-container', `maq-loading-spinner-container--${size}`, className]
         .filter(Boolean)

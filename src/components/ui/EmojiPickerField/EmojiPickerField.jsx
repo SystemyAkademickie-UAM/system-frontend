@@ -1,15 +1,8 @@
-/**
- * @file EmojiPickerField.jsx
- * @description Komponent interfejsu użytkownika EmojiPickerField.
- */
-
-// === IMPORTY I ZALEŻNOŚCI ===
 import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import 'unicode-emoji-picker';
 import './EmojiPickerField.css';
 
-// === STAŁE I ETYKIETY JĘZYKOWE ===
 /**
  * Pole wyboru emoji (ten sam wzorzec co w ustawieniach waluty grupy).
  *
@@ -21,8 +14,6 @@ import './EmojiPickerField.css';
  * @param {string} [props.ariaLabel]
  * @param {string} [props.className]
  */
-
-// === GŁÓWNY KOMPONENT WIDOKU ===
 export default function EmojiPickerField({
   value,
   onChange,
@@ -32,8 +23,7 @@ export default function EmojiPickerField({
   className = '',
 }) {
   const [isOpen, setIsOpen] = useState(false);
-
-const displayEmoji = value?.trim() || defaultEmoji;
+  const displayEmoji = value?.trim() || defaultEmoji;
 
   const onPickerMounted = useCallback((picker) => {
     if (!picker) {
@@ -58,6 +48,7 @@ const displayEmoji = value?.trim() || defaultEmoji;
           flagsElement.classList.add('group--flags');
         }
       } catch {
+        // ignore
       }
     }
 
@@ -67,7 +58,6 @@ const displayEmoji = value?.trim() || defaultEmoji;
     });
   }, [onChange]);
 
-// === RENDEROWANIE WIDOKU ===
   return (
     <div className={['maq-emoji-picker-field', className].filter(Boolean).join(' ')}>
       {label ? (

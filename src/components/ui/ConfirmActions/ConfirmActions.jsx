@@ -1,13 +1,6 @@
-/**
- * @file ConfirmActions.jsx
- * @description Komponent interfejsu użytkownika ConfirmActions.
- */
-
-// === IMPORTY I ZALEŻNOŚCI ===
 ﻿import Button from '../Button/Button.jsx';
 import './ConfirmActions.css';
 
-// === GŁÓWNY KOMPONENT WIDOKU ===
 export default function ConfirmActions({
   onReject,
   onConfirm,
@@ -15,9 +8,7 @@ export default function ConfirmActions({
   confirmLabel = 'Zapisz',
   className = '',
 }) {
-
-// === RENDEROWANIE WIDOKU ===
-return (
+  return (
     <div className={['maq-confirm-actions', className].filter(Boolean).join(' ')} role="group" aria-label="Akcje zatwierdzenia">
       <div className="maq-confirm-actions__inner">
         <Button variant="text" onClick={onReject}>

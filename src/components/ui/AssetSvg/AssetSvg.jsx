@@ -1,9 +1,3 @@
-/**
- * @file AssetSvg.jsx
- * @description Komponent interfejsu użytkownika AssetSvg.
- */
-
-// === IMPORTY I ZALEŻNOŚCI ===
 import { useCallback, useEffect, useState } from 'react';
 import {
   resolveSvgAssetName,
@@ -12,7 +6,6 @@ import {
 } from '../../../utils/svgAssetPath.js';
 import './AssetSvg.css';
 
-// === STAŁE I ETYKIETY JĘZYKOWE ===
 /**
  * Obrazek SVG z public/assets/svg/. Gdy brak pliku lub nieprawidłowa nazwa, wyświetla shared/placeholder.svg.
  *
@@ -24,8 +17,6 @@ import './AssetSvg.css';
  * @param {number} [props.height]
  * @param {string} [props.alt='']
  */
-
-// === GŁÓWNY KOMPONENT WIDOKU ===
 export default function AssetSvg({
   name,
   tone = 'mask',
@@ -35,8 +26,7 @@ export default function AssetSvg({
   alt = '',
   ...rest
 }) {
-
-const placeholderSrc = svgPlaceholderPath();
+  const placeholderSrc = svgPlaceholderPath();
   const assetName = resolveSvgAssetName(name);
   const [src, setSrc] = useState(() => svgAssetPath(assetName));
 
@@ -50,8 +40,7 @@ const placeholderSrc = svgPlaceholderPath();
 
   const classNames = ['maq-asset-svg', tone === 'mask' ? 'maq-asset-svg--mask' : '', className]
     .filter(Boolean)
-
-.join(' ');
+    .join(' ');
 
   if (tone === 'mask') {
     return (
@@ -79,7 +68,6 @@ const placeholderSrc = svgPlaceholderPath();
     );
   }
 
-// === RENDEROWANIE WIDOKU ===
   return (
     <img
       className={classNames}

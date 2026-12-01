@@ -1,9 +1,3 @@
-/**
- * @file PaginatedNotificationsSection.jsx
- * @description Komponent interfejsu użytkownika PaginatedNotificationsSection.
- */
-
-// === IMPORTY I ZALEŻNOŚCI ===
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AssetSvg, Button, Pagination, TexturedSurface, useToast } from '../ui/index.js';
@@ -16,7 +10,6 @@ import { BACKLOG_LIST_POLL_MS } from '../../constants/backlogNotifications.const
 import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
 import './PaginatedNotificationsSection.css';
 
-// === STAŁE I ETYKIETY JĘZYKOWE ===
 export const NOTIFICATIONS_PAGE_SIZE = 10;
 
 const MARKALLREAD__TEXTLABEL = {
@@ -92,7 +85,6 @@ const MOREOPTIONSLABEL__TEXTLABEL = {
 
  */
 
-// === GŁÓWNY KOMPONENT WIDOKU ===
 export default function PaginatedNotificationsSection({
 
   groupId,
@@ -130,8 +122,7 @@ export default function PaginatedNotificationsSection({
   const [page, setPage] = useState(initialPage);
   const [confirmClearMode, setConfirmClearMode] = useState(null);
   const [isClearing, setIsClearing] = useState(false);
-
-const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const raw = searchParams.get('page');
@@ -232,7 +223,8 @@ const [isMenuOpen, setIsMenuOpen] = useState(false);
     handlePageChange(1);
   };
 
-// === RENDEROWANIE WIDOKU ===
+
+
   return (
 
     <TexturedSurface
@@ -322,6 +314,8 @@ const [isMenuOpen, setIsMenuOpen] = useState(false);
           </div>
         </div>
 
+
+
         <NotificationsFeed
 
           groupId={groupId}
@@ -344,6 +338,8 @@ const [isMenuOpen, setIsMenuOpen] = useState(false);
 
         />
 
+
+
         {totalCount > pageSize ? (
 
           <div className="paginated-notifications__pagination">
@@ -365,6 +361,8 @@ const [isMenuOpen, setIsMenuOpen] = useState(false);
         ) : null}
 
       </section>
+
+
 
       <ClearNotificationsConfirmModal
 
@@ -393,3 +391,5 @@ const [isMenuOpen, setIsMenuOpen] = useState(false);
   );
 
 }
+
+

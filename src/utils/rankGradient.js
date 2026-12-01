@@ -1,13 +1,7 @@
-/**
- * @file rankGradient.js
- * @description Funkcje pomocnicze i narzędziowe modułu rankGradient.
- */
-
-// === IMPORTY I STAŁE MODUŁU ===
 /** Najniższa ranga — zielony akcent projektu. */
-export const RANK_GRADIENT_START = '#217a3f';
+export const RANK_GRADIENT_START = '#42f37d';
 /** Najwyższa ranga — czerwono-pomarańczowy. */
-export const RANK_GRADIENT_END = '#804921';
+export const RANK_GRADIENT_END = '#ff9142';
 /** Zablokowana ranga (student). */
 export const RANK_LOCKED_COLOR = '#859584';
 
@@ -35,8 +29,6 @@ function hexToRgb(hex) {
  * @param {number} channel
  * @returns {string}
  */
-
-// === GŁÓWNA LOGIKA NARZĘDZIOWA I EKSPORTY ===
 function channelToHex(channel) {
   return Math.round(channel).toString(16).padStart(2, '0');
 }
@@ -69,7 +61,6 @@ export function interpolateHexColor(startHex, endHex, t) {
  * @param {number} total
  * @returns {string}
  */
-
 export function getRankGradientColor(index, total) {
   if (total <= 1) {
     return RANK_GRADIENT_START;
