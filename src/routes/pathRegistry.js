@@ -66,6 +66,11 @@ export function groupMainPath(groupId) {
   return `/groups/${groupId}/home`;
 }
 
+/** Statystyki grupy (członkowie grupy) — `/groups/:groupId/statistics`. */
+export function groupStatisticsPath(groupId) {
+  return `/groups/${groupId}/statistics`;
+}
+
 /** Wirtualna perspektywa grupy dla administratora/nadzorcy — `/groups/:groupId/admin/home`. */
 export function groupAdminPerspectivePath(groupId) {
   return `/groups/${groupId}/admin/home`;

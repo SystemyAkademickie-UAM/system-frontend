@@ -6,7 +6,7 @@
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useEffect, useState } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { TexturedSurface, Divider } from '../../../components/ui/index.js';
+import { Button, TexturedSurface, Divider } from '../../../components/ui/index.js';
 import ContentWithMeasuredDivider from '../../../components/ui/ContentWithMeasuredDivider/ContentWithMeasuredDivider.jsx';
 import NotificationsFeed from '../../../components/notifications/NotificationsFeed.jsx';
 import { useAppRole } from '../../../context/AppRoleContext.jsx';
@@ -15,7 +15,7 @@ import { useGroupBacklogNotifications } from '../../../hooks/notifications/useGr
 import { APP_ROLE } from '../../../navigation/shellTemplates.config.js';
 import { BACKLOG_LIST_POLL_MS } from '../../../constants/backlogNotifications.constants.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
-import { groupMembersLogPath, groupProfilePath } from '../../../routes/pathRegistry.js';
+import { groupMembersLogPath, groupProfilePath, groupStatisticsPath } from '../../../routes/pathRegistry.js';
 import GroupMainSubpageHeader from './shared/GroupMainSubpageHeader.jsx';
 import GroupMainHomeContentWindow from './GroupMainHomeContentWindow.jsx';
 import './GroupMainHomeContent.css';
@@ -91,6 +91,11 @@ const LOADINGMESSAGE__TEXTLABEL = {
   polish: 'Ładowanie danych grupy…',
 
 english: 'Loading group data…',
+};
+
+const GROUPSTATISTICSBUTTON__TEXTLABEL = {
+  polish: 'Statystyki grupy',
+  english: 'Group Statistics',
 };
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
@@ -199,7 +204,26 @@ export default function GroupMainHomeContent() {
 // === RENDEROWANIE WIDOKU ===
   return (
     <div className="group-main-home">
-      <GroupMainSubpageHeader eyebrow={WELCOMETITLE__TEXTLABEL[LANGUAGE]} title={HOMEPAGETITLE__TEXTLABEL[LANGUAGE]} />
+      <GroupMainSubpageHeader
+        eyebrow={WELCOMETITLE__TEXTLABEL[LANGUAGE]}
+        title={HOMEPAGETITLE__TEXTLABEL[LANGUAGE]}
+        actions={(
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={() =>
+              navigate(
+                isAdminPerspective
+                  ? `/groups/${groupId}/admin/statistics`
+                  : groupStatisticsPath(groupId),
+              )
+            }
+          >
+            {GROUPSTATISTICSBUTTON__TEXTLABEL[LANGUAGE]}
+          </Button>
+        )}
+      />
 
       <div className={['group-main-home__grid', isAdminPerspective ? 'group-main-home__grid--single' : ''].filter(Boolean).join(' ')}>
         <TexturedSurface className="group-main-home__surface group-main-home__surface--overview">

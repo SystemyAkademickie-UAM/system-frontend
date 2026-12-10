@@ -118,6 +118,11 @@ const NAVIGATIONPARTICIPANTS__TEXTLABEL = {
   english: 'Participants',
 };
 
+const NAVIGATIONGROUPSTATISTICS__TEXTLABEL = {
+  polish: 'Statystyki grupy',
+  english: 'Group Statistics',
+};
+
 const RANKINGUNAVAILABLE__TEXTLABEL = {
   polish: 'Ranking',
   english: 'Ranking',
@@ -469,6 +474,7 @@ export const HREF_BUILDERS = {
   GROUPS_LIST: () => paths.groupsListPath(),
 
   GROUP_MAIN: (ctx) => (ctx.groupId ? paths.groupMainPath(ctx.groupId) : null),
+  GROUP_STATISTICS: (ctx) => (ctx.groupId ? paths.groupStatisticsPath(ctx.groupId) : null),
 
   GROUP_STUDENT_FEED: (ctx) => (ctx.groupId ? paths.groupStudentPostsPath(ctx.groupId) : null),
   GROUP_STUDENT_PARTICIPANTS: (ctx) =>
@@ -672,6 +678,16 @@ const studentView = {
       label: NAVIGATIONPARTICIPANTS__TEXTLABEL[LANGUAGE],
       iconId: 'nav/users',
       hrefKey: 'GROUP_STUDENT_PARTICIPANTS',
+      requiresGroup: true,
+      matchEnd: true,
+    },
+    {
+      id: 'statystyki-grupy',
+      enabled: true,
+      kind: 'navlink',
+      label: NAVIGATIONGROUPSTATISTICS__TEXTLABEL[LANGUAGE],
+      iconId: 'nav/stats',
+      hrefKey: 'GROUP_STATISTICS',
       requiresGroup: true,
       matchEnd: true,
     },
@@ -906,6 +922,16 @@ primaryNavItems: [
           matchEnd: true,
         },
       ],
+    },
+    {
+      id: 'statystyki-grupy',
+      enabled: true,
+      kind: 'navlink',
+      label: NAVIGATIONGROUPSTATISTICS__TEXTLABEL[LANGUAGE],
+      iconId: 'nav/stats',
+      hrefKey: 'GROUP_STATISTICS',
+      requiresGroup: true,
+      matchEnd: true,
     },
     {
       id: 'lecturer-nav-spacer-1',

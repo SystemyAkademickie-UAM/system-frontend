@@ -222,6 +222,16 @@ export default function AdminPerspectiveNav({
               <AssetSvg name={SVG_ICONS.nav.shop} className="admin-persp-nav__icon" width={18} height={18} alt="" />
               <span>Sklep</span>
             </NavLink>
+
+            <NavLink
+              to={`/groups/${groupId}/admin/statistics`}
+              className={({ isActive }) =>
+                `admin-persp-nav__link ${isActive ? 'admin-persp-nav__link--active' : ''}`
+              }
+            >
+              <AssetSvg name={SVG_ICONS.nav.stats} className="admin-persp-nav__icon" width={18} height={18} alt="" />
+              <span>Statystyki grupy</span>
+            </NavLink>
           </>
         ) : (
           /* Student nav */
@@ -336,6 +346,16 @@ export default function AdminPerspectiveNav({
             >
               <AssetSvg name={SVG_ICONS.nav.shop} className="admin-persp-nav__icon" width={18} height={18} alt="" />
               <span>Sklep</span>
+            </NavLink>
+
+            <NavLink
+              to={`/groups/${groupId}/admin/statistics`}
+              className={({ isActive }) =>
+                `admin-persp-nav__link ${isActive ? 'admin-persp-nav__link--active' : ''}`
+              }
+            >
+              <AssetSvg name={SVG_ICONS.nav.stats} className="admin-persp-nav__icon" width={18} height={18} alt="" />
+              <span>Statystyki grupy</span>
             </NavLink>
           </>
         )}

@@ -20,6 +20,7 @@
 import {
   appSettingsPath,
   groupMainPath,
+  groupStatisticsPath,
   groupProfileActivityPath,
   groupProfileEqPath,
   groupProfilePurchasesPath,
@@ -55,6 +56,13 @@ export const STUDENT_ROUTE_TABLE = [
     pathPattern: '/groups/:groupId/home',
     breadcrumb: 'Strona główna',
     notes: 'Breadcrumb: tylko nazwa grupy (bez segmentu Strona główna)',
+  },
+  {
+    id: 'group.statistics',
+    navLabel: 'Statystyki grupy',
+    hrefKey: 'GROUP_STATISTICS',
+    pathPattern: '/groups/:groupId/statistics',
+    breadcrumb: 'Statystyki grupy',
   },
   {
     id: 'group.student.posts',
@@ -193,6 +201,7 @@ export function buildStudentRouteExample(route, groupId, studentId = 'student-1'
   const builders = {
     GROUPS_LIST: () => groupsListPath(),
     GROUP_MAIN: () => groupMainPath(groupId),
+    GROUP_STATISTICS: () => groupStatisticsPath(groupId),
     GROUP_STUDENT_FEED: () => groupStudentPostsPath(groupId),
     GROUP_STUDENT_PARTICIPANTS: () => groupStudentUsersPath(groupId),
     GROUP_STUDENT_ACTIVITY_LIST: () => groupStudentActivityListPath(groupId),
