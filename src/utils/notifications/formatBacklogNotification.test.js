@@ -199,4 +199,119 @@ describe('formatBacklogNotification', () => {
     expect(studentView.title).toBe('Zdobyto odznakę: Mistrz');
     expect(studentView.message).not.toContain('Anna Nowak');
   });
+
+  it('formats INITIAL_RANK_ASSIGNED for student view in Polish and English and routes to ranks', () => {
+    const withRankPl = formatBacklogNotification(groupId, {
+      id: 20,
+      type: 'INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({
+        rankId: 1,
+        rankName: 'Rekrut',
+        isInitialRank: true,
+        studentNickname: 'Ania',
+        studentName: 'Anna',
+        studentSurname: 'Nowak',
+      }),
+    }, true, 'polish');
+    expect(withRankPl.typeLabel).toBe('Ranga początkowa');
+    expect(withRankPl.title).toBe('Przypisano rangę początkową: Rekrut');
+    expect(withRankPl.href).toBe(`/groups/${groupId}/ranks`);
+    expect(withRankPl.message).not.toContain('Anna Nowak');
+
+    const withRankEn = formatBacklogNotification(groupId, {
+      id: 21,
+      type: 'INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({ rankName: 'Rekrut', isInitialRank: true }),
+    }, true, 'english');
+    expect(withRankEn.typeLabel).toBe('Initial rank');
+    expect(withRankEn.title).toBe('Initial rank assigned: Rekrut');
+    expect(withRankEn.href).toBe(`/groups/${groupId}/ranks`);
+
+    const withoutRankPl = formatBacklogNotification(groupId, {
+      id: 22,
+      type: 'INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({}),
+    }, true, 'polish');
+    expect(withoutRankPl.title).toBe('Przypisano rangę początkową');
+  });
+
+  it('formats STUDENT_INITIAL_RANK_ASSIGNED, STUDENT_BADGE_GRANTED, and STUDENT_BADGE_REVOKED for lecturer view', () => {
+    const identity = {
+      studentNickname: 'Marek99',
+      studentName: 'Marek',
+      studentSurname: 'Kowalski',
+    };
+
+    const initialRankPl = formatBacklogNotification(groupId, {
+      id: 30,
+      type: 'STUDENT_INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, rankName: 'Rekrut', isInitialRank: true }),
+    }, false, 'polish');
+    expect(initialRankPl.typeLabel).toBe('Ranga początkowa');
+    expect(initialRankPl.title).toBe('Marek99 (Marek Kowalski) otrzymał(a) rangę początkową: Rekrut');
+    expect(initialRankPl.href).toBe(`/groups/${groupId}/student-profile/42`);
+
+    const initialRankEn = formatBacklogNotification(groupId, {
+      id: 31,
+      type: 'STUDENT_INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({ rankName: 'Rekrut' }),
+      ...identity,
+    }, false, 'english');
+    expect(initialRankEn.title).toBe('Marek99 (Marek Kowalski) was assigned initial rank: Rekrut');
+
+    const badgeGrantedPl = formatBacklogNotification(groupId, {
+      id: 32,
+      type: 'STUDENT_BADGE_GRANTED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier', rewardAmount: 25 }),
+    }, false, 'polish');
+    expect(badgeGrantedPl.typeLabel).toBe('Przyznano odznakę');
+    expect(badgeGrantedPl.title).toBe('Marek99 (Marek Kowalski) otrzymał(a) od Ciebie odznakę: Pionier');
+    expect(badgeGrantedPl.href).toBe(`/groups/${groupId}/student-profile/42`);
+
+    const badgeGrantedEn = formatBacklogNotification(groupId, {
+      id: 33,
+      type: 'STUDENT_BADGE_GRANTED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier' }),
+    }, false, 'english');
+    expect(badgeGrantedEn.typeLabel).toBe('Badge granted');
+    expect(badgeGrantedEn.title).toBe('Marek99 (Marek Kowalski) received a badge from you: Pionier');
+
+    const badgeRevokedPl = formatBacklogNotification(groupId, {
+      id: 34,
+      type: 'STUDENT_BADGE_REVOKED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier' }),
+    }, false, 'polish');
+    expect(badgeRevokedPl.typeLabel).toBe('Odebrano odznakę');
+    expect(badgeRevokedPl.title).toBe('Marek99 (Marek Kowalski) — odebrano odznakę: Pionier');
+    expect(badgeRevokedPl.message).toBe('');
+    expect(badgeRevokedPl.href).toBe(`/groups/${groupId}/student-profile/42`);
+
+    const badgeRevokedEn = formatBacklogNotification(groupId, {
+      id: 35,
+      type: 'STUDENT_BADGE_REVOKED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier' }),
+    }, false, 'english');
+    expect(badgeRevokedEn.typeLabel).toBe('Badge revoked');
+    expect(badgeRevokedEn.title).toBe('Marek99 (Marek Kowalski) — badge revoked: Pionier');
+  });
+
+  it('safely falls back for unknown event types without throwing', () => {
+    const unknownItem = formatBacklogNotification(groupId, {
+      id: 40,
+      type: 'FUTURE_EVENT_TYPE',
+      accountId: 42,
+      value: JSON.stringify({ message: 'Test' }),
+    }, false, 'polish');
+    expect(unknownItem.typeLabel).toBe('Powiadomienie');
+    expect(unknownItem.title).toBe('Test');
+  });
 });
