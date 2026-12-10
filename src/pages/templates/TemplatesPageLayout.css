@@ -17,6 +17,13 @@
   flex: 0 0 auto;
 }
 
+.templates-page-content__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .templates-page-content__search {
   flex: 0 0 18rem;
   width: 18rem;
