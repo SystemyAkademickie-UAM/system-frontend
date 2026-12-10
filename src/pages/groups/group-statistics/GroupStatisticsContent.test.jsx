@@ -49,7 +49,6 @@ const FULL_STATS = {
     totalPurchased: 15,
     totalUsed: 9,
     currentlyHeldInInventories: 6,
-    uniqueBuyers: 11,
     totalCurrencySpent: 750,
     mostPopularItems: [
       { itemId: 40, name: 'Dodatkowe 15 minut', isExtraLife: false, purchaseCount: 7 },
@@ -147,6 +146,7 @@ describe('GroupStatisticsContent', () => {
     expect(text).toContain('System żyć');
     expect(text).toContain('Tarcze');
     expect(text).toContain('dane nie ujawniają tożsamości osób studiujących');
+    expect(text).not.toContain('Osoby dokonujące zakupów');
   });
 
   it('renders accessible alert on error and retries on button click', async () => {

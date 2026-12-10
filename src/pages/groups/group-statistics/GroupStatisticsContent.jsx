@@ -79,7 +79,6 @@ const LABELS = {
     shopPurchased: 'Kupione przedmioty łącznie',
     shopUsed: 'Wykorzystane przedmioty',
     shopHeld: 'Obecnie w ekwipunkach',
-    shopUniqueBuyers: 'Osoby dokonujące zakupów',
     shopCurrencySpent: 'Łączne wydatki w sklepie',
     shopTopTitle: 'Najpopularniejsze przedmioty',
     shopExtraLifeSuffix: 'dodatkowe życie',
@@ -168,7 +167,6 @@ const LABELS = {
     shopPurchased: 'Total items purchased',
     shopUsed: 'Items consumed',
     shopHeld: 'Currently held in inventories',
-    shopUniqueBuyers: 'Students who purchased',
     shopCurrencySpent: 'Total currency spent in shop',
     shopTopTitle: 'Most popular shop items',
     shopExtraLifeSuffix: 'extra life',
@@ -421,7 +419,6 @@ export default function GroupStatisticsContent() {
     totalPurchased: 0,
     totalUsed: 0,
     currentlyHeldInInventories: 0,
-    uniqueBuyers: 0,
     totalCurrencySpent: 0,
     mostPopularItems: [],
   };
@@ -732,7 +729,6 @@ export default function GroupStatisticsContent() {
                 label={t.shopHeld}
                 value={numberFmt.format(shop.currentlyHeldInInventories)}
               />
-              <MetricRow label={t.shopUniqueBuyers} value={numberFmt.format(shop.uniqueBuyers)} />
               <MetricRow
                 label={t.shopCurrencySpent}
                 value={
