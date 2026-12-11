@@ -196,6 +196,52 @@ export async function setGroupTemplateFavorite(templateId, favorite) {
 }
 
 /**
+ * GET /group-templates/export
+ * @param {{ scope?: 'public' | 'my', favoritesOnly?: boolean, ids?: number[] }} [params]
+ * @returns {Promise<{ ok: boolean, payload?: object, error?: string }>}
+ */
+export async function exportGroupTemplatesJson({
+  scope = 'public',
+  favoritesOnly = false,
+  ids,
+} = {}) {
+  const query = new URLSearchParams();
+  if (Array.isArray(ids) && ids.length > 0) {
+    query.set('ids', ids.join(','));
+  } else {
+    query.set('scope', scope);
+    if (scope === 'public' && favoritesOnly) {
+      query.set('favoritesOnly', 'true');
+    }
+  }
+
+  const result = await getJson(`/group-templates/export?${query.toString()}`);
+  if (!result.ok || !result.data || typeof result.data !== 'object') {
+    return {
+      ok: false,
+      error: extractApiError(result.data, 'Nie udało się wyeksportować szablonów do JSON'),
+    };
+  }
+  return { ok: true, payload: result.data };
+}
+
+/**
+ * POST /group-templates/import
+ * @param {{ format?: string, formatVersion?: number, templates: object[], visibilityMode?: 'private' | 'preserve' | 'public', duplicateStrategy?: 'rename' | 'skip' }} body
+ * @returns {Promise<{ ok: boolean, result?: { importedCount: number, skippedCount: number, imported: object[], skipped: object[] }, error?: string }>}
+ */
+export async function importGroupTemplatesJson(body) {
+  const result = await postJson('/group-templates/import', body);
+  if (!result.ok || !result.data || typeof result.data !== 'object') {
+    return {
+      ok: false,
+      error: extractApiError(result.data, 'Nie udało się zaimportować szablonów z JSON'),
+    };
+  }
+  return { ok: true, result: result.data };
+}
+
+/**
  * @param {GroupTemplateListItem[]} templates
  * @param {string} query
  */

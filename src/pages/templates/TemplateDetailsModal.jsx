@@ -5,10 +5,17 @@
 
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useEffect, useState } from 'react';
-import { Button, Modal } from '../../components/ui/index.js';
+import { Button, Modal, useToast } from '../../components/ui/index.js';
 import TemplateDetailPanel from '../../components/ui/TemplateDetailPanel/TemplateDetailPanel.jsx';
 import TemplateListingCard from '../../components/ui/TemplateListingCard/TemplateListingCard.jsx';
-import { fetchGroupTemplateDetails } from '../../services/groupTemplates.api.js';
+import {
+  exportGroupTemplatesJson,
+  fetchGroupTemplateDetails,
+} from '../../services/groupTemplates.api.js';
+import {
+  buildTemplateExportFilename,
+  triggerJsonFileDownload,
+} from '../../utils/templates/templateJsonFile.js';
 import { getTemplateBannerUrl, getTemplateSummaryStats } from './groupSnapshotForTemplate.js';
 import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
 import './TemplateDetailsModal.css';
@@ -24,6 +31,21 @@ const CLOSE_BUTTON__TEXTLABEL = {
   english: 'Close'
 };
 
+const EXPORT_BUTTON__TEXTLABEL = {
+  polish: 'Eksportuj JSON',
+  english: 'Export JSON'
+};
+
+const EXPORTING_BUTTON__TEXTLABEL = {
+  polish: 'Eksportowanie…',
+  english: 'Exporting…'
+};
+
+const EXPORT_ERROR__TEXTLABEL = {
+  polish: 'Nie udało się wyeksportować szablonu do JSON.',
+  english: 'Failed to export template to JSON.'
+};
+
 /**
  * @param {Object} props
  * @param {boolean} props.isOpen
@@ -35,6 +57,14 @@ const CLOSE_BUTTON__TEXTLABEL = {
 export default function TemplateDetailsModal({ isOpen, template, onClose }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [details, setDetails] = useState(null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  let toast = { showError: () => {} };
+  try {
+    toast = useToast();
+  } catch {
+    // Allow isolated rendering without ToastProvider
+  }
 
 const [isLoadingDetails, setIsLoadingDetails] = useState(false);
 
@@ -55,6 +85,25 @@ const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const data = details?.data;
 
 const stats = data ? getTemplateSummaryStats(data) : undefined;
+
+  const handleExportSingle = async () => {
+    if (!template?.id || isExporting) {
+      return;
+    }
+    setIsExporting(true);
+    const result = await exportGroupTemplatesJson({ ids: [template.id] });
+    setIsExporting(false);
+
+    if (!result.ok || !result.payload) {
+      toast.showError(result.error || EXPORT_ERROR__TEXTLABEL[LANGUAGE]);
+      return;
+    }
+
+    triggerJsonFileDownload(
+      result.payload,
+      buildTemplateExportFilename({ singleTemplateName: template.name }),
+    );
+  };
 
 // === RENDEROWANIE OKNA MODALNEGO ===
   return (
@@ -92,6 +141,16 @@ const stats = data ? getTemplateSummaryStats(data) : undefined;
       </div>
 
       <div className="template-details-modal__footer">
+        {template ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleExportSingle}
+            disabled={isExporting || isLoadingDetails}
+          >
+            {isExporting ? EXPORTING_BUTTON__TEXTLABEL[LANGUAGE] : EXPORT_BUTTON__TEXTLABEL[LANGUAGE]}
+          </Button>
+        ) : null}
         <Button type="button" variant="secondary" onClick={onClose}>
           {CLOSE_BUTTON__TEXTLABEL[LANGUAGE]}
         </Button>

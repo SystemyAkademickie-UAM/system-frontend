@@ -7,6 +7,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import {
+  Button,
   CatalogFilterGroup,
   Pagination,
   SearchBar,
@@ -14,7 +15,15 @@ import {
 } from '../../components/ui/index.js';
 import TemplateListingCard from '../../components/ui/TemplateListingCard/TemplateListingCard.jsx';
 import CreateGroupFromTemplateModal from './CreateGroupFromTemplateModal.jsx';
-import { updateGroupTemplate } from '../../services/groupTemplates.api.js';
+import ImportTemplatesModal from './ImportTemplatesModal.jsx';
+import {
+  exportGroupTemplatesJson,
+  updateGroupTemplate,
+} from '../../services/groupTemplates.api.js';
+import {
+  buildTemplateExportFilename,
+  triggerJsonFileDownload,
+} from '../../utils/templates/templateJsonFile.js';
 import { resolveTemplateCreatorDisplay } from './templateCreatorDisplay.js';
 import { useTemplatesPage } from './useTemplatesPage.js';
 import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
@@ -98,6 +107,47 @@ const VISIBLE_SET_PUBLIC__TEXTLABEL = {
   english: 'Template shared in gallery'
 };
 
+const EXPORT_JSON_BUTTON__TEXTLABEL = {
+  polish: 'Eksportuj JSON',
+  english: 'Export JSON'
+};
+
+const EXPORTING_JSON_BUTTON__TEXTLABEL = {
+  polish: 'Eksportowanie…',
+  english: 'Exporting…'
+};
+
+const IMPORT_JSON_BUTTON__TEXTLABEL = {
+  polish: 'Importuj JSON',
+  english: 'Import JSON'
+};
+
+const EXPORT_SUCCESS__TEXTLABEL = {
+  polish: (count) => `Wyeksportowano szablony (${count}) do pliku JSON.`,
+  english: (count) => `Exported templates (${count}) to JSON file.`
+};
+
+const EXPORT_EMPTY__TEXTLABEL = {
+  polish: 'Brak szablonów do wyeksportowania.',
+  english: 'No templates available to export.'
+};
+
+const EXPORT_ERROR__TEXTLABEL = {
+  polish: 'Nie udało się wyeksportować szablonów do JSON.',
+  english: 'Failed to export templates to JSON.'
+};
+
+const IMPORT_SUCCESS__TEXTLABEL = {
+  polish: ({ importedCount, skippedCount }) =>
+    skippedCount > 0
+      ? `Zaimportowano szablony: ${importedCount} (pominięto duplikaty: ${skippedCount}).`
+      : `Zaimportowano szablony: ${importedCount}.`,
+  english: ({ importedCount, skippedCount }) =>
+    skippedCount > 0
+      ? `Imported templates: ${importedCount} (skipped duplicates: ${skippedCount}).`
+      : `Imported templates: ${importedCount}.`
+};
+
 // === GŁÓWNY KOMPONENT WIDOKU ===
 export default function TemplatesGalleryContent() {
   const [listFilter, setListFilter] = useState('all');
@@ -119,6 +169,8 @@ export default function TemplatesGalleryContent() {
   const { showSuccess, showError } = useToast();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const creatorLabelsById = useMemo(() => {
     const labels = new Map();
@@ -162,6 +214,40 @@ export default function TemplatesGalleryContent() {
     await refetch();
   }, [refetch, showError, showSuccess, LANGUAGE]);
 
+  const handleExportGallery = useCallback(async () => {
+    setIsExporting(true);
+    const result = await exportGroupTemplatesJson({
+      scope: 'public',
+      favoritesOnly,
+    });
+    setIsExporting(false);
+
+    if (!result.ok || !result.payload) {
+      showError(result.error || EXPORT_ERROR__TEXTLABEL[LANGUAGE]);
+      return;
+    }
+
+    const count = Array.isArray(result.payload.templates) ? result.payload.templates.length : 0;
+    if (count === 0) {
+      showError(EXPORT_EMPTY__TEXTLABEL[LANGUAGE]);
+      return;
+    }
+
+    triggerJsonFileDownload(
+      result.payload,
+      buildTemplateExportFilename({ scope: 'public', favoritesOnly }),
+    );
+    showSuccess(EXPORT_SUCCESS__TEXTLABEL[LANGUAGE](count));
+  }, [favoritesOnly, showError, showSuccess, LANGUAGE]);
+
+  const handleImported = useCallback(
+    async (importResult) => {
+      showSuccess(IMPORT_SUCCESS__TEXTLABEL[LANGUAGE](importResult));
+      await refetch();
+    },
+    [refetch, showSuccess, LANGUAGE],
+  );
+
   const emptyMessage = searchQuery.trim()
 
 ? NO_SEARCH_RESULTS__TEXTLABEL[LANGUAGE]
@@ -179,6 +265,25 @@ export default function TemplatesGalleryContent() {
           activeId={listFilter}
           onSelect={setListFilter}
         />
+        <div className="templates-page-content__actions">
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={handleExportGallery}
+            disabled={isLoading || isExporting || totalTemplates === 0}
+          >
+            {isExporting ? EXPORTING_JSON_BUTTON__TEXTLABEL[LANGUAGE] : EXPORT_JSON_BUTTON__TEXTLABEL[LANGUAGE]}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={() => setIsImportOpen(true)}
+          >
+            {IMPORT_JSON_BUTTON__TEXTLABEL[LANGUAGE]}
+          </Button>
+        </div>
         <SearchBar
           className="templates-page-content__search"
           value={searchQuery}
@@ -240,6 +345,13 @@ export default function TemplatesGalleryContent() {
         isOpen={Boolean(selectedTemplate)}
         template={selectedTemplate}
         onClose={() => setSelectedTemplate(null)}
+      />
+
+      <ImportTemplatesModal
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        onImported={handleImported}
+        defaultVisibilityMode="private"
       />
     </div>
   );
