@@ -57,9 +57,25 @@ const TYPE_LABELS = {
     polish: 'Awans rangi',
     english: 'Rank upgrade',
   },
+  INITIAL_RANK_ASSIGNED: {
+    polish: 'Ranga początkowa',
+    english: 'Initial rank',
+  },
+  STUDENT_INITIAL_RANK_ASSIGNED: {
+    polish: 'Ranga początkowa',
+    english: 'Initial rank',
+  },
   BADGE_EARNED: {
     polish: 'Zdobyta odznaka',
     english: 'Badge earned',
+  },
+  STUDENT_BADGE_GRANTED: {
+    polish: 'Przyznano odznakę',
+    english: 'Badge granted',
+  },
+  STUDENT_BADGE_REVOKED: {
+    polish: 'Odebrano odznakę',
+    english: 'Badge revoked',
   },
   STAGE_ADDED: {
     polish: 'Nowy etap',
@@ -109,6 +125,9 @@ const TYPE_LABELS = {
 
 const LECTURER_STUDENT_EVENT_TYPES = new Set([
   'STUDENT_JOINED',
+  'STUDENT_INITIAL_RANK_ASSIGNED',
+  'STUDENT_BADGE_GRANTED',
+  'STUDENT_BADGE_REVOKED',
   'SHOP_PURCHASE',
   'ITEM_USED',
   'ACTIVITY_COMPLETED',
@@ -408,6 +427,31 @@ const RANKUPSTUDENT__TEXTLABEL = {
   english: 'Rank upgrade',
 };
 
+const INITIALRANKASSIGNEDSTUDENT__TEXTLABEL = {
+  polish: 'Przypisano rangę początkową',
+  english: 'Initial rank assigned',
+};
+
+const STUDENTINITIALRANKASSIGNED__TEXTLABEL = {
+  polish: 'otrzymał(a) rangę początkową',
+  english: 'was assigned initial rank',
+};
+
+const STUDENTINITIALRANKASSIGNEDFALLBACK__TEXTLABEL = {
+  polish: 'otrzymał(a) rangę początkową',
+  english: 'was assigned an initial rank',
+};
+
+const STUDENTBADGEGRANTED__TEXTLABEL = {
+  polish: 'otrzymał(a) od Ciebie odznakę',
+  english: 'received a badge from you',
+};
+
+const STUDENTBADGEREVOKED__TEXTLABEL = {
+  polish: 'odebrano odznakę',
+  english: 'badge revoked',
+};
+
 const ACTIVITYCOMPLETEDSTUDENT__TEXTLABEL = {
   polish: 'Zaliczono',
   english: 'Completed',
@@ -681,6 +725,18 @@ function buildFallbackTitle(type, payload, isStudentView, studentLabel, language
         return badgeName
           ? `${studentLabel} ${BADGEEARNED__TEXTLABEL[language]}: ${badgeName}`
           : `${studentLabel} ${BADGEEARNEDEARNED__TEXTLABEL[language]}`;
+      case 'STUDENT_BADGE_GRANTED':
+        return badgeName
+          ? `${studentLabel} ${STUDENTBADGEGRANTED__TEXTLABEL[language]}: ${badgeName}`
+          : `${studentLabel} ${STUDENTBADGEGRANTED__TEXTLABEL[language]}`;
+      case 'STUDENT_BADGE_REVOKED':
+        return badgeName
+          ? `${studentLabel} — ${STUDENTBADGEREVOKED__TEXTLABEL[language]}: ${badgeName}`
+          : `${studentLabel} — ${STUDENTBADGEREVOKED__TEXTLABEL[language]}`;
+      case 'STUDENT_INITIAL_RANK_ASSIGNED':
+        return rankName
+          ? `${studentLabel} ${STUDENTINITIALRANKASSIGNED__TEXTLABEL[language]}: ${rankName}`
+          : `${studentLabel} ${STUDENTINITIALRANKASSIGNEDFALLBACK__TEXTLABEL[language]}`;
       case 'RANK_UP':
         return rankName
           ? `${studentLabel} ${RANKUP__TEXTLABEL[language]}: ${rankName}`
@@ -736,6 +792,13 @@ function buildFallbackTitle(type, payload, isStudentView, studentLabel, language
       return postTitle ? `${POSTADDED__TEXTLABEL[language]}: ${postTitle}` : null;
     case 'BADGE_EARNED':
       return badgeName ? `${BADGEEARNEDSTUDENT__TEXTLABEL[language]}: ${badgeName}` : null;
+    case 'STUDENT_BADGE_GRANTED':
+      return badgeName ? `${TYPE_LABELS.STUDENT_BADGE_GRANTED[language]}: ${badgeName}` : TYPE_LABELS.STUDENT_BADGE_GRANTED[language];
+    case 'STUDENT_BADGE_REVOKED':
+      return badgeName ? `${TYPE_LABELS.STUDENT_BADGE_REVOKED[language]}: ${badgeName}` : TYPE_LABELS.STUDENT_BADGE_REVOKED[language];
+    case 'INITIAL_RANK_ASSIGNED':
+    case 'STUDENT_INITIAL_RANK_ASSIGNED':
+      return rankName ? `${INITIALRANKASSIGNEDSTUDENT__TEXTLABEL[language]}: ${rankName}` : INITIALRANKASSIGNEDSTUDENT__TEXTLABEL[language];
     case 'RANK_UP':
       return rankName ? `${RANKUPSTUDENT__TEXTLABEL[language]}: ${rankName}` : null;
     case 'ACTIVITY_COMPLETED':
@@ -827,7 +890,7 @@ function resolveNotificationSubtitle(title, details) {
 }
 
 function resolveTypeLabel(type, language) {
-  return TYPE_LABELS[type][language];
+  return (TYPE_LABELS[type] ?? TYPE_LABELS.OTHER)[language];
 }
 
 /**
@@ -839,7 +902,7 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
   const resolvedLanguage = language ?? READLANGUAGECOOKIE();
   const payload = parseBacklogPayload(item.value);
   const message = readString(payload.message) ?? '';
-  let typeLabel = TYPE_LABELS[item.type][resolvedLanguage];
+  let typeLabel = (TYPE_LABELS[item.type] ?? TYPE_LABELS.OTHER)[resolvedLanguage];
 
   if (item.type === 'CURRENCY_ADDED') {
     if (isTotalEarnedPayload(payload)) {
@@ -894,6 +957,7 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
         href = groupStudentBadgesPath(groupId);
         break;
       case 'RANK_ADDED':
+      case 'INITIAL_RANK_ASSIGNED':
       case 'RANK_UP':
         href = groupStudentRanksPath(groupId);
         break;
@@ -943,6 +1007,9 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
         href = groupRewardsPath(groupId);
         break;
       case 'BADGE_EARNED':
+      case 'STUDENT_BADGE_GRANTED':
+      case 'STUDENT_BADGE_REVOKED':
+      case 'STUDENT_INITIAL_RANK_ASSIGNED':
       case 'RANK_UP':
         if (targetAccountId) {
           href = groupStudentProfilePath(groupId, targetAccountId);
