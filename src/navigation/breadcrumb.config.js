@@ -88,6 +88,10 @@ export const GROUP_BREADCRUMB_RULES = [
     segments: [],
   },
   {
+    pattern: /^\/groups\/[^/]+\/statistics\/?$/u,
+    segments: [{ label: 'Statystyki grupy' }],
+  },
+  {
     pattern: /^\/groups\/[^/]+\/student-profile\/[^/]+\/eq\/?$/u,
     segments: [{ label: 'Osoby korzystające z systemu', path: groupMembersPath }, { label: 'Ekwipunek' }],
   },
@@ -185,6 +189,7 @@ export const GROUP_BREADCRUMB_RULES = [
 
 export const SIDEBAR_LABEL_BY_HREF_KEY = {
   GROUP_MAIN: 'Strona główna',
+  GROUP_STATISTICS: 'Statystyki grupy',
   GROUP_PROFILE: 'Dziennik aktywności',
   GROUP_PROFILE_LOG: 'Zdobyte odznaki',
   GROUP_SHOP: 'Sklep',

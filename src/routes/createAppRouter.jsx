@@ -90,6 +90,7 @@ const GroupMainMembersPage = withLazy(() => import('../pages/groups/group-main/G
 const GroupMainActivitiesPage = withLazy(() => import('../pages/groups/group-main-activities/GroupMainActivitiesContent.jsx'));
 const GroupMainRanksPage = withLazy(() => import('../pages/groups/group-main-ranks/GroupMainRanksContent.jsx'));
 const GroupMainBadgesPage = withLazy(() => import('../pages/groups/group-main-badges/GroupMainBadgesContent.jsx'));
+const GroupStatisticsPage = withLazy(() => import('../pages/groups/group-statistics/GroupStatisticsContent.jsx'));
 
 const ProfileHomePage = withLazy(() => import('../pages/groups/group-profile/ProfileHomeContent.jsx'));
 const ProfileLogPage = withLazy(() => import('../pages/groups/group-profile-log/ProfileLogContent.jsx'));
@@ -199,6 +200,7 @@ const appRouteTree = [
                     children: [
                       { index: true, element: <Navigate to="home" replace /> },
                       { path: 'home', element: <GroupMainHomePage /> },
+                      { path: 'statistics', element: <GroupStatisticsPage /> },
                       // Lecturer perspective routes:
                       { path: 'members', element: <MembersHomePage /> },
                       { path: 'members/codes', element: <MembersCodePage /> },
@@ -247,6 +249,7 @@ const appRouteTree = [
                               { index: true, element: <GroupMainHomePage /> },
                             ],
                           },
+                          { path: 'statistics', element: <GroupStatisticsPage /> },
                           { path: 'posts', element: withGuard(<GroupMainPostsPage />, { allowedRoles: STUDENT_ONLY }) },
                           { path: 'users', element: withGuard(<GroupMainMembersPage />, { allowedRoles: STUDENT_ONLY }) },
                           { path: 'activity-list', element: withGuard(<GroupMainActivitiesPage />, { allowedRoles: STUDENT_ONLY }) },

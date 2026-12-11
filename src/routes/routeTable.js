@@ -201,6 +201,14 @@ export const ROUTE_TABLE = [
     pageModule: 'pages/groups/group-main/GroupMainHomeContent.jsx',
     contentModule: 'pages/groups/group-main/GroupMainHomeContent.jsx',
   },
+  {
+    id: 'group.statistics',
+    section: 'group',
+    pathPattern: '/groups/:groupId/statistics',
+    pageTitle: 'Statystyki grupy',
+    pageModule: 'pages/groups/group-statistics/GroupStatisticsContent.jsx',
+    contentModule: 'pages/groups/group-statistics/GroupStatisticsContent.jsx',
+  },
 
   {
     id: 'group.student.posts',
