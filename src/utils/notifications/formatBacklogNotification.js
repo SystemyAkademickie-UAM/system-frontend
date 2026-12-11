@@ -5,6 +5,7 @@
 
 // === IMPORTY I STAŁE MODUŁU ===
 import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
+import { getStudentLegalName } from '../members/studentDisplayName.js';
 import {
   groupActivitiesPath,
   groupMainPath,
@@ -62,9 +63,25 @@ const TYPE_LABELS = {
     polish: 'Awans rangi',
     english: 'Rank upgrade',
   },
+  INITIAL_RANK_ASSIGNED: {
+    polish: 'Ranga początkowa',
+    english: 'Initial rank',
+  },
+  STUDENT_INITIAL_RANK_ASSIGNED: {
+    polish: 'Ranga początkowa',
+    english: 'Initial rank',
+  },
   BADGE_EARNED: {
     polish: 'Zdobyta odznaka',
     english: 'Badge earned',
+  },
+  STUDENT_BADGE_GRANTED: {
+    polish: 'Przyznano odznakę',
+    english: 'Badge granted',
+  },
+  STUDENT_BADGE_REVOKED: {
+    polish: 'Odebrano odznakę',
+    english: 'Badge revoked',
   },
   STAGE_ADDED: {
     polish: 'Nowy etap',
@@ -114,6 +131,9 @@ const TYPE_LABELS = {
 
 const LECTURER_STUDENT_EVENT_TYPES = new Set([
   'STUDENT_JOINED',
+  'STUDENT_INITIAL_RANK_ASSIGNED',
+  'STUDENT_BADGE_GRANTED',
+  'STUDENT_BADGE_REVOKED',
   'SHOP_PURCHASE',
   'ITEM_USED',
   'ACTIVITY_COMPLETED',
@@ -152,14 +172,39 @@ function readNumber(value) {
 }
 
 /**
+ * Formats the student label for lecturer notifications as `nick (Imię Nazwisko)`
+ * when both nickname and legal name are available and differ.
+ *
  * @param {Record<string, unknown>} payload
+ * @param {import('../../services/backlog.api.js').BacklogItem} [item]
  * @returns {string | null}
  */
-function resolveStudentLabel(payload) {
-  return readString(payload.nickname)
+function resolveStudentLabel(payload, item) {
+  const nickname = readString(payload.nickname)
     ?? readString(payload.studentNickname)
+    ?? readString(item?.studentNickname);
+  const firstName = readString(payload.studentFirstName)
+    ?? readString(payload.firstName)
     ?? readString(payload.studentName)
-    ?? readString(payload.displayName);
+    ?? readString(item?.studentName);
+  const lastName = readString(payload.studentLastName)
+    ?? readString(payload.lastName)
+    ?? readString(payload.studentSurname)
+    ?? readString(item?.studentSurname);
+  const fullName = getStudentLegalName({ name: firstName ?? '', surname: lastName ?? '' });
+
+  if (nickname) {
+    if (fullName && nickname !== fullName) {
+      return `${nickname} (${fullName})`;
+    }
+    return nickname;
+  }
+
+  if (fullName) {
+    return fullName;
+  }
+
+  return readString(payload.displayName);
 }
 
 /**
@@ -398,6 +443,31 @@ const SECRETBADGEEARNEDSTUDENT__TEXTLABEL = {
 const RANKUPSTUDENT__TEXTLABEL = {
   polish: 'Awans na rangę',
   english: 'Rank upgrade',
+};
+
+const INITIALRANKASSIGNEDSTUDENT__TEXTLABEL = {
+  polish: 'Przypisano rangę początkową',
+  english: 'Initial rank assigned',
+};
+
+const STUDENTINITIALRANKASSIGNED__TEXTLABEL = {
+  polish: 'otrzymał(a) rangę początkową',
+  english: 'was assigned initial rank',
+};
+
+const STUDENTINITIALRANKASSIGNEDFALLBACK__TEXTLABEL = {
+  polish: 'otrzymał(a) rangę początkową',
+  english: 'was assigned an initial rank',
+};
+
+const STUDENTBADGEGRANTED__TEXTLABEL = {
+  polish: 'otrzymał(a) od Ciebie odznakę',
+  english: 'received a badge from you',
+};
+
+const STUDENTBADGEREVOKED__TEXTLABEL = {
+  polish: 'odebrano odznakę',
+  english: 'badge revoked',
 };
 
 const ACTIVITYCOMPLETEDSTUDENT__TEXTLABEL = {
@@ -674,6 +744,18 @@ const isExtraLife = payload.isExtraLife === true;
         return badgeName
           ? `${studentLabel} ${BADGEEARNED__TEXTLABEL[language]}: ${badgeName}`
           : `${studentLabel} ${BADGEEARNEDEARNED__TEXTLABEL[language]}`;
+      case 'STUDENT_BADGE_GRANTED':
+        return badgeName
+          ? `${studentLabel} ${STUDENTBADGEGRANTED__TEXTLABEL[language]}: ${badgeName}`
+          : `${studentLabel} ${STUDENTBADGEGRANTED__TEXTLABEL[language]}`;
+      case 'STUDENT_BADGE_REVOKED':
+        return badgeName
+          ? `${studentLabel} — ${STUDENTBADGEREVOKED__TEXTLABEL[language]}: ${badgeName}`
+          : `${studentLabel} — ${STUDENTBADGEREVOKED__TEXTLABEL[language]}`;
+      case 'STUDENT_INITIAL_RANK_ASSIGNED':
+        return rankName
+          ? `${studentLabel} ${STUDENTINITIALRANKASSIGNED__TEXTLABEL[language]}: ${rankName}`
+          : `${studentLabel} ${STUDENTINITIALRANKASSIGNEDFALLBACK__TEXTLABEL[language]}`;
       case 'RANK_UP':
         return rankName
           ? `${studentLabel} ${RANKUP__TEXTLABEL[language]}: ${rankName}`
@@ -737,6 +819,13 @@ const isExtraLife = payload.isExtraLife === true;
           : SECRETBADGEEARNEDSTUDENT__TEXTLABEL[language];
       }
       return badgeName ? `${BADGEEARNEDSTUDENT__TEXTLABEL[language]}: ${badgeName}` : null;
+    case 'STUDENT_BADGE_GRANTED':
+      return badgeName ? `${TYPE_LABELS.STUDENT_BADGE_GRANTED[language]}: ${badgeName}` : TYPE_LABELS.STUDENT_BADGE_GRANTED[language];
+    case 'STUDENT_BADGE_REVOKED':
+      return badgeName ? `${TYPE_LABELS.STUDENT_BADGE_REVOKED[language]}: ${badgeName}` : TYPE_LABELS.STUDENT_BADGE_REVOKED[language];
+    case 'INITIAL_RANK_ASSIGNED':
+    case 'STUDENT_INITIAL_RANK_ASSIGNED':
+      return rankName ? `${INITIALRANKASSIGNEDSTUDENT__TEXTLABEL[language]}: ${rankName}` : INITIALRANKASSIGNEDSTUDENT__TEXTLABEL[language];
     case 'RANK_UP':
       return rankName ? `${RANKUPSTUDENT__TEXTLABEL[language]}: ${rankName}` : null;
     case 'ACTIVITY_COMPLETED':
@@ -828,7 +917,7 @@ function resolveNotificationSubtitle(title, details) {
 }
 
 function resolveTypeLabel(type, language) {
-  return TYPE_LABELS[type][language];
+  return (TYPE_LABELS[type] ?? TYPE_LABELS.OTHER)[language];
 }
 
 /**
@@ -840,7 +929,7 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
   const resolvedLanguage = language ?? READLANGUAGECOOKIE();
   const payload = parseBacklogPayload(item.value);
   const message = readString(payload.message) ?? '';
-  let typeLabel = TYPE_LABELS[item.type][resolvedLanguage];
+  let typeLabel = (TYPE_LABELS[item.type] ?? TYPE_LABELS.OTHER)[resolvedLanguage];
 
   if (item.type === 'CURRENCY_ADDED') {
     if (isTotalEarnedPayload(payload)) {
@@ -861,7 +950,7 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
     }
   }
 
-  const studentLabel = resolveStudentLabel(payload);
+  const studentLabel = resolveStudentLabel(payload, item);
   const isStudentActivityReward = isStudentView && item.type === 'ACTIVITY_COMPLETED';
   const activityRewardAmount = isStudentActivityReward ? resolveActivityRewardAmount(payload) : null;
   const fallbackTitle = buildFallbackTitle(item.type, payload, isStudentView, studentLabel, resolvedLanguage);
@@ -881,7 +970,7 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
       language: resolvedLanguage,
     });
 
-  if (!isStudentView && LECTURER_STUDENT_EVENT_TYPES.has(item.type) && studentLabel && !title.includes(studentLabel)) {
+  if (!isStudentView && (LECTURER_STUDENT_EVENT_TYPES.has(item.type) || item.type === 'OTHER') && studentLabel && !title.includes(studentLabel)) {
     details.unshift(studentLabel);
   }
 
@@ -898,6 +987,7 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
         href = groupStudentBadgesPath(groupId);
         break;
       case 'RANK_ADDED':
+      case 'INITIAL_RANK_ASSIGNED':
       case 'RANK_UP':
         href = groupStudentRanksPath(groupId);
         break;
@@ -947,6 +1037,9 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
         href = groupRewardsPath(groupId);
         break;
       case 'BADGE_EARNED':
+      case 'STUDENT_BADGE_GRANTED':
+      case 'STUDENT_BADGE_REVOKED':
+      case 'STUDENT_INITIAL_RANK_ASSIGNED':
       case 'RANK_UP':
         if (targetAccountId) {
           href = groupStudentProfilePath(groupId, targetAccountId);

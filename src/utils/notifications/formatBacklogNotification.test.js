@@ -151,4 +151,219 @@ describe('formatBacklogNotification', () => {
     const en = formatBacklogNotification(groupId, item, true, 'english');
     expect(en.title).toBe('Secret badge earned: Ukryty mistrz');
   });
+
+  it('displays student full name in parentheses across all lecturer notification types in Polish and English', () => {
+    const baseIdentity = {
+      studentNickname: 'Marek99',
+      studentName: 'Marek',
+      studentSurname: 'Kowalski',
+    };
+    const cases = [
+      { type: 'STUDENT_JOINED', payload: {}, expectedPl: 'Marek99 (Marek Kowalski) dołączył(a) do grupy', expectedEn: 'Marek99 (Marek Kowalski) joined the group' },
+      { type: 'SHOP_PURCHASE', payload: { itemName: 'Mikstura', price: 50 }, expectedPl: 'Marek99 (Marek Kowalski) kupił(a): Mikstura (50)', expectedEn: 'Marek99 (Marek Kowalski) purchased: Mikstura (50)' },
+      { type: 'SHOP_PURCHASE', payload: { isExtraLife: true, price: 30 }, expectedPl: 'Marek99 (Marek Kowalski) kupił(a): dodatkowe życie (30)', expectedEn: 'Marek99 (Marek Kowalski) purchased: extra life (30)' },
+      { type: 'ITEM_USED', payload: { itemName: 'Tarcza' }, expectedPl: 'Marek99 (Marek Kowalski) użył(a): Tarcza', expectedEn: 'Marek99 (Marek Kowalski) used: Tarcza' },
+      { type: 'ACTIVITY_COMPLETED', payload: { activityName: 'Quiz 1' }, expectedPl: 'Marek99 (Marek Kowalski) zaliczył(a): Quiz 1', expectedEn: 'Marek99 (Marek Kowalski) completed: Quiz 1' },
+      { type: 'BADGE_EARNED', payload: { badgeName: 'Pionier' }, expectedPl: 'Marek99 (Marek Kowalski) zdobył(a) odznakę: Pionier', expectedEn: 'Marek99 (Marek Kowalski) earned a badge: Pionier' },
+      { type: 'RANK_UP', payload: { rankName: 'Mistrz' }, expectedPl: 'Marek99 (Marek Kowalski) awansował(a) na rangę: Mistrz', expectedEn: 'Marek99 (Marek Kowalski) ranked up to: Mistrz' },
+      { type: 'LIVES_CHANGED', payload: { delta: -1, lives: 2 }, expectedPl: 'Marek99 (Marek Kowalski): Życia: -1 (aktualnie: 2)', expectedEn: 'Marek99 (Marek Kowalski): Lives: -1 (currently: 2)' },
+      { type: 'CURRENCY_ADDED', payload: { currencyDelta: 25 }, expectedPl: 'Marek99 (Marek Kowalski) otrzymał(a) walutę (+25)', expectedEn: 'Marek99 (Marek Kowalski) received currency (+25)' },
+    ];
+
+    for (const c of cases) {
+      const item = { id: 1, type: c.type, accountId: 42, value: JSON.stringify({ ...baseIdentity, ...c.payload }) };
+      expect(formatBacklogNotification(groupId, item, false, 'polish').title).toBe(c.expectedPl);
+      expect(formatBacklogNotification(groupId, item, false, 'english').title).toBe(c.expectedEn);
+    }
+
+    const otherItem = {
+      id: 2,
+      type: 'OTHER',
+      accountId: 42,
+      value: JSON.stringify({ ...baseIdentity, message: 'Ręczny wpis' }),
+    };
+    const formattedOther = formatBacklogNotification(groupId, otherItem, false, 'polish');
+    expect(formattedOther.message).toContain('Marek99 (Marek Kowalski)');
+  });
+
+  it('reads student full name from top-level item fields when historical value only contains nickname', () => {
+    const historicalItem = {
+      id: 10,
+      type: 'SHOP_PURCHASE',
+      accountId: 42,
+      value: JSON.stringify({ itemName: 'Eliksir', price: 20, studentNickname: 'Ania' }),
+      studentNickname: 'Ania',
+      studentName: 'Anna',
+      studentSurname: 'Nowak',
+    };
+
+    const formatted = formatBacklogNotification(groupId, historicalItem, false, 'polish');
+    expect(formatted.title).toBe('Ania (Anna Nowak) kupił(a): Eliksir (20)');
+  });
+
+  it('handles deduplication, partial legal names, missing nickname, and student view properly', () => {
+    const identical = formatBacklogNotification(groupId, {
+      id: 1,
+      type: 'STUDENT_JOINED',
+      accountId: 42,
+      value: JSON.stringify({ studentNickname: 'Anna Nowak', studentName: 'Anna', studentSurname: 'Nowak' }),
+    }, false, 'polish');
+    expect(identical.title).toBe('Anna Nowak dołączył(a) do grupy');
+
+    const firstNameOnly = formatBacklogNotification(groupId, {
+      id: 2,
+      type: 'STUDENT_JOINED',
+      accountId: 42,
+      value: JSON.stringify({ studentNickname: 'Ania', studentName: 'Anna' }),
+    }, false, 'polish');
+    expect(firstNameOnly.title).toBe('Ania (Anna) dołączył(a) do grupy');
+
+    const surnameOnly = formatBacklogNotification(groupId, {
+      id: 3,
+      type: 'STUDENT_JOINED',
+      accountId: 42,
+      value: JSON.stringify({ studentNickname: 'Ania', studentSurname: 'Nowak' }),
+    }, false, 'polish');
+    expect(surnameOnly.title).toBe('Ania (Nowak) dołączył(a) do grupy');
+
+    const nicknameOnly = formatBacklogNotification(groupId, {
+      id: 4,
+      type: 'STUDENT_JOINED',
+      accountId: 42,
+      value: JSON.stringify({ studentNickname: 'Ania' }),
+    }, false, 'polish');
+    expect(nicknameOnly.title).toBe('Ania dołączył(a) do grupy');
+
+    const noNickname = formatBacklogNotification(groupId, {
+      id: 5,
+      type: 'STUDENT_JOINED',
+      accountId: 42,
+      value: JSON.stringify({ studentName: 'Anna', studentSurname: 'Nowak' }),
+    }, false, 'polish');
+    expect(noNickname.title).toBe('Anna Nowak dołączył(a) do grupy');
+
+    const studentView = formatBacklogNotification(groupId, {
+      id: 6,
+      type: 'BADGE_EARNED',
+      accountId: 42,
+      value: JSON.stringify({ badgeName: 'Mistrz', studentNickname: 'Ania', studentName: 'Anna', studentSurname: 'Nowak' }),
+    }, true, 'polish');
+    expect(studentView.title).toBe('Zdobyto odznakę: Mistrz');
+    expect(studentView.message).not.toContain('Anna Nowak');
+  });
+
+  it('formats INITIAL_RANK_ASSIGNED for student view in Polish and English and routes to ranks', () => {
+    const withRankPl = formatBacklogNotification(groupId, {
+      id: 20,
+      type: 'INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({
+        rankId: 1,
+        rankName: 'Rekrut',
+        isInitialRank: true,
+        studentNickname: 'Ania',
+        studentName: 'Anna',
+        studentSurname: 'Nowak',
+      }),
+    }, true, 'polish');
+    expect(withRankPl.typeLabel).toBe('Ranga początkowa');
+    expect(withRankPl.title).toBe('Przypisano rangę początkową: Rekrut');
+    expect(withRankPl.href).toBe(`/groups/${groupId}/ranks`);
+    expect(withRankPl.message).not.toContain('Anna Nowak');
+
+    const withRankEn = formatBacklogNotification(groupId, {
+      id: 21,
+      type: 'INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({ rankName: 'Rekrut', isInitialRank: true }),
+    }, true, 'english');
+    expect(withRankEn.typeLabel).toBe('Initial rank');
+    expect(withRankEn.title).toBe('Initial rank assigned: Rekrut');
+    expect(withRankEn.href).toBe(`/groups/${groupId}/ranks`);
+
+    const withoutRankPl = formatBacklogNotification(groupId, {
+      id: 22,
+      type: 'INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({}),
+    }, true, 'polish');
+    expect(withoutRankPl.title).toBe('Przypisano rangę początkową');
+  });
+
+  it('formats STUDENT_INITIAL_RANK_ASSIGNED, STUDENT_BADGE_GRANTED, and STUDENT_BADGE_REVOKED for lecturer view', () => {
+    const identity = {
+      studentNickname: 'Marek99',
+      studentName: 'Marek',
+      studentSurname: 'Kowalski',
+    };
+
+    const initialRankPl = formatBacklogNotification(groupId, {
+      id: 30,
+      type: 'STUDENT_INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, rankName: 'Rekrut', isInitialRank: true }),
+    }, false, 'polish');
+    expect(initialRankPl.typeLabel).toBe('Ranga początkowa');
+    expect(initialRankPl.title).toBe('Marek99 (Marek Kowalski) otrzymał(a) rangę początkową: Rekrut');
+    expect(initialRankPl.href).toBe(`/groups/${groupId}/student-profile/42`);
+
+    const initialRankEn = formatBacklogNotification(groupId, {
+      id: 31,
+      type: 'STUDENT_INITIAL_RANK_ASSIGNED',
+      accountId: 42,
+      value: JSON.stringify({ rankName: 'Rekrut' }),
+      ...identity,
+    }, false, 'english');
+    expect(initialRankEn.title).toBe('Marek99 (Marek Kowalski) was assigned initial rank: Rekrut');
+
+    const badgeGrantedPl = formatBacklogNotification(groupId, {
+      id: 32,
+      type: 'STUDENT_BADGE_GRANTED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier', rewardAmount: 25 }),
+    }, false, 'polish');
+    expect(badgeGrantedPl.typeLabel).toBe('Przyznano odznakę');
+    expect(badgeGrantedPl.title).toBe('Marek99 (Marek Kowalski) otrzymał(a) od Ciebie odznakę: Pionier');
+    expect(badgeGrantedPl.href).toBe(`/groups/${groupId}/student-profile/42`);
+
+    const badgeGrantedEn = formatBacklogNotification(groupId, {
+      id: 33,
+      type: 'STUDENT_BADGE_GRANTED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier' }),
+    }, false, 'english');
+    expect(badgeGrantedEn.typeLabel).toBe('Badge granted');
+    expect(badgeGrantedEn.title).toBe('Marek99 (Marek Kowalski) received a badge from you: Pionier');
+
+    const badgeRevokedPl = formatBacklogNotification(groupId, {
+      id: 34,
+      type: 'STUDENT_BADGE_REVOKED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier' }),
+    }, false, 'polish');
+    expect(badgeRevokedPl.typeLabel).toBe('Odebrano odznakę');
+    expect(badgeRevokedPl.title).toBe('Marek99 (Marek Kowalski) — odebrano odznakę: Pionier');
+    expect(badgeRevokedPl.message).toBe('');
+    expect(badgeRevokedPl.href).toBe(`/groups/${groupId}/student-profile/42`);
+
+    const badgeRevokedEn = formatBacklogNotification(groupId, {
+      id: 35,
+      type: 'STUDENT_BADGE_REVOKED',
+      accountId: 42,
+      value: JSON.stringify({ ...identity, badgeName: 'Pionier' }),
+    }, false, 'english');
+    expect(badgeRevokedEn.typeLabel).toBe('Badge revoked');
+    expect(badgeRevokedEn.title).toBe('Marek99 (Marek Kowalski) — badge revoked: Pionier');
+  });
+
+  it('safely falls back for unknown event types without throwing', () => {
+    const unknownItem = formatBacklogNotification(groupId, {
+      id: 40,
+      type: 'FUTURE_EVENT_TYPE',
+      accountId: 42,
+      value: JSON.stringify({ message: 'Test' }),
+    }, false, 'polish');
+    expect(unknownItem.typeLabel).toBe('Powiadomienie');
+    expect(unknownItem.title).toBe('Test');
+  });
 });
