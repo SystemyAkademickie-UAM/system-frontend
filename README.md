@@ -32,3 +32,8 @@ The HTTP API is a **separate** Git repository (**system-backend**). Clone it alo
 ## License
 
 [LICENSE.md](./LICENSE.md) (all rights reserved).
+
+## Branches and deployment / Gałęzie i wdrażanie
+
+- `developer` → playground (`:developer`), `main` → production (`:stable`, manual deploy, client consent required).
+- Details / Szczegóły: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) · [CONTRIBUTING.pl.md](CONTRIBUTING.pl.md)
