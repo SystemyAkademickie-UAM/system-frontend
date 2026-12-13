@@ -44,12 +44,12 @@ describe('getAssetUrl', () => {
   });
 
   it('prefixes DB asset paths with VITE_API_BASE_URL', () => {
-    vi.stubEnv('VITE_API_BASE_URL', 'https://maq.projektstudencki.pl/api');
+    vi.stubEnv('VITE_API_BASE_URL', 'https://app.example.test/api');
     expect(getAssetUrl('/assets/avatars/desert_cactus.png')).toBe(
-      'https://maq.projektstudencki.pl/api/assets/avatars/desert_cactus.png',
+      'https://app.example.test/api/assets/avatars/desert_cactus.png',
     );
     expect(getAssetUrl('assets/banners/space.png')).toBe(
-      'https://maq.projektstudencki.pl/api/assets/banners/space.png',
+      'https://app.example.test/api/assets/banners/space.png',
     );
   });
 
