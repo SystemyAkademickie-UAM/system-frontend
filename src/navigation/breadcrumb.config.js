@@ -15,6 +15,7 @@ import {
   documentsPath,
   faqPath,
   groupActivitiesPath,
+  groupActivitiesToolsPath,
   groupMembersPath,
   groupRewardsPath,
   groupSettingsPath,
@@ -126,6 +127,14 @@ export const GROUP_BREADCRUMB_RULES = [
   {
     pattern: /^\/groups\/[^/]+\/members\/?$/u,
     segments: [{ label: 'Osoby korzystające z systemu' }],
+  },
+  {
+    pattern: /^\/groups\/[^/]+\/activities\/tools\/report\/?$/u,
+    segments: [
+      { label: 'Aktywności', path: groupActivitiesPath },
+      { label: 'Raporty', path: groupActivitiesToolsPath },
+      { label: 'Raport grupy' },
+    ],
   },
   {
     pattern: /^\/groups\/[^/]+\/activities\/tools\/?$/u,

@@ -101,3 +101,29 @@ export function downloadStudentReport(groupId, accountId) {
     'report-student.csv',
   );
 }
+
+const GAMIFICATION_REPORT_CSV_FORMAT_QUERY = 'format=csv';
+
+/**
+ * GET /groups/:groupId/reports/gamification?format=csv
+ * @param {string | number} groupId
+ */
+export function downloadGamificationCsv(groupId) {
+  return downloadCsvReport(
+    `/groups/${groupId}/reports/gamification?${GAMIFICATION_REPORT_CSV_FORMAT_QUERY}`,
+    `report-gamification-${groupId}.csv`,
+  );
+}
+
+/**
+ * GET /groups/:groupId/reports/shop?format=csv[&detail=1]
+ * @param {string | number} groupId
+ * @param {{ detail?: boolean }} [options]
+ */
+export function downloadShopCsv(groupId, { detail = false } = {}) {
+  const detailQuery = detail ? '&detail=1' : '';
+  return downloadCsvReport(
+    `/groups/${groupId}/reports/shop?${GAMIFICATION_REPORT_CSV_FORMAT_QUERY}${detailQuery}`,
+    `report-shop-${groupId}.csv`,
+  );
+}

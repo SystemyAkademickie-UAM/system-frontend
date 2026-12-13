@@ -176,6 +176,16 @@ export function groupActivitiesToolsPath(groupId) {
   return `/groups/${groupId}/activities/tools`;
 }
 
+/** Raport całej grupy (gamifikacja) — `/groups/:groupId/activities/tools/report`. */
+export function groupReportPath(groupId) {
+  return `/groups/${groupId}/activities/tools/report`;
+}
+
+/** Raport całej grupy w perspektywie administratora — `/groups/:groupId/admin/activities/tools/report`. */
+export function groupAdminReportPath(groupId) {
+  return `/groups/${groupId}/admin/activities/tools/report`;
+}
+
 /** Wpisy prowadzącego — `/groups/:groupId/activities/posts`. */
 export function groupPostsPath(groupId) {
   return `/groups/${groupId}/activities/posts`;
