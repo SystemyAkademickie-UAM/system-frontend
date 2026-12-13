@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  activityCompletionPercent,
+  activityCompletionPercents,
   buildKpis,
   completionPercent,
   filterStudents,
@@ -144,11 +144,13 @@ describe('filterStudents', () => {
   });
 });
 
-describe('activityCompletionPercent / groupStudentActivitiesByStage', () => {
+describe('activityCompletionPercents / groupStudentActivitiesByStage', () => {
   it('computes per-column completion', () => {
-    expect(activityCompletionPercent(report.students, 11)).toBe(67);
-    expect(activityCompletionPercent(report.students, 21)).toBe(33);
-    expect(activityCompletionPercent([], 11)).toBe(0);
+    const percents = activityCompletionPercents(report.students, report.activities);
+    expect(percents.get(11)).toBe(67);
+    expect(percents.get(12)).toBe(67);
+    expect(percents.get(21)).toBe(33);
+    expect(activityCompletionPercents([], report.activities).get(11)).toBe(0);
   });
 
   it('groups a student results by stage', () => {

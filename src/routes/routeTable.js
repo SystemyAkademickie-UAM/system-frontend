@@ -350,6 +350,16 @@ export const ROUTE_TABLE = [
   },
 
   {
+    id: 'group.activities.tools.report',
+    section: 'group',
+    pathPattern: '/groups/:groupId/activities/tools/report',
+    pageTitle: 'Raport grupy',
+    pageModule: 'pages/groups/group-report/GroupReportContent.jsx',
+    contentModule: 'pages/groups/group-report/GroupReportContent.jsx',
+    roles: ['lecturer', 'admin', 'superadmin'],
+  },
+
+  {
     id: 'group.activities.posts',
     section: 'group',
     pathPattern: '/groups/:groupId/activities/posts',

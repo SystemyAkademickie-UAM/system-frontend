@@ -7,13 +7,16 @@
 export const NO_RANK_FILTER_VALUE = 'none';
 export const COMPLETED_STATUS = 'completed';
 
-const PERCENT_MAX = 100;
+export const PERCENT_MAX = 100;
 const ONE_DECIMAL_FACTOR = 10;
 const EMPTY_LIST = Object.freeze([]);
 const COMBINING_MARKS_PATTERN = /\p{M}/gu;
 /** Letters that do not decompose under NFD but should match their ASCII form in search. */
 const NON_DECOMPOSABLE_LETTERS = { 'ł': 'l', 'đ': 'd', 'ø': 'o' };
 const NON_DECOMPOSABLE_PATTERN = /[łđø]/g;
+
+const LOCALE_BY_LANGUAGE = { polish: 'pl-PL', english: 'en-US' };
+const DEFAULT_LOCALE = 'pl-PL';
 
 function toNumber(value) {
   const numeric = Number(value);
@@ -213,16 +216,23 @@ export function filterStudents(report, { query = '', rankId = null, stageId = nu
 }
 
 /**
- * Completion % of one activity across the given students.
+ * Completion % per activity across the given students (single pass, `activityId` → percent).
  * @param {Array<object>} students
- * @param {number} activityId
- * @returns {number}
+ * @param {Array<{ id: number }>} activities
+ * @returns {Map<number, number>}
  */
-export function activityCompletionPercent(students, activityId) {
-  const completedCount = students.filter(
-    (student) => studentActivityMap(student).get(activityId)?.status === COMPLETED_STATUS,
-  ).length;
-  return completionPercent(completedCount, students.length);
+export function activityCompletionPercents(students, activities) {
+  const completedCounts = new Map(activities.map((activity) => [activity.id, 0]));
+  students.forEach((student) => {
+    studentActivityMap(student).forEach((item, activityId) => {
+      if (item.status === COMPLETED_STATUS && completedCounts.has(activityId)) {
+        completedCounts.set(activityId, completedCounts.get(activityId) + 1);
+      }
+    });
+  });
+  return new Map(
+    [...completedCounts].map(([activityId, count]) => [activityId, completionPercent(count, students.length)]),
+  );
 }
 
 /**
@@ -241,4 +251,29 @@ export function groupStudentActivitiesByStage(report, student) {
       result: completionMap.get(activity.id) ?? null,
     })),
   }));
+}
+
+/**
+ * @param {string} language `polish` | `english`
+ * @returns {string} BCP 47 locale for `Intl`
+ */
+export function reportLocale(language) {
+  return LOCALE_BY_LANGUAGE[language] ?? DEFAULT_LOCALE;
+}
+
+/**
+ * Short localized date + time; empty string for missing or invalid input.
+ * @param {string | null | undefined} isoDate
+ * @param {string} language
+ * @returns {string}
+ */
+export function formatReportDateTime(isoDate, language) {
+  if (!isoDate) {
+    return '';
+  }
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return '';
+  }
+  return parsed.toLocaleString(reportLocale(language), { dateStyle: 'short', timeStyle: 'short' });
 }

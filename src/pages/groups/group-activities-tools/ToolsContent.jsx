@@ -5,12 +5,13 @@
 
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { getApiBaseUrl } from '../../../constants/api.constants.js';
 import { getOrCreateBrowserId } from '../../../auth/browserIdStorage.js';
 import { AssetSvg, Button, Divider, useToast } from '../../../components/ui/index.js';
 import { SVG_ICONS } from '../../../constants/svgIcons.js';
 import { SHOW_ACTIVITIES_SUMMARY_CREATOR } from '../../../constants/featureFlags.js';
+import { groupAdminReportPath, groupReportPath } from '../../../routes/pathRegistry.js';
 import {
   downloadGroupReport,
   downloadStageReport,
@@ -26,12 +27,12 @@ import './ToolsContent.css';
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const REPORTTOOLSLABELS__TEXTLABEL = {
   polish: [
-    { id: 'group', label: 'Generuj raport GRUPY' },
+    { id: 'group', label: 'Raport grupy — zaliczenia (CSV)' },
     { id: 'stage', label: 'Generuj raport ETAPU' },
     { id: 'participant', label: 'Generuj raport UCZESTNIKA' },
   ],
   english: [
-    { id: 'group', label: 'Generate GROUP report' },
+    { id: 'group', label: 'Group report — completions (CSV)' },
     { id: 'stage', label: 'Generate STAGE report' },
     { id: 'participant', label: 'Generate PARTICIPANT report' },
   ],
@@ -55,6 +56,21 @@ const NOPARTICIPANTS__TEXTLABEL = {
 const GENERATING__TEXTLABEL = {
   polish: 'Generowanie raportu...',
   english: 'Generating report...',
+};
+
+const GROUPREPORTCARDTITLE__TEXTLABEL = {
+  polish: 'Raport całej grupy (gamifikacja)',
+  english: 'Whole-group report (gamification)',
+};
+
+const GROUPREPORTCARDHINT__TEXTLABEL = {
+  polish: 'Uczestnicy, rangi, waluta, życia, aktywności, odznaki i przedmioty w jednym widoku — z filtrami, eksportem CSV i wydrukiem do PDF.',
+  english: 'Participants, ranks, currency, lives, activities, badges and items in one view — with filters, CSV export and print to PDF.',
+};
+
+const GROUPREPORTCARDOPEN__TEXTLABEL = {
+  polish: 'Otwórz raport całej grupy',
+  english: 'Open the whole-group report',
 };
 
 const CSVTITLE__TEXTLABEL = {
@@ -151,6 +167,7 @@ const response = await fetch(`${base}/stages`, {
 // === GŁÓWNY KOMPONENT WIDOKU ===
 export default function ToolsContent() {
   const { groupId } = useParams();
+  const location = useLocation();
   const { showSuccess, showError } = useToast();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [errorMessage, setErrorMessage] = useState('');
@@ -270,6 +287,9 @@ const [downloading, setDownloading] = useState(null);
   }, [downloading]);
 
 // === RENDEROWANIE WIDOKU ===
+  const isAdminPerspective = location.pathname.includes(`/groups/${groupId}/admin/`);
+  const groupReportLink = isAdminPerspective ? groupAdminReportPath(groupId) : groupReportPath(groupId);
+
   return (
     <div className="activities-tools-page__body">
       {errorMessage ? (
@@ -277,6 +297,20 @@ const [downloading, setDownloading] = useState(null);
       ) : null}
 
       <div className="group-settings-form group-settings-form--drive-layout">
+        <section className="group-settings-form__panel" aria-labelledby="activities-tools-group-report-title">
+          <h2 id="activities-tools-group-report-title" className="group-settings-form__panel-title">
+            {GROUPREPORTCARDTITLE__TEXTLABEL[LANGUAGE]}
+          </h2>
+          <p className="group-settings-form__hint">{GROUPREPORTCARDHINT__TEXTLABEL[LANGUAGE]}</p>
+          <div>
+            <Button to={groupReportLink} variant="primary" size="md">
+              {GROUPREPORTCARDOPEN__TEXTLABEL[LANGUAGE]}
+            </Button>
+          </div>
+        </section>
+
+        <Divider />
+
         <section className="group-settings-form__panel" aria-labelledby="activities-tools-csv-title">
           <h2 id="activities-tools-csv-title" className="group-settings-form__panel-title">{CSVTITLE__TEXTLABEL[LANGUAGE]}</h2>
           <p className="group-settings-form__hint">{CSVHINT__TEXTLABEL[LANGUAGE]}</p>

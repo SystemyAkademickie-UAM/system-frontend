@@ -103,6 +103,7 @@ const MembersCodePage = withLazy(() => import('../pages/groups/group-members-cod
 
 const ActivitiesHomePage = withLazy(() => import('../pages/groups/group-activities/ActivitiesHomeContent.jsx'));
 const ActivitiesToolsPage = withLazy(() => import('../pages/groups/group-activities-tools/ActivitiesToolsContent.jsx'));
+const GroupReportPage = withLazy(() => import('../pages/groups/group-report/GroupReportContent.jsx'));
 const PostsHomePage = withLazy(() => import('../pages/groups/group-posts/PostsHomeContent.jsx'));
 
 const RewardsHomePage = withLazy(() => import('../pages/groups/group-rewards/RewardsHomeContent.jsx'));
@@ -207,6 +208,7 @@ const appRouteTree = [
                       { path: 'members/log', element: <Navigate to="../members" replace /> },
                       { path: 'activities', element: <ActivitiesHomePage /> },
                       { path: 'activities/tools', element: <ActivitiesToolsPage /> },
+                      { path: 'activities/tools/report', element: <GroupReportPage /> },
                       { path: 'activities/posts', element: <PostsHomePage /> },
                       { path: 'rewards', element: <RewardsBadgesPage /> },
                       { path: 'rewards/ranks', element: <RewardsHomePage /> },
@@ -285,6 +287,7 @@ const appRouteTree = [
                             children: [
                               { index: true, element: <ActivitiesHomePage /> },
                               { path: 'tools', element: <ActivitiesToolsPage /> },
+                              { path: 'tools/report', element: <GroupReportPage /> },
                               { path: 'posts', element: <PostsHomePage /> },
                             ],
                           },
