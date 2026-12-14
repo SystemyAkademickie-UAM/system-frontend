@@ -40,7 +40,9 @@ import { updateProfile } from '../../services/profile.api.js';
 import { setLeaderShowNickname } from '../../hooks/useLeaderDisplayPreferences.js';
 import { applyTheme } from '../../services/themeService.js';
 import { invalidateRegistrationStatusCache } from '../../hooks/useRegistrationComplete.js';
-import { homePath, loginPath, welcomePath } from '../../routes/pathRegistry.js';
+import { clearPendingJoin, readPendingJoin } from '../../auth/pendingJoin.js';
+import { resolvePostLoginPath } from '../../auth/postLoginPath.js';
+import { welcomePath } from '../../routes/pathRegistry.js';
 import AuthLogoutConfirmOverlay from './AuthLogoutConfirmOverlay.jsx';
 import {
   LoginInstitution,
@@ -75,12 +77,13 @@ export default function LoginPage() {
 
 const registrationResolvedRef = useRef(false);
 
-  const postLoginPath = useMemo(() => {
-    const fromPath = location.state?.from?.pathname;
-    if (typeof fromPath === 'string' && fromPath.startsWith('/') && fromPath !== loginPath()) {
-      return fromPath;
+  // Reads (and clears) a QR join waiting for login, so the target is resolved only when we actually navigate.
+  const consumePostLoginPath = useCallback(() => {
+    const pendingToken = readPendingJoin();
+    if (pendingToken) {
+      clearPendingJoin();
     }
-    return homePath();
+    return resolvePostLoginPath({ fromPathname: location.state?.from?.pathname, pendingToken });
   }, [location.state]);
 
   useEffect(() => {
@@ -147,7 +150,7 @@ const registrationResolvedRef = useRef(false);
         const status = await fetchRegistrationStatus();
         if (!cancelled) {
           if (isRegistrationComplete(status)) {
-            navigate(postLoginPath, { replace: true });
+            navigate(consumePostLoginPath(), { replace: true });
             return;
           }
           setProfileData((prev) => ({
@@ -173,7 +176,7 @@ const registrationResolvedRef = useRef(false);
     return () => {
       cancelled = true;
     };
-  }, [session?.isAuthenticated, session?.isLoading, navigate, postLoginPath]);
+  }, [session?.isAuthenticated, session?.isLoading, navigate, consumePostLoginPath]);
 
   const handlePionierBack = useCallback(() => {
     navigate(welcomePath());
@@ -313,14 +316,14 @@ const registrationResolvedRef = useRef(false);
       await session?.refetchSession?.({ force: true });
       await refetchProfile?.();
       invalidateRegistrationStatusCache();
-      navigate(postLoginPath);
+      navigate(consumePostLoginPath());
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Nie udało się utworzyć konta.';
       setSettingsError(message);
     } finally {
       setIsSubmitting(false);
     }
-  }, [navigate, postLoginPath, profileData, refetchProfile, session]);
+  }, [navigate, consumePostLoginPath, profileData, refetchProfile, session]);
 
   const stepContent = useMemo(() => {
     if (session?.isLoading) {

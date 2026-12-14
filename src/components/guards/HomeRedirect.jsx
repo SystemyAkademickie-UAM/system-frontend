@@ -13,9 +13,11 @@ import {
   fetchRegistrationStatus,
   isRegistrationComplete,
 } from '../../services/registrationStatus.api.js';
+import { readPendingJoin } from '../../auth/pendingJoin.js';
 import {
   adminHomePath,
   groupsListPath,
+  joinByQrPath,
   maintenancePath,
   organizationsPath,
   registerPath,
@@ -111,6 +113,12 @@ export default function HomeRedirect() {
   }
 
 // === RENDEROWANIE WIDOKU ===
+  // The SAML success URL may be the SPA root: resume a QR join saved before the login redirect.
+  // The join page clears the stored token itself, so reading here stays side-effect free.
+  const pendingJoinToken = readPendingJoin();
+  if (pendingJoinToken) {
+    return <Navigate to={joinByQrPath(pendingJoinToken)} replace />;
+  }
   if (role === APP_ROLE.SUPERADMIN) {
     return <Navigate to={organizationsPath()} replace />;
   }
