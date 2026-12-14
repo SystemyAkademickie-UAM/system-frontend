@@ -14,6 +14,10 @@ Use `.nvmrc` with nvm / nvm-windows. CI uses Node **24.14.1** (see `.github/work
 2. Run `npm run dev`.
 3. Run `npm test` before pushing.
 
+## Markdown entries
+
+Group posts are rendered as sanitized markdown with images and lazy Mermaid diagrams; see [markdown-entries.md](./markdown-entries.md) (security model, limits, privacy and CSP notes).
+
 ## CI
 
 - `.github/workflows/ci.yml` — install, test, build on `push` / `pull_request` to `main`.
