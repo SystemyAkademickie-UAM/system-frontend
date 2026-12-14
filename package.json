@@ -20,6 +20,8 @@
     "docker:rebuild": "docker compose down -v && docker compose up -d --build"
   },
   "dependencies": {
+    "dompurify": "^3.5.1",
+    "mermaid": "^12.4.1",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
