@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activityCompletionCounts,
   activityCompletionPercents,
   buildKpis,
   completionPercent,
@@ -151,6 +152,11 @@ describe('activityCompletionPercents / groupStudentActivitiesByStage', () => {
     expect(percents.get(12)).toBe(67);
     expect(percents.get(21)).toBe(33);
     expect(activityCompletionPercents([], report.activities).get(11)).toBe(0);
+  });
+
+  it('counts completions per column', () => {
+    const counts = activityCompletionCounts(report.students, report.activities);
+    expect([...counts]).toEqual([[11, 2], [12, 2], [21, 1]]);
   });
 
   it('groups a student results by stage', () => {

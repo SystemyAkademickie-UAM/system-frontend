@@ -52,10 +52,9 @@ function createClickableRow(onOpen) {
  *   students: Array<object>,
  *   group: { currencyEmoji: string, livesEnabled: boolean },
  *   onOpenStudent: (student: object) => void,
- *   isPrinting: boolean,
  * }} props
  */
-export default function GroupReportStudentsTab({ students, group, onOpenStudent, isPrinting }) {
+export default function GroupReportStudentsTab({ students, group, onOpenStudent }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const renderRow = useMemo(() => createClickableRow(onOpenStudent), [onOpenStudent]);
 
@@ -180,8 +179,8 @@ export default function GroupReportStudentsTab({ students, group, onOpenStudent,
       data={students}
       rowKey="accountId"
       tiebreakerKey="name"
-      itemsPerPage={isPrinting ? students.length : STUDENTS_PAGE_SIZE}
-      stickyHeader={!isPrinting}
+      itemsPerPage={STUDENTS_PAGE_SIZE}
+      stickyHeader
       renderRow={renderRow}
       paginationAriaLabel={PAGINATIONARIA__TEXTLABEL[LANGUAGE]}
       className="group-report__table"
