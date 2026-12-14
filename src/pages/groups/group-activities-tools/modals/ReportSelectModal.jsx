@@ -11,14 +11,9 @@ import '../../group-rewards/shared/rewardsModals.css';
 import './ReportSelectModal.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
-const GENERATING__TEXTLABEL = {
-  polish: 'Generowanie...',
-  english: 'Generating...',
-};
-
-const GENERATEREPORT__TEXTLABEL = {
-  polish: 'Generuj raport',
-  english: 'Generate report',
+const CONFIRMSELECTION__TEXTLABEL = {
+  polish: 'Wybierz',
+  english: 'Select',
 };
 
 /**
@@ -29,7 +24,6 @@ const GENERATEREPORT__TEXTLABEL = {
  * @param {Array<{ id: number, label: string }>} props.items
  * @param {() => void} props.onClose
  * @param {(selectedId: number) => void} props.onConfirm
- * @param {boolean} [props.isLoading]
  * @param {string} [props.searchPlaceholder]
  * @param {string} [props.emptyMessage]
  */
@@ -42,7 +36,6 @@ export default function ReportSelectModal({
   items,
   onClose,
   onConfirm,
-  isLoading = false,
   searchPlaceholder = 'Szukaj…',
   emptyMessage = 'Brak pozycji do wyboru.',
 }) {
@@ -70,7 +63,7 @@ const [searchQuery, setSearchQuery] = useState('');
   }, [items, searchQuery]);
 
   const handleConfirm = () => {
-    if (selectedId == null || isLoading) {
+    if (selectedId == null) {
       return;
     }
 
@@ -85,8 +78,8 @@ const [searchQuery, setSearchQuery] = useState('');
       title={title}
       subtitle={subtitle}
       onConfirm={handleConfirm}
-      confirmDisabled={selectedId == null || isLoading}
-      confirmLabel={isLoading ? GENERATING__TEXTLABEL[LANGUAGE] : GENERATEREPORT__TEXTLABEL[LANGUAGE]}
+      confirmDisabled={selectedId == null}
+      confirmLabel={CONFIRMSELECTION__TEXTLABEL[LANGUAGE]}
       size="md"
       className="rewards-modal"
     >

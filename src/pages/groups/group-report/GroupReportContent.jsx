@@ -4,13 +4,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import SectionPageLayout from '../../../components/layout/sectionPage/SectionPageLayout.jsx';
-import { Button, LoadingSpinner, useToast } from '../../../components/ui/index.js';
+import { Button, LoadingSpinner } from '../../../components/ui/index.js';
 import useGroupSubNav from '../../../navigation/useGroupSubNav.js';
 import { fetchGamificationReport } from '../../../services/groupGamificationReport.api.js';
-import { downloadGamificationCsv, downloadShopCsv } from '../../../services/groupReports.api.js';
+import { REPORT_PRINT_QUERY_KEY, REPORT_PRINT_QUERY_VALUE, REPORT_TAB_QUERY_KEY } from '../group-activities-tools/reportCatalog.js';
+import { REPORT_TYPE, buildReportFilename, toReportLang } from '../../../utils/reportFilename.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import '../../../components/page/PageUnavailable.css';
 import '../group-settings/GroupSettingsForm.css';
@@ -18,21 +18,31 @@ import '../group-statistics/GroupStatisticsContent.css';
 import GroupReportActivitiesTab from './GroupReportActivitiesTab.jsx';
 import GroupReportFilters from './GroupReportFilters.jsx';
 import GroupReportKpis from './GroupReportKpis.jsx';
+import GroupReportPrintView from './GroupReportPrintView.jsx';
+import ReportDownloadControl from './ReportDownloadControl.jsx';
 import GroupReportShopTab from './GroupReportShopTab.jsx';
 import GroupReportStudentModal from './GroupReportStudentModal.jsx';
 import GroupReportStudentsTab from './GroupReportStudentsTab.jsx';
 import { HTTP_FORBIDDEN_STATUS, REPORT_TAB } from './groupReportConstants.js';
 import { buildKpis, filterStudents, formatReportDateTime, listRanks, listStages } from './groupReportModel.js';
+import useGroupReportPrint from './useGroupReportPrint.js';
 import useGroupShopReport from './useGroupShopReport.js';
 import './GroupReportContent.css';
 
 const PAGETITLE__TEXTLABEL = { polish: 'Raport grupy', english: 'Group report' };
 const GENERATED__TEXTLABEL = { polish: 'Wygenerowano', english: 'Generated' };
-const BACK__TEXTLABEL = { polish: '← Narzędzia raportów', english: '← Report tools' };
+const BACK__TEXTLABEL = { polish: '← Raporty', english: '← Reports' };
 const REFRESH__TEXTLABEL = { polish: 'Odśwież', english: 'Refresh' };
 const REFRESHING__TEXTLABEL = { polish: 'Odświeżanie…', english: 'Refreshing…' };
-const DOWNLOADCSV__TEXTLABEL = { polish: 'Pobierz CSV', english: 'Download CSV' };
+const DOWNLOADHINT__TEXTLABEL = {
+  polish: 'Eksporty CSV, JSON i XML obejmują całą grupę. Filtry z tej strony działają tylko w widoku, wydruku i pliku PDF.',
+  english: 'CSV, JSON and XML exports cover the whole group. The filters on this page apply only to the view, the print and the PDF file.',
+};
 const PRINT__TEXTLABEL = { polish: 'Drukuj / zapisz jako PDF', english: 'Print / save as PDF' };
+const PRINTHINT__TEXTLABEL = {
+  polish: 'W oknie drukowania wybierz orientację poziomą; pełny raport zalecamy pobrać jako PDF.',
+  english: 'Choose landscape in the print dialog; downloading the PDF is recommended for the full report.',
+};
 const LOADING__TEXTLABEL = { polish: 'Wczytywanie raportu grupy…', english: 'Loading the group report…' };
 const RETRY__TEXTLABEL = { polish: 'Spróbuj ponownie', english: 'Retry' };
 const ERRORFALLBACK__TEXTLABEL = { polish: 'Nie udało się pobrać raportu grupy.', english: 'Failed to load the group report.' };
@@ -46,28 +56,44 @@ const TABSARIA__TEXTLABEL = { polish: 'Sekcje raportu', english: 'Report section
 const TABSTUDENTS__TEXTLABEL = { polish: 'Uczestnicy', english: 'Participants' };
 const TABACTIVITIES__TEXTLABEL = { polish: 'Aktywności', english: 'Activities' };
 const TABSHOP__TEXTLABEL = { polish: 'Sklep', english: 'Shop' };
-const CSVSUCCESS__TEXTLABEL = { polish: 'Raport został pobrany.', english: 'Report has been downloaded.' };
 
 const INITIAL_FILTERS = Object.freeze({ query: '', rankId: '', stageId: '', onlyIncomplete: false });
 const INITIAL_LOAD_STATE = Object.freeze({ report: null, isLoading: true, isRefreshing: false, error: '', httpStatus: 0 });
 const TAB_ORDER = [REPORT_TAB.students, REPORT_TAB.activities, REPORT_TAB.shop];
+const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
+const PRINT_TITLE_EXTENSION = 'pdf';
 
 function GroupReportBody() {
   const { groupId } = useParams();
   const location = useLocation();
-  const { showSuccess, showError } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
 
   const [loadState, setLoadState] = useState(INITIAL_LOAD_STATE);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [activeTab, setActiveTab] = useState(REPORT_TAB.students);
+  const [activeTab, setActiveTab] = useState(() => (
+    searchParams.get(REPORT_TAB_QUERY_KEY) === REPORT_TAB.shop ? REPORT_TAB.shop : REPORT_TAB.students
+  ));
   const [selectedAccountId, setSelectedAccountId] = useState(null);
   const [showPurchaseLog, setShowPurchaseLog] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false);
+  const [isPrintRequested, setIsPrintRequested] = useState(() => (
+    searchParams.get(REPORT_PRINT_QUERY_KEY) === REPORT_PRINT_QUERY_VALUE
+  ));
 
-  const shop = useGroupShopReport(groupId, { enabled: activeTab === REPORT_TAB.shop, detail: showPurchaseLog });
   const { report } = loadState;
+  const shop = useGroupShopReport(groupId, { enabled: report !== null, detail: showPurchaseLog });
+  const printTitle = report
+    ? buildReportFilename({
+      lang: toReportLang(LANGUAGE),
+      type: REPORT_TYPE.gamification,
+      groupName: report.group.name,
+      groupId: report.group.id,
+      generatedAt: report.generatedAt,
+      extension: PRINT_TITLE_EXTENSION,
+    }).replace(FILE_EXTENSION_PATTERN, '')
+    : '';
+  const { isPrinting, print } = useGroupReportPrint(printTitle);
+  const isShopSettled = shop.report !== null || shop.error !== '';
 
   const loadReport = useCallback(async () => {
     setLoadState((previous) => ({
@@ -95,21 +121,33 @@ function GroupReportBody() {
     loadReport();
   }, [loadReport]);
 
+  // `?print=1` (hub → Print): print once the report and the shop report have settled, then drop the flag from the URL.
   useEffect(() => {
-    const handleBeforePrint = () => flushSync(() => setIsPrinting(true));
-    const handleAfterPrint = () => setIsPrinting(false);
-    window.addEventListener('beforeprint', handleBeforePrint);
-    window.addEventListener('afterprint', handleAfterPrint);
-    return () => {
-      window.removeEventListener('beforeprint', handleBeforePrint);
-      window.removeEventListener('afterprint', handleAfterPrint);
-    };
-  }, []);
+    if (!isPrintRequested || !report || !isShopSettled) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setIsPrintRequested(false);
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete(REPORT_PRINT_QUERY_KEY);
+        return next;
+      }, { replace: true });
+      print();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [isPrintRequested, report, isShopSettled, print, setSearchParams]);
 
   const kpis = useMemo(() => buildKpis(report), [report]);
   const ranks = useMemo(() => listRanks(report), [report]);
   const stages = useMemo(() => listStages(report), [report]);
   const filteredStudents = useMemo(() => filterStudents(report, filters), [report, filters]);
+  const pdfFilterParams = useMemo(() => ({
+    rankId: filters.rankId,
+    stageId: filters.stageId,
+    onlyIncomplete: filters.onlyIncomplete,
+    q: filters.query.trim(),
+  }), [filters]);
   const selectedStudent = useMemo(
     () => report?.students.find((student) => student.accountId === selectedAccountId) ?? null,
     [report, selectedAccountId],
@@ -122,21 +160,7 @@ function GroupReportBody() {
 
   const handleRefresh = () => {
     loadReport();
-    if (shop.isLoaded) {
-      shop.load();
-    }
-  };
-
-  const runCsvDownload = async (downloadFn) => {
-    setIsDownloading(true);
-    try {
-      await downloadFn();
-      showSuccess(CSVSUCCESS__TEXTLABEL[LANGUAGE]);
-    } catch (error) {
-      showError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setIsDownloading(false);
-    }
+    shop.load();
   };
 
   const handleTabKeyDown = (event) => {
@@ -178,122 +202,136 @@ function GroupReportBody() {
   };
 
   return (
-    <div className={`group-report${isPrinting ? ' group-report--printing' : ''}`}>
-      <header className="group-report__header">
-        <div className="group-report__heading">
-          <h2 className="group-report__title">{PAGETITLE__TEXTLABEL[LANGUAGE]}: {report.group.name}</h2>
-          <p className="group-report__generated">
-            {GENERATED__TEXTLABEL[LANGUAGE]}: {formatReportDateTime(report.generatedAt, LANGUAGE)}
-          </p>
-        </div>
-        <div className="group-report__actions group-report__no-print">
-          <Button to={toolsPath} variant="ghost" size="md">{BACK__TEXTLABEL[LANGUAGE]}</Button>
-          <Button type="button" variant="secondary" size="md" onClick={handleRefresh} disabled={loadState.isRefreshing}>
-            {loadState.isRefreshing ? REFRESHING__TEXTLABEL[LANGUAGE] : REFRESH__TEXTLABEL[LANGUAGE]}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            disabled={isDownloading}
-            onClick={() => runCsvDownload(() => downloadGamificationCsv(groupId))}
-          >
-            {DOWNLOADCSV__TEXTLABEL[LANGUAGE]}
-          </Button>
-          <Button type="button" variant="primary" size="md" onClick={() => window.print()}>
-            {PRINT__TEXTLABEL[LANGUAGE]}
-          </Button>
-        </div>
-      </header>
+    <>
+      <div className="group-report group-report__screen">
+        <header className="group-report__header">
+          <div className="group-report__heading">
+            <h2 className="group-report__title">{PAGETITLE__TEXTLABEL[LANGUAGE]}: {report.group.name}</h2>
+            <p className="group-report__generated">
+              {GENERATED__TEXTLABEL[LANGUAGE]}: {formatReportDateTime(report.generatedAt, LANGUAGE)}
+            </p>
+          </div>
+          <div className="group-report__actions">
+            <Button to={toolsPath} variant="ghost" size="md">{BACK__TEXTLABEL[LANGUAGE]}</Button>
+            <Button type="button" variant="secondary" size="md" onClick={handleRefresh} disabled={loadState.isRefreshing}>
+              {loadState.isRefreshing ? REFRESHING__TEXTLABEL[LANGUAGE] : REFRESH__TEXTLABEL[LANGUAGE]}
+            </Button>
+            <ReportDownloadControl
+              groupId={groupId}
+              type={REPORT_TYPE.gamification}
+              reportLabel={PAGETITLE__TEXTLABEL[LANGUAGE]}
+              pdfParams={pdfFilterParams}
+              nameHints={{ groupName: report.group.name }}
+            />
+            <div className="group-report__print">
+              <Button type="button" variant="secondary" size="md" onClick={print}>
+                {PRINT__TEXTLABEL[LANGUAGE]}
+              </Button>
+              <span className="group-report__print-hint">{PRINTHINT__TEXTLABEL[LANGUAGE]}</span>
+            </div>
+          </div>
+          <p className="group-report__download-hint">{DOWNLOADHINT__TEXTLABEL[LANGUAGE]}</p>
+        </header>
 
-      {loadState.error ? (
-        <div className="group-stats__error-box group-report__no-print" role="alert">
-          <p className="group-stats__error-text">{loadState.error}</p>
-          <Button type="button" variant="secondary" size="md" onClick={loadReport}>{RETRY__TEXTLABEL[LANGUAGE]}</Button>
-        </div>
+        {loadState.error ? (
+          <div className="group-stats__error-box" role="alert">
+            <p className="group-stats__error-text">{loadState.error}</p>
+            <Button type="button" variant="secondary" size="md" onClick={loadReport}>{RETRY__TEXTLABEL[LANGUAGE]}</Button>
+          </div>
+        ) : null}
+
+        <GroupReportKpis kpis={kpis} currencyEmoji={report.group.currencyEmoji} livesLabel={report.group.livesLabel} />
+
+        {report.students.length === 0 ? (
+          <div className="group-stats__state-box">
+            <p className="group-stats__state-text">
+              <strong>{EMPTYGROUP__TEXTLABEL[LANGUAGE]}</strong>
+              {' '}
+              {EMPTYGROUPHINT__TEXTLABEL[LANGUAGE]}
+            </p>
+          </div>
+        ) : (
+          <>
+            <GroupReportFilters
+              filters={filters}
+              onChange={handleFilterChange}
+              onReset={handleFiltersReset}
+              ranks={ranks}
+              stages={stages}
+            />
+
+            <div className="group-report__tabs" role="tablist" aria-label={TABSARIA__TEXTLABEL[LANGUAGE]} onKeyDown={handleTabKeyDown}>
+              {TAB_ORDER.map((tabId) => (
+                <button
+                  key={tabId}
+                  type="button"
+                  role="tab"
+                  id={`group-report-tab-${tabId}`}
+                  aria-selected={activeTab === tabId}
+                  aria-controls={`group-report-panel-${tabId}`}
+                  tabIndex={activeTab === tabId ? 0 : -1}
+                  className={`group-report__tab${activeTab === tabId ? ' group-report__tab--active' : ''}`}
+                  onClick={() => setActiveTab(tabId)}
+                >
+                  {tabLabels[tabId]}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="tabpanel"
+              id={`group-report-panel-${activeTab}`}
+              aria-labelledby={`group-report-tab-${activeTab}`}
+              className="group-report__panel"
+            >
+              {activeTab === REPORT_TAB.students ? (
+                <GroupReportStudentsTab
+                  students={filteredStudents}
+                  group={report.group}
+                  onOpenStudent={handleOpenStudent}
+                />
+              ) : null}
+              {activeTab === REPORT_TAB.activities ? (
+                <GroupReportActivitiesTab
+                  report={report}
+                  students={filteredStudents}
+                  stageId={filters.stageId}
+                />
+              ) : null}
+              {activeTab === REPORT_TAB.shop ? (
+                <GroupReportShopTab
+                  shop={shop}
+                  currencyEmoji={report.group.currencyEmoji}
+                  groupId={groupId}
+                  groupName={report.group.name}
+                  showPurchaseLog={showPurchaseLog}
+                  onShowPurchaseLogChange={setShowPurchaseLog}
+                />
+              ) : null}
+            </div>
+
+            <GroupReportStudentModal
+              isOpen={selectedStudent !== null}
+              student={selectedStudent}
+              report={report}
+              onClose={handleCloseStudent}
+            />
+          </>
+        )}
+      </div>
+      {isPrinting ? (
+        <GroupReportPrintView
+          report={report}
+          kpis={kpis}
+          students={filteredStudents}
+          filters={filters}
+          ranks={ranks}
+          stages={stages}
+          shop={shop}
+          showPurchaseLog={showPurchaseLog}
+        />
       ) : null}
-
-      <GroupReportKpis kpis={kpis} currencyEmoji={report.group.currencyEmoji} livesLabel={report.group.livesLabel} />
-
-      {report.students.length === 0 ? (
-        <div className="group-stats__state-box">
-          <p className="group-stats__state-text">
-            <strong>{EMPTYGROUP__TEXTLABEL[LANGUAGE]}</strong>
-            {' '}
-            {EMPTYGROUPHINT__TEXTLABEL[LANGUAGE]}
-          </p>
-        </div>
-      ) : (
-        <>
-          <GroupReportFilters
-            filters={filters}
-            onChange={handleFilterChange}
-            onReset={handleFiltersReset}
-            ranks={ranks}
-            stages={stages}
-          />
-
-          <div className="group-report__tabs group-report__no-print" role="tablist" aria-label={TABSARIA__TEXTLABEL[LANGUAGE]} onKeyDown={handleTabKeyDown}>
-            {TAB_ORDER.map((tabId) => (
-              <button
-                key={tabId}
-                type="button"
-                role="tab"
-                id={`group-report-tab-${tabId}`}
-                aria-selected={activeTab === tabId}
-                aria-controls={`group-report-panel-${tabId}`}
-                tabIndex={activeTab === tabId ? 0 : -1}
-                className={`group-report__tab${activeTab === tabId ? ' group-report__tab--active' : ''}`}
-                onClick={() => setActiveTab(tabId)}
-              >
-                {tabLabels[tabId]}
-              </button>
-            ))}
-          </div>
-
-          <div
-            role="tabpanel"
-            id={`group-report-panel-${activeTab}`}
-            aria-labelledby={`group-report-tab-${activeTab}`}
-            className="group-report__panel"
-          >
-            {activeTab === REPORT_TAB.students ? (
-              <GroupReportStudentsTab
-                students={filteredStudents}
-                group={report.group}
-                onOpenStudent={handleOpenStudent}
-                isPrinting={isPrinting}
-              />
-            ) : null}
-            {activeTab === REPORT_TAB.activities ? (
-              <GroupReportActivitiesTab
-                report={report}
-                students={filteredStudents}
-                stageId={filters.stageId}
-                isPrinting={isPrinting}
-              />
-            ) : null}
-            {activeTab === REPORT_TAB.shop ? (
-              <GroupReportShopTab
-                shop={shop}
-                currencyEmoji={report.group.currencyEmoji}
-                showPurchaseLog={showPurchaseLog}
-                onShowPurchaseLogChange={setShowPurchaseLog}
-                onDownloadCsv={() => runCsvDownload(() => downloadShopCsv(groupId, { detail: showPurchaseLog }))}
-                isDownloading={isDownloading}
-              />
-            ) : null}
-          </div>
-
-          <GroupReportStudentModal
-            isOpen={selectedStudent !== null}
-            student={selectedStudent}
-            report={report}
-            onClose={handleCloseStudent}
-          />
-        </>
-      )}
-    </div>
+    </>
   );
 }
 

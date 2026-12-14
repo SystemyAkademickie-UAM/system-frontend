@@ -1,12 +1,42 @@
 /**
  * @file groupReports.api.js
- * @description Moduł komunikacji z API backendu realizujący operacje dla groupReports.
+ * @description Pobieranie plików raportów grupy (CSV / JSON / XML / PDF) z API backendu.
+ * Jedna funkcja `downloadReport` obsługuje wszystkie pięć typów raportów.
  */
 
 // === IMPORTY I KONFIGURACJA KLIENTA API ===
+import { REPORT_TYPE, buildReportFilename } from '../utils/reportFilename.js';
 import { buildFullUrl } from './api-client.js';
+import { describeReportHttpError } from './groupGamificationReport.api.js';
 
-function parseAttachmentFilename(contentDisposition) {
+export const REPORT_FORMAT = Object.freeze({
+  csv: 'csv',
+  json: 'json',
+  xml: 'xml',
+  pdf: 'pdf',
+});
+
+const HTTP_PAYLOAD_TOO_LARGE = 413;
+const DOWNLOAD_QUERY_FLAG = '1';
+
+const REPORT_PATH_BUILDERS = {
+  [REPORT_TYPE.gamification]: (groupId) => `/groups/${groupId}/reports/gamification`,
+  [REPORT_TYPE.shop]: (groupId) => `/groups/${groupId}/reports/shop`,
+  [REPORT_TYPE.completions]: (groupId) => `/groups/${groupId}/reports/group`,
+  [REPORT_TYPE.stage]: (groupId, params) => `/groups/${groupId}/reports/stage/${params.stageId}`,
+  [REPORT_TYPE.participant]: (groupId, params) => `/groups/${groupId}/reports/student/${params.accountId}`,
+};
+
+const MISSING_PARAM_BY_TYPE = {
+  [REPORT_TYPE.stage]: 'stageId',
+  [REPORT_TYPE.participant]: 'accountId',
+};
+
+/**
+ * @param {string | null} contentDisposition
+ * @returns {string | null} file name, preferring RFC 8187 `filename*`
+ */
+export function parseAttachmentFilename(contentDisposition) {
   if (!contentDisposition) {
     return null;
   }
@@ -14,9 +44,9 @@ function parseAttachmentFilename(contentDisposition) {
   const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition);
   if (utf8Match?.[1]) {
     try {
-      return decodeURIComponent(utf8Match[1]);
+      return decodeURIComponent(utf8Match[1].trim());
     } catch {
-      return utf8Match[1];
+      return utf8Match[1].trim();
     }
   }
 
@@ -24,39 +54,93 @@ function parseAttachmentFilename(contentDisposition) {
   return match?.[1] ?? null;
 }
 
-/**
- * @param {string} resourcePath
- * @param {string} defaultFilename
- * @returns {Promise<void>}
- */
-async function downloadCsvReport(resourcePath, defaultFilename) {
+function buildReportRequestUrl({ groupId, type, format, lang, params }) {
+  const buildPath = REPORT_PATH_BUILDERS[type];
+  if (!buildPath) {
+    throw new Error(`Unknown report type: ${type}`);
+  }
+  const missingParam = MISSING_PARAM_BY_TYPE[type];
+  if (missingParam && (params[missingParam] === undefined || params[missingParam] === null)) {
+    throw new Error(`Missing report parameter: ${missingParam}`);
+  }
 
-const response = await fetch(buildFullUrl(resourcePath), {
-    method: 'GET',
-    credentials: 'include',
-  });
+  const query = new URLSearchParams({ format, lang, download: DOWNLOAD_QUERY_FLAG });
+  if (type === REPORT_TYPE.shop && params.detail) {
+    query.set('detail', '1');
+  }
+  if (type === REPORT_TYPE.gamification) {
+    ['rankId', 'stageId', 'q'].forEach((key) => {
+      const value = params[key];
+      if (value !== undefined && value !== null && value !== '') {
+        query.set(key, String(value));
+      }
+    });
+    if (params.onlyIncomplete) {
+      query.set('onlyIncomplete', '1');
+    }
+  }
+  return `${buildPath(encodeURIComponent(String(groupId)), params)}?${query.toString()}`;
+}
+
+async function readErrorMessage(response) {
+  if (response.status === HTTP_PAYLOAD_TOO_LARGE) {
+    return describeReportHttpError(response.status);
+  }
+
+  const text = await response.text();
+  try {
+    const data = JSON.parse(text);
+    if (typeof data?.message === 'string' && data.message.trim()) {
+      return data.message;
+    }
+  } catch {
+    if (text.trim()) {
+      return text.trim();
+    }
+  }
+  return describeReportHttpError(response.status);
+}
+
+/**
+ * GET /groups/:groupId/reports/<path>?format=…&lang=…&download=1[…] and saves the file in the browser.
+ * The file name comes from `Content-Disposition`; when it is unreadable it is rebuilt with the backend rule.
+ *
+ * @param {{
+ *   groupId: string | number,
+ *   type: 'gamification' | 'shop' | 'completions' | 'stage' | 'participant',
+ *   format: 'csv' | 'json' | 'xml' | 'pdf',
+ *   lang: 'pl' | 'en',
+ *   params?: { stageId?: number | string, accountId?: number | string, detail?: boolean, rankId?: string, onlyIncomplete?: boolean, q?: string },
+ *   nameHints?: { groupName?: string, generatedAt?: string | Date, stageName?: string, nickname?: string, surname?: string },
+ * }} request `params` select the report and (PDF only) filters; `nameHints` only feed the fallback file name
+ * @returns {Promise<{ filename: string }>}
+ */
+export async function downloadReport({ groupId, type, format, lang, params = {}, nameHints = {} }) {
+  const url = buildReportRequestUrl({ groupId, type, format, lang, params });
+  const response = await fetch(buildFullUrl(url), { method: 'GET', credentials: 'include' });
 
   if (!response.ok) {
-    const text = await response.text();
-    let message = `Błąd HTTP ${response.status}`;
-
-    try {
-      const data = JSON.parse(text);
-      if (typeof data?.message === 'string' && data.message.trim()) {
-        message = data.message;
-      }
-    } catch {
-      if (text.trim()) {
-        message = text.trim();
-      }
-    }
-
-    throw new Error(message);
+    throw new Error(await readErrorMessage(response));
   }
 
   const blob = await response.blob();
   const filename = parseAttachmentFilename(response.headers.get('Content-Disposition'))
-    ?? defaultFilename;
+    ?? buildReportFilename({
+      lang,
+      type,
+      groupName: nameHints.groupName ?? '',
+      groupId,
+      generatedAt: nameHints.generatedAt ?? new Date(),
+      extension: format,
+      extra: {
+        stageName: nameHints.stageName,
+        stageId: params.stageId,
+        nickname: nameHints.nickname,
+        surname: nameHints.surname,
+        participantId: params.accountId,
+      },
+    });
+
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = objectUrl;
@@ -64,66 +148,7 @@ const response = await fetch(buildFullUrl(resourcePath), {
   document.body.appendChild(link);
   link.click();
   link.remove();
+  URL.revokeObjectURL(objectUrl);
 
-URL.revokeObjectURL(objectUrl);
-}
-
-/**
- * GET /groups/:groupId/reports/group
- * @param {string | number} groupId
- */
-
-// === OPERACJE I ZAPYTANIA REST API ===
-export function downloadGroupReport(groupId) {
-  return downloadCsvReport(`/groups/${groupId}/reports/group`, 'report-group.csv');
-}
-
-/**
- * GET /groups/:groupId/reports/stage/:stageId
- * @param {string | number} groupId
- * @param {number} stageId
- */
-export function downloadStageReport(groupId, stageId) {
-  return downloadCsvReport(
-    `/groups/${groupId}/reports/stage/${stageId}`,
-    'report-stage.csv',
-  );
-}
-
-/**
- * GET /groups/:groupId/reports/student/:accountId
- * @param {string | number} groupId
- * @param {number} accountId
- */
-export function downloadStudentReport(groupId, accountId) {
-  return downloadCsvReport(
-    `/groups/${groupId}/reports/student/${accountId}`,
-    'report-student.csv',
-  );
-}
-
-const GAMIFICATION_REPORT_CSV_FORMAT_QUERY = 'format=csv';
-
-/**
- * GET /groups/:groupId/reports/gamification?format=csv
- * @param {string | number} groupId
- */
-export function downloadGamificationCsv(groupId) {
-  return downloadCsvReport(
-    `/groups/${groupId}/reports/gamification?${GAMIFICATION_REPORT_CSV_FORMAT_QUERY}`,
-    `report-gamification-${groupId}.csv`,
-  );
-}
-
-/**
- * GET /groups/:groupId/reports/shop?format=csv[&detail=1]
- * @param {string | number} groupId
- * @param {{ detail?: boolean }} [options]
- */
-export function downloadShopCsv(groupId, { detail = false } = {}) {
-  const detailQuery = detail ? '&detail=1' : '';
-  return downloadCsvReport(
-    `/groups/${groupId}/reports/shop?${GAMIFICATION_REPORT_CSV_FORMAT_QUERY}${detailQuery}`,
-    `report-shop-${groupId}.csv`,
-  );
+  return { filename };
 }
