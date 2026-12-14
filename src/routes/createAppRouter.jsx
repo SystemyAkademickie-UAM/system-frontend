@@ -83,6 +83,7 @@ const TemplatesGalleryPage = withLazy(() => import('../pages/templates/Templates
 
 const GroupsListPage = withLazy(() => import('../pages/groups/groups-list/GroupsListContent.jsx'));
 const GroupJoinPage = withLazy(() => import('../pages/groups/group-join/GroupJoinContent.jsx'));
+const JoinByQrPage = withLazy(() => import('../pages/groups/group-join/JoinByQrContent.jsx'));
 
 const GroupMainHomePage = withLazy(() => import('../pages/groups/group-main/GroupMainHomeContent.jsx'));
 const GroupMainPostsPage = withLazy(() => import('../pages/groups/group-main/GroupMainPostsContent.jsx'));
@@ -151,6 +152,8 @@ const appRouteTree = [
         element: <LoginShell />,
         children: [
           { path: 'dev/api-test', element: <DevApiTestPage /> },
+          // Public entry: the page itself saves the pending join and redirects anonymous users to /login.
+          { path: 'join/:token', element: <JoinByQrPage /> },
         ],
       },
       {

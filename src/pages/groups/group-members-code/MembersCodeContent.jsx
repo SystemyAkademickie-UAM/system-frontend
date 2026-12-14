@@ -24,6 +24,7 @@ import useGroupSubNav from '../../../navigation/useGroupSubNav.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import '../../../components/page/PageUnavailable.css';
 import MembersCodeContentWindow from './MembersCodeContentWindow.jsx';
+import JoinTokenQrPanel from './qr/JoinTokenQrPanel.jsx';
 import './MembersCodeContent.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
@@ -516,6 +517,8 @@ const [editCodeId, setEditCodeId] = useState(0);
           onsaved={handleSaved}
         />
       ) : null}
+
+      <JoinTokenQrPanel groupId={groupId} />
     </SectionPageLayout>
   );
 }

@@ -56,6 +56,11 @@ export function groupRootPath(groupId) {
   return `/groups/${groupId}`;
 }
 
+/** Dołączanie do grupy z kodu QR — `/join/:token` (poza `/groups`). */
+export function joinByQrPath(token) {
+  return `/join/${encodeURIComponent(token)}`;
+}
+
 /** Czy ścieżka to ekran dołączania do grupy (wpisanie kodu) — bez podstron. */
 export function isGroupJoinPath(pathname) {
   return /^\/groups\/[^/]+\/?$/.test(pathname);

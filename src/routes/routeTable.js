@@ -184,6 +184,15 @@ export const ROUTE_TABLE = [
   },
 
   {
+    id: 'group.joinByQr',
+    section: 'group',
+    pathPattern: '/join/:token',
+    pageTitle: 'Dołączenie do grupy (kod QR)',
+    pageModule: 'pages/groups/group-join/JoinByQrContent.jsx',
+    contentModule: 'pages/groups/group-join/JoinByQrContent.jsx',
+  },
+
+  {
     id: 'group.root',
     section: 'group',
     pathPattern: '/groups/:groupId',

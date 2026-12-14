@@ -20,6 +20,9 @@ export const BROWSER_ID_LOCAL_STORAGE_KEY_ORPHAN = 'maq.browserUuid';
 
 export const BROWSER_ID_SAML_PENDING_SESSION_KEY = 'maq.samlPendingBrowserId';
 
+/** sessionStorage: QR join token waiting for login to finish (survives the SAML full-page redirect). */
+export const PENDING_JOIN_SESSION_KEY = 'maq.pendingJoinToken';
+
 /** RFC 4122 UUID (matches backend `BROWSER_ID_UUID_REGEX`). */
 export const BROWSER_ID_UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
