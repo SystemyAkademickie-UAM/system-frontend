@@ -1,17 +1,16 @@
 /**
  * @file groupGamificationReport.api.js
  * @description Klient API raportów całej grupy (gamifikacja i sklep) w formacie JSON.
- * Pobieranie plików CSV obsługują `downloadGamificationCsv` / `downloadShopCsv` z `groupReports.api.js`.
+ * Pobieranie plików (CSV / JSON / XML / PDF) obsługuje `downloadReport` z `groupReports.api.js`.
  */
 
 import { getJson } from './api-client.js';
 import { READLANGUAGECOOKIE } from '../utils/LANGUAGECOOKIE.js';
 
-export { downloadGamificationCsv, downloadShopCsv } from './groupReports.api.js';
-
 const HTTP_BAD_REQUEST = 400;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
+const HTTP_PAYLOAD_TOO_LARGE = 413;
 const HTTP_SERVER_ERROR_MIN = 500;
 const NETWORK_ERROR_STATUS = 0;
 
@@ -28,6 +27,11 @@ const REPORTERRORFORBIDDEN__TEXTLABEL = {
 const REPORTERRORNOTFOUND__TEXTLABEL = {
   polish: 'Nie znaleziono grupy.',
   english: 'Group not found.',
+};
+
+const REPORTERRORTOOLARGE__TEXTLABEL = {
+  polish: 'Grupa ma zbyt wielu uczestników, aby wygenerować plik PDF. Pobierz raport jako CSV, JSON lub XML.',
+  english: 'The group has too many participants for a PDF file. Download the report as CSV, JSON or XML instead.',
 };
 
 const REPORTERRORSERVER__TEXTLABEL = {
@@ -54,6 +58,7 @@ export function describeReportHttpError(status) {
   if (status === HTTP_BAD_REQUEST) return REPORTERRORBADREQUEST__TEXTLABEL[language];
   if (status === HTTP_FORBIDDEN) return REPORTERRORFORBIDDEN__TEXTLABEL[language];
   if (status === HTTP_NOT_FOUND) return REPORTERRORNOTFOUND__TEXTLABEL[language];
+  if (status === HTTP_PAYLOAD_TOO_LARGE) return REPORTERRORTOOLARGE__TEXTLABEL[language];
   if (status >= HTTP_SERVER_ERROR_MIN) return REPORTERRORSERVER__TEXTLABEL[language];
   return REPORTERRORGENERIC__TEXTLABEL[language];
 }

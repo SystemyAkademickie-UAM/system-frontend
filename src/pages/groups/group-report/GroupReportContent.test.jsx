@@ -12,14 +12,14 @@ vi.mock('../../../navigation/useGroupSubNav.js', () => ({
   default: () => ({ sectionTitle: 'Aktywności', ariaLabel: 'Nawigacja podstrony', items: [] }),
 }));
 
-vi.mock('../../../services/groupReports.api.js', () => ({
-  downloadGamificationCsv: vi.fn(),
-  downloadShopCsv: vi.fn(),
+vi.mock('../../../services/groupReports.api.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  downloadReport: vi.fn(),
 }));
 
 import { ToastProvider } from '../../../components/ui/Toast/Toast.jsx';
 import { fetchGamificationReport, fetchShopReport } from '../../../services/groupGamificationReport.api.js';
-import { downloadGamificationCsv, downloadShopCsv } from '../../../services/groupReports.api.js';
+import { downloadReport } from '../../../services/groupReports.api.js';
 import GroupReportContent from './GroupReportContent.jsx';
 import {
   buildGamificationReportFixture,
@@ -45,8 +45,8 @@ describe('GroupReportContent', () => {
     vi.clearAllMocks();
     fetchGamificationReport.mockResolvedValue({ ok: true, status: 200, report: buildGamificationReportFixture() });
     fetchShopReport.mockResolvedValue({ ok: true, status: 200, report: buildShopReportFixture() });
-    downloadGamificationCsv.mockResolvedValue(undefined);
-    downloadShopCsv.mockResolvedValue(undefined);
+    window.localStorage.clear();
+    downloadReport.mockResolvedValue({ filename: 'raport-grupa-grupa-testowa-2026-12-10.pdf' });
     window.print = vi.fn();
   });
 
@@ -57,12 +57,12 @@ describe('GroupReportContent', () => {
     container.remove();
   });
 
-  async function renderPage() {
+  async function renderPage(search = '') {
     await act(async () => {
       root.render(
         createElement(
           MemoryRouter,
-          { initialEntries: [`/groups/${GROUP_ID}/activities/tools/report`] },
+          { initialEntries: [`/groups/${GROUP_ID}/activities/tools/report${search}`] },
           createElement(
             ToastProvider,
             null,
@@ -266,15 +266,74 @@ describe('GroupReportContent', () => {
     expect(container.textContent).toContain('Łukasz Żółć');
   });
 
-  it('calls the CSV wrappers from the header and the shop tab', async () => {
+  const formatSelectOf = (label) => container.querySelector(`select[aria-label="Format pliku: ${label}"]`);
+  const downloadButtonOf = (label) => container.querySelector(`button[aria-label="Pobierz: ${label}"]`);
+
+  async function choose(select, value) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+    await act(async () => {
+      setter.call(select, value);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  it('downloads the whole group from the header and passes the filters only for PDF', async () => {
     await renderPage();
+    await setValue(searchInput(), '  ZOLC ');
+    await setValue(selectByLabel('Ranga'), 'none');
+    await setValue(selectByLabel('Etap'), '1');
+    await click(container.querySelector('#group-report-only-incomplete'));
 
-    await click(findButton('Pobierz CSV'));
-    expect(downloadGamificationCsv).toHaveBeenCalledWith(GROUP_ID);
+    expect(formatSelectOf('Raport grupy').value).toBe('pdf');
+    await click(downloadButtonOf('Raport grupy'));
+    expect(downloadReport).toHaveBeenLastCalledWith({
+      groupId: GROUP_ID,
+      type: 'gamification',
+      format: 'pdf',
+      lang: 'pl',
+      params: { rankId: 'none', stageId: '1', onlyIncomplete: true, q: 'ZOLC' },
+      nameHints: { groupName: 'Grupa testowa' },
+    });
+    expect(document.body.textContent).toContain('Pobrano plik');
+    expect(document.body.textContent).toContain('raport-grupa-grupa-testowa-2026-12-10.pdf');
 
+    await choose(formatSelectOf('Raport grupy'), 'csv');
+    await click(downloadButtonOf('Raport grupy'));
+    expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({ format: 'csv', params: {} }));
+  });
+
+  it('downloads the shop report from the shop tab with the purchase-log switch as detail', async () => {
+    await renderPage();
     await click(findButton('Sklep'));
-    await click(findButton('Pobierz CSV sklepu'));
-    expect(downloadShopCsv).toHaveBeenCalledWith(GROUP_ID, { detail: false });
+
+    await click(downloadButtonOf('Raport sklepu'));
+    expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({
+      type: 'shop',
+      format: 'pdf',
+      params: { detail: false },
+    }));
+
+    fetchShopReport.mockResolvedValue({
+      ok: true,
+      status: 200,
+      report: buildShopReportFixture({ purchases: buildShopPurchaseLogFixture() }),
+    });
+    await click(container.querySelector('#group-report-shop-log'));
+    await choose(formatSelectOf('Raport sklepu'), 'json');
+    await click(downloadButtonOf('Raport sklepu'));
+    expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({
+      type: 'shop',
+      format: 'json',
+      params: { detail: true },
+    }));
+  });
+
+  it('links back to the reports hub and opens the shop tab from ?tab=shop', async () => {
+    await renderPage('?tab=shop');
+
+    expect(findButton('← Raporty').getAttribute('href')).toBe(`/groups/${GROUP_ID}/activities/tools`);
+    expect(container.querySelector('#group-report-panel-shop')).not.toBeNull();
+    expect(container.textContent).not.toContain('Pobierz CSV');
   });
 
   it('prints through window.print', async () => {
