@@ -1,6 +1,6 @@
 /**
  * @file useGroupShopReport.js
- * @description Leniwie ładowany raport sklepu grupy (pobierany dopiero po aktywacji zakładki; ponownie tylko dla dziennika zakupów).
+ * @description Raport sklepu grupy pobierany w tle po wczytaniu raportu głównego (jednokrotnie; ponownie tylko dla dziennika zakupów) — współdzielony przez zakładkę Sklep i widok wydruku.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -10,7 +10,7 @@ const INITIAL_STATE = { report: null, isLoading: false, error: '', httpStatus: 0
 
 /**
  * @param {string | undefined} groupId
- * @param {{ enabled: boolean, detail: boolean }} options `enabled` flips true when the Shop tab opens
+ * @param {{ enabled: boolean, detail: boolean }} options `enabled` flips true once the main report has loaded
  */
 export default function useGroupShopReport(groupId, { enabled, detail }) {
   const [state, setState] = useState(INITIAL_STATE);
@@ -48,5 +48,5 @@ export default function useGroupShopReport(groupId, { enabled, detail }) {
     load();
   }, [enabled, detail, load]);
 
-  return { ...state, load, isLoaded: state.report !== null };
+  return { ...state, load };
 }

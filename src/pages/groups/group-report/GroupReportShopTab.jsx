@@ -118,7 +118,7 @@ export default function GroupReportShopTab({
         ))}
       </section>
 
-      <div className="group-report__shop-actions group-report__no-print">
+      <div className="group-report__shop-actions">
         <Checkbox
           id="group-report-shop-log"
           checked={showPurchaseLog}

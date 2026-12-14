@@ -45,6 +45,19 @@
   font-size: 14px;
 }
 
+.group-report__print {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.group-report__print-hint {
+  max-inline-size: 18rem;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
 .group-report__actions {
   display: flex;
   flex-wrap: wrap;
@@ -381,88 +394,5 @@
 
   .group-report__select {
     inline-size: 100%;
-  }
-}
-
-/* === DRUK / ZAPIS DO PDF (window.print) === */
-@media print {
-  @page {
-    size: landscape;
-    margin: 12mm;
-  }
-
-  .app-shell:has(.group-report) {
-    display: block;
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    background: #fff;
-  }
-
-  .app-shell:has(.group-report) .app-shell__sidebar-wrap,
-  .app-shell:has(.group-report) .super-bar,
-  .app-shell:has(.group-report) .super-bar-breadcrumb-mobile,
-  .group-report-page .maq-section-page__head nav,
-  .group-report__no-print {
-    display: none !important;
-  }
-
-  .app-shell:has(.group-report) .app-shell__layout,
-  .app-shell:has(.group-report) .app-shell__main-column,
-  .app-shell:has(.group-report) .app-shell__main,
-  .app-shell:has(.group-report) .app-shell__content {
-    display: block;
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    background: #fff;
-  }
-
-  .group-report,
-  .group-report .group-stats__kpi-card,
-  .group-report .group-report__matrix .group-report__matrix-sticky {
-    background: #fff;
-    color: #000;
-  }
-
-  .group-report .group-report__matrix-scroll,
-  .group-report .group-report__table-scroll,
-  .group-report .data-table-viewport,
-  .group-report .data-table-header-scroll {
-    overflow: visible;
-  }
-
-  .group-report .data-table-header-bar {
-    position: static !important;
-    box-shadow: none !important;
-  }
-
-  .group-report .group-report__matrix {
-    inline-size: 100%;
-  }
-
-  .group-report .group-report__matrix .group-report__matrix-sticky {
-    position: static;
-  }
-
-  .group-report tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .group-report thead {
-    display: table-header-group;
-  }
-
-  .group-report .group-report__row {
-    break-inside: avoid;
-  }
-
-  .group-report .group-report__section-title {
-    break-after: avoid;
-  }
-
-  .group-report .group-stats__kpi-grid {
-    break-inside: avoid;
   }
 }

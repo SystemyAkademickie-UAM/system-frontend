@@ -43,8 +43,8 @@ const REPORTSTITLE__TEXTLABEL = {
 };
 
 const REPORTSHINT__TEXTLABEL = {
-  polish: 'Pliki zawierają całą grupę. Filtry działają tylko w widoku na ekranie, w wydruku oraz w pliku PDF pobieranym ze strony raportu.',
-  english: 'Files contain the whole group. Filters apply only to the on-screen view, the print and the PDF downloaded from the report page.',
+  polish: 'Eksporty obejmują całą grupę. Filtry działają tylko w widoku na ekranie, w wydruku oraz w pliku PDF pobieranym ze strony raportu.',
+  english: 'Exports cover the whole group. Filters apply only to the on-screen view, the print and the PDF downloaded from the report page.',
 };
 
 const OPENREPORT__TEXTLABEL = {
