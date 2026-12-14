@@ -5,12 +5,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import SectionPageLayout from '../../../components/layout/sectionPage/SectionPageLayout.jsx';
-import { Button, LoadingSpinner, useToast } from '../../../components/ui/index.js';
+import { Button, LoadingSpinner } from '../../../components/ui/index.js';
 import useGroupSubNav from '../../../navigation/useGroupSubNav.js';
 import { fetchGamificationReport } from '../../../services/groupGamificationReport.api.js';
-import { downloadGamificationCsv, downloadShopCsv } from '../../../services/groupReports.api.js';
+import { REPORT_TAB_QUERY_KEY } from '../group-activities-tools/reportCatalog.js';
+import { REPORT_TYPE } from '../../../utils/reportFilename.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import '../../../components/page/PageUnavailable.css';
 import '../group-settings/GroupSettingsForm.css';
@@ -18,6 +19,7 @@ import '../group-statistics/GroupStatisticsContent.css';
 import GroupReportActivitiesTab from './GroupReportActivitiesTab.jsx';
 import GroupReportFilters from './GroupReportFilters.jsx';
 import GroupReportKpis from './GroupReportKpis.jsx';
+import ReportDownloadControl from './ReportDownloadControl.jsx';
 import GroupReportShopTab from './GroupReportShopTab.jsx';
 import GroupReportStudentModal from './GroupReportStudentModal.jsx';
 import GroupReportStudentsTab from './GroupReportStudentsTab.jsx';
@@ -28,10 +30,13 @@ import './GroupReportContent.css';
 
 const PAGETITLE__TEXTLABEL = { polish: 'Raport grupy', english: 'Group report' };
 const GENERATED__TEXTLABEL = { polish: 'Wygenerowano', english: 'Generated' };
-const BACK__TEXTLABEL = { polish: '← Narzędzia raportów', english: '← Report tools' };
+const BACK__TEXTLABEL = { polish: '← Raporty', english: '← Reports' };
 const REFRESH__TEXTLABEL = { polish: 'Odśwież', english: 'Refresh' };
 const REFRESHING__TEXTLABEL = { polish: 'Odświeżanie…', english: 'Refreshing…' };
-const DOWNLOADCSV__TEXTLABEL = { polish: 'Pobierz CSV', english: 'Download CSV' };
+const DOWNLOADHINT__TEXTLABEL = {
+  polish: 'Pliki CSV, JSON i XML zawierają całą grupę. Filtry z tej strony stosowane są tylko w widoku, wydruku i pliku PDF.',
+  english: 'CSV, JSON and XML files contain the whole group. The filters on this page apply only to the view, the print and the PDF file.',
+};
 const PRINT__TEXTLABEL = { polish: 'Drukuj / zapisz jako PDF', english: 'Print / save as PDF' };
 const LOADING__TEXTLABEL = { polish: 'Wczytywanie raportu grupy…', english: 'Loading the group report…' };
 const RETRY__TEXTLABEL = { polish: 'Spróbuj ponownie', english: 'Retry' };
@@ -46,7 +51,6 @@ const TABSARIA__TEXTLABEL = { polish: 'Sekcje raportu', english: 'Report section
 const TABSTUDENTS__TEXTLABEL = { polish: 'Uczestnicy', english: 'Participants' };
 const TABACTIVITIES__TEXTLABEL = { polish: 'Aktywności', english: 'Activities' };
 const TABSHOP__TEXTLABEL = { polish: 'Sklep', english: 'Shop' };
-const CSVSUCCESS__TEXTLABEL = { polish: 'Raport został pobrany.', english: 'Report has been downloaded.' };
 
 const INITIAL_FILTERS = Object.freeze({ query: '', rankId: '', stageId: '', onlyIncomplete: false });
 const INITIAL_LOAD_STATE = Object.freeze({ report: null, isLoading: true, isRefreshing: false, error: '', httpStatus: 0 });
@@ -55,15 +59,16 @@ const TAB_ORDER = [REPORT_TAB.students, REPORT_TAB.activities, REPORT_TAB.shop];
 function GroupReportBody() {
   const { groupId } = useParams();
   const location = useLocation();
-  const { showSuccess, showError } = useToast();
+  const [searchParams] = useSearchParams();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
 
   const [loadState, setLoadState] = useState(INITIAL_LOAD_STATE);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [activeTab, setActiveTab] = useState(REPORT_TAB.students);
+  const [activeTab, setActiveTab] = useState(() => (
+    searchParams.get(REPORT_TAB_QUERY_KEY) === REPORT_TAB.shop ? REPORT_TAB.shop : REPORT_TAB.students
+  ));
   const [selectedAccountId, setSelectedAccountId] = useState(null);
   const [showPurchaseLog, setShowPurchaseLog] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
 
   const shop = useGroupShopReport(groupId, { enabled: activeTab === REPORT_TAB.shop, detail: showPurchaseLog });
@@ -110,6 +115,12 @@ function GroupReportBody() {
   const ranks = useMemo(() => listRanks(report), [report]);
   const stages = useMemo(() => listStages(report), [report]);
   const filteredStudents = useMemo(() => filterStudents(report, filters), [report, filters]);
+  const pdfFilterParams = useMemo(() => ({
+    rankId: filters.rankId,
+    stageId: filters.stageId,
+    onlyIncomplete: filters.onlyIncomplete,
+    q: filters.query.trim(),
+  }), [filters]);
   const selectedStudent = useMemo(
     () => report?.students.find((student) => student.accountId === selectedAccountId) ?? null,
     [report, selectedAccountId],
@@ -124,18 +135,6 @@ function GroupReportBody() {
     loadReport();
     if (shop.isLoaded) {
       shop.load();
-    }
-  };
-
-  const runCsvDownload = async (downloadFn) => {
-    setIsDownloading(true);
-    try {
-      await downloadFn();
-      showSuccess(CSVSUCCESS__TEXTLABEL[LANGUAGE]);
-    } catch (error) {
-      showError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setIsDownloading(false);
     }
   };
 
@@ -191,19 +190,18 @@ function GroupReportBody() {
           <Button type="button" variant="secondary" size="md" onClick={handleRefresh} disabled={loadState.isRefreshing}>
             {loadState.isRefreshing ? REFRESHING__TEXTLABEL[LANGUAGE] : REFRESH__TEXTLABEL[LANGUAGE]}
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            disabled={isDownloading}
-            onClick={() => runCsvDownload(() => downloadGamificationCsv(groupId))}
-          >
-            {DOWNLOADCSV__TEXTLABEL[LANGUAGE]}
-          </Button>
-          <Button type="button" variant="primary" size="md" onClick={() => window.print()}>
+          <ReportDownloadControl
+            groupId={groupId}
+            type={REPORT_TYPE.gamification}
+            reportLabel={PAGETITLE__TEXTLABEL[LANGUAGE]}
+            pdfParams={pdfFilterParams}
+            nameHints={{ groupName: report.group.name }}
+          />
+          <Button type="button" variant="secondary" size="md" onClick={() => window.print()}>
             {PRINT__TEXTLABEL[LANGUAGE]}
           </Button>
         </div>
+        <p className="group-report__download-hint group-report__no-print">{DOWNLOADHINT__TEXTLABEL[LANGUAGE]}</p>
       </header>
 
       {loadState.error ? (
@@ -277,10 +275,10 @@ function GroupReportBody() {
               <GroupReportShopTab
                 shop={shop}
                 currencyEmoji={report.group.currencyEmoji}
+                groupId={groupId}
+                groupName={report.group.name}
                 showPurchaseLog={showPurchaseLog}
                 onShowPurchaseLogChange={setShowPurchaseLog}
-                onDownloadCsv={() => runCsvDownload(() => downloadShopCsv(groupId, { detail: showPurchaseLog }))}
-                isDownloading={isDownloading}
               />
             ) : null}
           </div>

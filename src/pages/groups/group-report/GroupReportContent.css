@@ -38,6 +38,13 @@
   color: var(--color-text-secondary);
 }
 
+.group-report__download-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
 .group-report__actions {
   display: flex;
   flex-wrap: wrap;
