@@ -26,7 +26,7 @@ export const SHORT_DESCRIPTION_MAX_LENGTH = 300;
 export const GROUP_DESCRIPTION_MAX_LENGTH = 500;
 
 /** Maks. długość treści wpisu (tablica ogłoszeń). */
-export const POST_CONTENT_MAX_LENGTH = 1500;
+export const POST_CONTENT_MAX_LENGTH = 5000;
 
 /** Maks. długość tematu wpisu. */
 

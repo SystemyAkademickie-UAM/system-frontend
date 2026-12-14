@@ -95,8 +95,8 @@
   font-size: var(--font-size-body);
   line-height: 1.55;
   color: var(--color-text-secondary);
+  min-width: 0;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
 .posts-island__actions {
