@@ -7,16 +7,24 @@ vi.mock('../../context/SessionContext.jsx', () => ({
   useSession: () => ({ user: { organizationId: 1 } }),
 }));
 
-vi.mock('../../services/organizationAdmin.api.js', () => ({
+vi.mock('../../services/organizationAdmin.api.js', async (importOriginal) => ({
+  ...(await importOriginal()),
   listManageableOrganizations: vi.fn(),
   getOrganizationStorage: vi.fn(),
+  deleteOrganizationStorageFile: vi.fn(),
 }));
 
+import { ToastProvider } from '../../components/ui/Toast/Toast.jsx';
 import {
+  StorageFileInUseError,
+  deleteOrganizationStorageFile,
   getOrganizationStorage,
   listManageableOrganizations,
 } from '../../services/organizationAdmin.api.js';
 import DiskSpaceContent from './DiskSpaceContent.jsx';
+
+const FIRST_REF = '11111111-1111-4111-8111-111111111111';
+const SECOND_REF = '22222222-2222-4222-8222-222222222222';
 
 const MOCK_STORAGE = {
   organizationId: 1,
@@ -43,6 +51,8 @@ const MOCK_STORAGE = {
       lecturerName: 'Tomasz Lis',
       lecturerEmail: 'tlis@amu.edu.pl',
       downloadUrl: '/api/drive/11111111-1111-4111-8111-111111111111?organizationId=1',
+      usedInEntries: 3,
+      usedAsBanner: false,
     },
     {
       ref: '22222222-2222-4222-8222-222222222222',
@@ -56,6 +66,8 @@ const MOCK_STORAGE = {
       lecturerName: 'Anna Kowalska',
       lecturerEmail: 'akowalska@amu.edu.pl',
       downloadUrl: '/api/drive/22222222-2222-4222-8222-222222222222?organizationId=1',
+      usedInEntries: 0,
+      usedAsBanner: true,
     },
   ],
 };
@@ -89,7 +101,7 @@ describe('DiskSpaceContent', () => {
         createElement(
           MemoryRouter,
           { initialEntries: ['/disk-space'] },
-          createElement(DiskSpaceContent),
+          createElement(ToastProvider, null, createElement(DiskSpaceContent)),
         ),
       );
     });
@@ -141,5 +153,103 @@ describe('DiskSpaceContent', () => {
     expect(container.textContent).toContain('Available space');
     expect(container.textContent).toContain('Uploaded banners & files');
     expect(container.textContent).toContain('Open preview');
+  });
+
+  describe('file deletion', () => {
+    const FIRST_FILE_ROW = 1; // the list is sorted newest first
+    const REMAINING_STORAGE = { ...MOCK_STORAGE, files: [MOCK_STORAGE.files[1]] };
+
+    const click = async (element) => {
+      await act(async () => {
+        element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+    };
+
+    const buttonByText = (scope, text) => Array.from(scope.querySelectorAll('button')).find((button) => button.textContent === text);
+    const confirmPanel = () => container.querySelector('[data-testid="disk-space-confirm"]');
+
+    const openDeleteConfirmForRow = async (rowIndex) => {
+      const row = container.querySelectorAll('tbody tr')[rowIndex];
+      await click(row.querySelector('[aria-label="Więcej opcji"]'));
+      await click(document.body.querySelector('[role="menuitem"]'));
+    };
+
+    beforeEach(() => {
+      getOrganizationStorage.mockResolvedValue(MOCK_STORAGE);
+    });
+
+    it('shows "used in N entries" and "group banner" badges from the DTO', async () => {
+      await renderComponent();
+      const rows = container.querySelectorAll('tbody tr');
+      // Newest first: the second file is the first row.
+      expect(rows[1].textContent).toContain('Użyty w 3 wpisach');
+      expect(rows[1].textContent).not.toContain('Baner grupy');
+      expect(rows[0].textContent).toContain('Baner grupy');
+      expect(rows[0].textContent).not.toContain('wpisach');
+    });
+
+    it('confirms, deletes, refreshes the list and reports the released space and new usage', async () => {
+      deleteOrganizationStorageFile.mockResolvedValue({
+        ref: FIRST_REF,
+        releasedBytes: 2516582,
+        usage: { quotaBytes: 104857600, usedBytes: 41943040 },
+      });
+      await renderComponent();
+      getOrganizationStorage.mockResolvedValue(REMAINING_STORAGE);
+
+      await openDeleteConfirmForRow(FIRST_FILE_ROW);
+      expect(deleteOrganizationStorageFile).not.toHaveBeenCalled();
+      expect(confirmPanel().textContent).toContain(FIRST_REF);
+      expect(confirmPanel().textContent).toContain('Obrazy we wpisach zostaną zastąpione informacją o braku pliku');
+
+      await click(buttonByText(confirmPanel(), 'Usuń'));
+
+      expect(deleteOrganizationStorageFile).toHaveBeenCalledTimes(1);
+      expect(deleteOrganizationStorageFile).toHaveBeenCalledWith(1, FIRST_REF, { force: false });
+      expect(getOrganizationStorage).toHaveBeenCalledTimes(2);
+      expect(container.querySelectorAll('tbody tr').length).toBe(1);
+      expect(confirmPanel()).toBeNull();
+      expect(document.body.textContent).toContain('Zwolniono 2,4 MB; zajęte 40 z 100 MB');
+    });
+
+    it('lists the groups on 409 file_in_use and deletes with force=true after "Usuń mimo to"', async () => {
+      deleteOrganizationStorageFile
+        .mockRejectedValueOnce(new StorageFileInUseError([{ id: 10, name: 'Algorytmy Zaawansowane' }]))
+        .mockResolvedValueOnce({ ref: FIRST_REF, releasedBytes: 2097152, usage: { quotaBytes: 104857600, usedBytes: 8388608 } });
+      await renderComponent();
+
+      await openDeleteConfirmForRow(FIRST_FILE_ROW);
+      await click(buttonByText(confirmPanel(), 'Usuń'));
+
+      expect(deleteOrganizationStorageFile).toHaveBeenLastCalledWith(1, FIRST_REF, { force: false });
+      expect(getOrganizationStorage).toHaveBeenCalledTimes(1);
+      expect(confirmPanel().textContent).toContain('Algorytmy Zaawansowane');
+
+      await click(buttonByText(confirmPanel(), 'Usuń mimo to'));
+
+      expect(deleteOrganizationStorageFile).toHaveBeenCalledTimes(2);
+      expect(deleteOrganizationStorageFile).toHaveBeenLastCalledWith(1, FIRST_REF, { force: true });
+      expect(getOrganizationStorage).toHaveBeenCalledTimes(2);
+      expect(document.body.textContent).toContain('Zwolniono 2 MB; zajęte 8 z 100 MB');
+    });
+
+    it('deletes the selected files one by one and shows a single summary toast', async () => {
+      deleteOrganizationStorageFile
+        .mockResolvedValueOnce({ ref: SECOND_REF, releasedBytes: 1048576, usage: { quotaBytes: 104857600, usedBytes: 9437184 } })
+        .mockResolvedValueOnce({ ref: FIRST_REF, releasedBytes: 2097152, usage: { quotaBytes: 104857600, usedBytes: 8388608 } });
+      await renderComponent();
+
+      expect(buttonByText(container, 'Usuń zaznaczone (2)')).toBeUndefined();
+      await click(container.querySelector('input[aria-label="Zaznacz wszystkie pliki"]'));
+      await click(buttonByText(container, 'Usuń zaznaczone (2)'));
+      expect(confirmPanel().textContent).toContain('zaznaczone pliki (2)');
+
+      await click(buttonByText(confirmPanel(), 'Usuń'));
+
+      expect(deleteOrganizationStorageFile.mock.calls.map((call) => call[1])).toEqual([SECOND_REF, FIRST_REF]);
+      const toasts = document.body.querySelectorAll('.maq-toast');
+      expect(toasts.length).toBe(1);
+      expect(toasts[0].textContent).toContain('Usunięto 2 z 2 plików. Zwolniono 3 MB; zajęte 8 z 100 MB');
+    });
   });
 });

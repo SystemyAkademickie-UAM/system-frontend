@@ -17,6 +17,7 @@ import {
   validateGroupBannerFile,
 } from '../../../../utils/groupBannerUpload.js';
 import { READLANGUAGECOOKIE } from '../../../../utils/LANGUAGECOOKIE.js';
+import BannerQuotaNotice from './BannerQuotaNotice.jsx';
 import './GroupBannerPicker.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
@@ -105,10 +106,11 @@ const REMOVEBANNER__TEXTLABEL = {
  * @param {BannerPickerValue} props.value
  * @param {(next: BannerPickerValue) => void} props.onChange
  * @param {string} [props.className]
+ * @param {{ quotaBytes?: number, usedBytes?: number } | null} [props.quotaExceeded] set after an upload was refused for lack of disk space
  */
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
-export default function GroupBannerPicker({ value, onChange, className = '' }) {
+export default function GroupBannerPicker({ value, onChange, className = '', quotaExceeded = null }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [galleryItems, setGalleryItems] = useState([]);
   const [isGalleryLoading, setIsGalleryLoading] = useState(true);
@@ -244,6 +246,15 @@ const persistedSnapshotRef = useRef(null);
         onSelect={setActiveMode}
         className="group-banner-picker__sub-nav"
       />
+
+      {quotaExceeded ? (
+        <BannerQuotaNotice
+          language={LANGUAGE}
+          quota={quotaExceeded}
+          onChooseGallery={() => setActiveMode('gallery')}
+          onChooseColor={() => setActiveMode('color')}
+        />
+      ) : null}
 
       <div className="group-banner-picker__panel">
         {activeMode === 'gallery' ? (

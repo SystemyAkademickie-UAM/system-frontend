@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from '../constants/api.constants.js';
+import { FILE_IN_USE_CODE } from '../constants/driveUpload.constants.js';
 import { ORGANIZATION_ACCOUNT_PAGE_SIZE } from '../constants/organizationAdmin.constants.js';
 import { deleteJson, getJson, patchJson, postJson } from './api-client.js';
 
@@ -13,6 +14,19 @@ function messageFrom(data) {
     return data.message;
   }
   return 'Request failed';
+}
+
+const HTTP_STATUS_CONFLICT = 409;
+
+/** The file is still a group banner; `groups` lists them (`{ id, name }`). Retry with `force` to delete anyway. */
+export class StorageFileInUseError extends Error {
+  /** @param {{ id: number, name: string }[]} groups */
+  constructor(groups) {
+    super(FILE_IN_USE_CODE);
+    this.name = 'StorageFileInUseError';
+    this.code = FILE_IN_USE_CODE;
+    this.groups = groups;
+  }
 }
 
 async function requireOk(result) {
@@ -82,4 +96,21 @@ export async function getOrganizationDashboard(organizationId) {
 
 export async function getOrganizationStorage(organizationId) {
   return requireOk(await getJson(`/admin/organizations/${organizationId}/storage`));
+}
+
+/**
+ * Deletes one stored file of the organization (releases its quota).
+ * @param {number} organizationId
+ * @param {string} ref file UUID
+ * @param {{ force?: boolean }} [options] `force` deletes a file that is still a group banner
+ * @returns {Promise<{ ref: string, releasedBytes: number, usage: { quotaBytes: number, usedBytes: number, availableBytes: number, usagePercent: number, fileCount: number } }>}
+ * @throws {StorageFileInUseError} on 409 `file_in_use` when `force` is not set
+ */
+export async function deleteOrganizationStorageFile(organizationId, ref, { force = false } = {}) {
+  const query = force ? '?force=true' : '';
+  const result = await deleteJson(`/admin/organizations/${organizationId}/storage/files/${encodeURIComponent(ref)}${query}`);
+  if (result.status === HTTP_STATUS_CONFLICT && result.data?.code === FILE_IN_USE_CODE) {
+    throw new StorageFileInUseError(Array.isArray(result.data.groups) ? result.data.groups : []);
+  }
+  return requireOk(result);
 }
