@@ -4,45 +4,29 @@
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { getApiBaseUrl } from '../../../constants/api.constants.js';
 import { getOrCreateBrowserId } from '../../../auth/browserIdStorage.js';
-import { AssetSvg, Button, Divider, useToast } from '../../../components/ui/index.js';
-import { SVG_ICONS } from '../../../constants/svgIcons.js';
+import { Button, Divider, useToast } from '../../../components/ui/index.js';
 import { SHOW_ACTIVITIES_SUMMARY_CREATOR } from '../../../constants/featureFlags.js';
 import { groupAdminReportPath, groupReportPath } from '../../../routes/pathRegistry.js';
-import {
-  downloadGroupReport,
-  downloadStageReport,
-  downloadStudentReport,
-} from '../../../services/groupReports.api.js';
 import { fetchGroupStudents } from '../../../services/students.api.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
+import ReportDownloadControl from '../group-report/ReportDownloadControl.jsx';
 import ReportSelectModal from './modals/ReportSelectModal.jsx';
+import {
+  REPORT_CATALOG,
+  REPORT_PARAM,
+  REPORT_PRINT_QUERY_KEY,
+  REPORT_PRINT_QUERY_VALUE,
+  REPORT_TAB_QUERY_KEY,
+} from './reportCatalog.js';
 import { formatReportParticipantLabel } from './reportParticipantLabel.js';
 import '../group-settings/GroupSettingsForm.css';
 import './ToolsContent.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
-const REPORTTOOLSLABELS__TEXTLABEL = {
-  polish: [
-    { id: 'group', label: 'Raport grupy — zaliczenia (CSV)' },
-    { id: 'stage', label: 'Generuj raport ETAPU' },
-    { id: 'participant', label: 'Generuj raport UCZESTNIKA' },
-  ],
-  english: [
-    { id: 'group', label: 'Group report — completions (CSV)' },
-    { id: 'stage', label: 'Generate STAGE report' },
-    { id: 'participant', label: 'Generate PARTICIPANT report' },
-  ],
-};
-
-const SUCCESSDOWNLOAD__TEXTLABEL = {
-  polish: 'Raport został pobrany.',
-  english: 'Report has been downloaded.',
-};
-
 const NOSTAGES__TEXTLABEL = {
   polish: 'Brak etapów w tej grupie.',
   english: 'No stages in this group.',
@@ -53,34 +37,24 @@ const NOPARTICIPANTS__TEXTLABEL = {
   english: 'No participants in this group.',
 };
 
-const GENERATING__TEXTLABEL = {
-  polish: 'Generowanie raportu...',
-  english: 'Generating report...',
+const REPORTSTITLE__TEXTLABEL = {
+  polish: 'Raporty',
+  english: 'Reports',
 };
 
-const GROUPREPORTCARDTITLE__TEXTLABEL = {
-  polish: 'Raport całej grupy (gamifikacja)',
-  english: 'Whole-group report (gamification)',
+const REPORTSHINT__TEXTLABEL = {
+  polish: 'Eksporty obejmują całą grupę. Filtry działają tylko w widoku na ekranie, w wydruku oraz w pliku PDF pobieranym ze strony raportu.',
+  english: 'Exports cover the whole group. Filters apply only to the on-screen view, the print and the PDF downloaded from the report page.',
 };
 
-const GROUPREPORTCARDHINT__TEXTLABEL = {
-  polish: 'Uczestnicy, rangi, waluta, życia, aktywności, odznaki i przedmioty w jednym widoku — z filtrami, eksportem CSV i wydrukiem do PDF.',
-  english: 'Participants, ranks, currency, lives, activities, badges and items in one view — with filters, CSV export and print to PDF.',
+const OPENREPORT__TEXTLABEL = {
+  polish: 'Otwórz',
+  english: 'Open',
 };
 
-const GROUPREPORTCARDOPEN__TEXTLABEL = {
-  polish: 'Otwórz raport całej grupy',
-  english: 'Open the whole-group report',
-};
-
-const CSVTITLE__TEXTLABEL = {
-  polish: 'Pliki CSV',
-  english: 'CSV Files',
-};
-
-const CSVHINT__TEXTLABEL = {
-  polish: 'Skróty do generowania raportów postępu.',
-  english: 'Shortcuts to generate participant progress reports.',
+const PRINTREPORT__TEXTLABEL = {
+  polish: 'Drukuj',
+  english: 'Print',
 };
 
 const SUMMARYCREATORTITLE__TEXTLABEL = {
@@ -168,15 +142,14 @@ const response = await fetch(`${base}/stages`, {
 export default function ToolsContent() {
   const { groupId } = useParams();
   const location = useLocation();
-  const { showSuccess, showError } = useToast();
+  const { showError } = useToast();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [errorMessage, setErrorMessage] = useState('');
   const [stages, setStages] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [activeModal, setActiveModal] = useState(null);
-
-const [downloading, setDownloading] = useState(null);
+  const selectionResolverRef = useRef(null);
 
   const loadPageData = useCallback(async () => {
     if (!groupId) {
@@ -222,69 +195,42 @@ const [downloading, setDownloading] = useState(null);
     [participants],
   );
 
-  const runDownload = useCallback(async (scope, downloadFn) => {
-    setErrorMessage('');
-    setDownloading(scope);
-
-    try {
-      await downloadFn();
-      showSuccess(SUCCESSDOWNLOAD__TEXTLABEL[LANGUAGE]);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+  /** Opens the stage / participant picker; resolves with the chosen parameters or `null` when cancelled. */
+  const requestSelection = useCallback((kind) => {
+    const isStage = kind === REPORT_PARAM.stage;
+    if ((isStage ? stages : participants).length === 0) {
+      const message = isStage ? NOSTAGES__TEXTLABEL[LANGUAGE] : NOPARTICIPANTS__TEXTLABEL[LANGUAGE];
       setErrorMessage(message);
       showError(message);
-    } finally {
-      setDownloading(null);
-    }
-  }, [showSuccess, showError]);
-
-  const handleToolClick = useCallback((toolId) => {
-    if (downloading) {
-      return;
+      return Promise.resolve(null);
     }
 
-    if (toolId === 'group') {
-      runDownload('group', () => downloadGroupReport(groupId));
-      return;
-    }
+    return new Promise((resolve) => {
+      selectionResolverRef.current = resolve;
+      setActiveModal(kind);
+    });
+  }, [LANGUAGE, participants, showError, stages]);
 
-    if (toolId === 'stage') {
-      if (stages.length === 0) {
-        const message = NOSTAGES__TEXTLABEL[LANGUAGE];
-        setErrorMessage(message);
-        showError(message);
-        return;
-      }
-      setActiveModal('stage');
-      return;
-    }
-
-    if (toolId === 'participant') {
-      if (participants.length === 0) {
-        const message = NOPARTICIPANTS__TEXTLABEL[LANGUAGE];
-        setErrorMessage(message);
-        showError(message);
-        return;
-      }
-      setActiveModal('participant');
-    }
-  }, [downloading, groupId, participants.length, runDownload, showError, stages.length]);
-
-  const handleStageReportConfirm = useCallback(async (stageId) => {
+  const settleSelection = useCallback((selection) => {
+    selectionResolverRef.current?.(selection);
+    selectionResolverRef.current = null;
     setActiveModal(null);
-    await runDownload('stage', () => downloadStageReport(groupId, stageId));
-  }, [groupId, runDownload]);
+  }, []);
 
-  const handleParticipantReportConfirm = useCallback(async (accountId) => {
-    setActiveModal(null);
-    await runDownload('participant', () => downloadStudentReport(groupId, accountId));
-  }, [groupId, runDownload]);
+  const handleStageConfirm = useCallback((stageId) => {
+    const stage = stages.find((candidate) => candidate.id === stageId);
+    settleSelection({ params: { stageId }, nameHints: { stageName: stage?.name } });
+  }, [settleSelection, stages]);
 
-  const closeModal = useCallback(() => {
-    if (!downloading) {
-      setActiveModal(null);
-    }
-  }, [downloading]);
+  const handleParticipantConfirm = useCallback((accountId) => {
+    const participant = participants.find((candidate) => candidate.accountId === accountId);
+    settleSelection({
+      params: { accountId },
+      nameHints: { nickname: participant?.nickname, surname: participant?.surname },
+    });
+  }, [participants, settleSelection]);
+
+  const handleModalClose = useCallback(() => settleSelection(null), [settleSelection]);
 
 // === RENDEROWANIE WIDOKU ===
   const isAdminPerspective = location.pathname.includes(`/groups/${groupId}/admin/`);
@@ -297,45 +243,50 @@ const [downloading, setDownloading] = useState(null);
       ) : null}
 
       <div className="group-settings-form group-settings-form--drive-layout">
-        <section className="group-settings-form__panel" aria-labelledby="activities-tools-group-report-title">
-          <h2 id="activities-tools-group-report-title" className="group-settings-form__panel-title">
-            {GROUPREPORTCARDTITLE__TEXTLABEL[LANGUAGE]}
+        <section className="group-settings-form__panel" aria-labelledby="activities-tools-reports-title">
+          <h2 id="activities-tools-reports-title" className="group-settings-form__panel-title">
+            {REPORTSTITLE__TEXTLABEL[LANGUAGE]}
           </h2>
-          <p className="group-settings-form__hint">{GROUPREPORTCARDHINT__TEXTLABEL[LANGUAGE]}</p>
-          <div>
-            <Button to={groupReportLink} variant="primary" size="md">
-              {GROUPREPORTCARDOPEN__TEXTLABEL[LANGUAGE]}
-            </Button>
-          </div>
-        </section>
-
-        <Divider />
-
-        <section className="group-settings-form__panel" aria-labelledby="activities-tools-csv-title">
-          <h2 id="activities-tools-csv-title" className="group-settings-form__panel-title">{CSVTITLE__TEXTLABEL[LANGUAGE]}</h2>
-          <p className="group-settings-form__hint">{CSVHINT__TEXTLABEL[LANGUAGE]}</p>
-          <div className="activities-tools-page__tool-grid">
-            {REPORTTOOLSLABELS__TEXTLABEL[LANGUAGE].map((tool) => (
-              <button
-                key={tool.id}
-                type="button"
-                className="activities-tools-page__tool-btn"
-                disabled={Boolean(downloading) || isLoadingData}
-                onClick={() => handleToolClick(tool.id)}
-              >
-                <AssetSvg
-                  name={SVG_ICONS.actions.download}
-                  className="activities-tools-page__tool-icon"
-                  width={22}
-                  height={22}
-                  alt=""
-                />
-                <span>
-                  {downloading === tool.id ? GENERATING__TEXTLABEL[LANGUAGE] : tool.label}
-                </span>
-              </button>
+          <ul className="activities-tools-page__report-list">
+            {REPORT_CATALOG.map((report) => (
+              <li key={report.id} className="activities-tools-page__report" data-report-type={report.id}>
+                <div className="activities-tools-page__report-info">
+                  <h3 className="activities-tools-page__report-title">{report.label[LANGUAGE]}</h3>
+                  <p className="group-settings-form__hint">{report.hint[LANGUAGE]}</p>
+                </div>
+                <ReportDownloadControl
+                  groupId={groupId}
+                  type={report.id}
+                  reportLabel={report.label[LANGUAGE]}
+                  defaultFormat={report.defaultFormat}
+                  disabled={report.param !== null && isLoadingData}
+                  ensureSelection={report.param ? () => requestSelection(report.param) : undefined}
+                >
+                  {report.canOpen ? (
+                    <Button
+                      to={report.openTab ? `${groupReportLink}?${REPORT_TAB_QUERY_KEY}=${report.openTab}` : groupReportLink}
+                      variant="secondary"
+                      size="md"
+                      aria-label={`${OPENREPORT__TEXTLABEL[LANGUAGE]}: ${report.label[LANGUAGE]}`}
+                    >
+                      {OPENREPORT__TEXTLABEL[LANGUAGE]}
+                    </Button>
+                  ) : null}
+                  {report.canPrint ? (
+                    <Button
+                      to={`${groupReportLink}?${REPORT_PRINT_QUERY_KEY}=${REPORT_PRINT_QUERY_VALUE}`}
+                      variant="secondary"
+                      size="md"
+                      aria-label={`${PRINTREPORT__TEXTLABEL[LANGUAGE]}: ${report.label[LANGUAGE]}`}
+                    >
+                      {PRINTREPORT__TEXTLABEL[LANGUAGE]}
+                    </Button>
+                  ) : null}
+                </ReportDownloadControl>
+              </li>
             ))}
-          </div>
+          </ul>
+          <p className="group-settings-form__hint">{REPORTSHINT__TEXTLABEL[LANGUAGE]}</p>
         </section>
 
         {SHOW_ACTIVITIES_SUMMARY_CREATOR ? (
@@ -369,25 +320,23 @@ const [downloading, setDownloading] = useState(null);
       </div>
 
       <ReportSelectModal
-        isOpen={activeModal === 'stage'}
+        isOpen={activeModal === REPORT_PARAM.stage}
         title={STAGEMODALTITLE__TEXTLABEL[LANGUAGE]}
         subtitle={STAGEMODALSUBTITLE__TEXTLABEL[LANGUAGE]}
         items={stageItems}
-        onClose={closeModal}
-        onConfirm={handleStageReportConfirm}
-        isLoading={downloading === 'stage'}
+        onClose={handleModalClose}
+        onConfirm={handleStageConfirm}
         searchPlaceholder={STAGEMODALSEARCH__TEXTLABEL[LANGUAGE]}
         emptyMessage={NOSTAGES__TEXTLABEL[LANGUAGE]}
       />
 
       <ReportSelectModal
-        isOpen={activeModal === 'participant'}
+        isOpen={activeModal === REPORT_PARAM.participant}
         title={PARTICIPANTTITLE__TEXTLABEL[LANGUAGE]}
         subtitle={PARTICIPANTSUBTITLE__TEXTLABEL[LANGUAGE]}
         items={participantItems}
-        onClose={closeModal}
-        onConfirm={handleParticipantReportConfirm}
-        isLoading={downloading === 'participant'}
+        onClose={handleModalClose}
+        onConfirm={handleParticipantConfirm}
         searchPlaceholder={PARTICIPANTMODALSEARCH__TEXTLABEL[LANGUAGE]}
         emptyMessage={NOPARTICIPANTS__TEXTLABEL[LANGUAGE]}
       />

@@ -37,7 +37,7 @@ export default function GroupReportFilters({ filters, onChange, onReset, ranks, 
   const stageSelectId = useId();
 
   return (
-    <div className="group-report__filters group-report__no-print" role="search" aria-label={FILTERSARIA__TEXTLABEL[LANGUAGE]}>
+    <div className="group-report__filters" role="search" aria-label={FILTERSARIA__TEXTLABEL[LANGUAGE]}>
       <SearchBar
         className="group-report__search"
         value={filters.query}

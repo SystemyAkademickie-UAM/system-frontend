@@ -27,9 +27,9 @@ const MATRIXARIA__TEXTLABEL = { polish: 'Macierz zaliczeń aktywności', english
 const PAGINATIONARIA__TEXTLABEL = { polish: 'Nawigacja stron macierzy', english: 'Matrix pagination' };
 
 /**
- * @param {{ report: object, students: Array<object>, stageId: string, isPrinting: boolean }} props
+ * @param {{ report: object, students: Array<object>, stageId: string }} props
  */
-export default function GroupReportActivitiesTab({ report, students, stageId, isPrinting }) {
+export default function GroupReportActivitiesTab({ report, students, stageId }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [page, setPage] = useState(1);
 
@@ -49,9 +49,7 @@ export default function GroupReportActivitiesTab({ report, students, stageId, is
 
   const totalPages = Math.max(1, Math.ceil(students.length / MATRIX_PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageStudents = isPrinting
-    ? students
-    : students.slice((currentPage - 1) * MATRIX_PAGE_SIZE, currentPage * MATRIX_PAGE_SIZE);
+  const pageStudents = students.slice((currentPage - 1) * MATRIX_PAGE_SIZE, currentPage * MATRIX_PAGE_SIZE);
 
   return (
     <>
@@ -112,8 +110,8 @@ export default function GroupReportActivitiesTab({ report, students, stageId, is
           </tfoot>
         </table>
       </div>
-      {totalPages > 1 && !isPrinting ? (
-        <div className="group-report__pagination group-report__no-print">
+      {totalPages > 1 ? (
+        <div className="group-report__pagination">
           <Pagination
             totalPages={totalPages}
             page={currentPage}

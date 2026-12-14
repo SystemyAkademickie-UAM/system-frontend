@@ -216,12 +216,12 @@ export function filterStudents(report, { query = '', rankId = null, stageId = nu
 }
 
 /**
- * Completion % per activity across the given students (single pass, `activityId` → percent).
+ * Number of students who completed each activity (single pass, `activityId` → count).
  * @param {Array<object>} students
  * @param {Array<{ id: number }>} activities
  * @returns {Map<number, number>}
  */
-export function activityCompletionPercents(students, activities) {
+export function activityCompletionCounts(students, activities) {
   const completedCounts = new Map(activities.map((activity) => [activity.id, 0]));
   students.forEach((student) => {
     studentActivityMap(student).forEach((item, activityId) => {
@@ -230,8 +230,19 @@ export function activityCompletionPercents(students, activities) {
       }
     });
   });
+  return completedCounts;
+}
+
+/**
+ * Completion % per activity across the given students (`activityId` → percent).
+ * @param {Array<object>} students
+ * @param {Array<{ id: number }>} activities
+ * @returns {Map<number, number>}
+ */
+export function activityCompletionPercents(students, activities) {
   return new Map(
-    [...completedCounts].map(([activityId, count]) => [activityId, completionPercent(count, students.length)]),
+    [...activityCompletionCounts(students, activities)]
+      .map(([activityId, count]) => [activityId, completionPercent(count, students.length)]),
   );
 }
 

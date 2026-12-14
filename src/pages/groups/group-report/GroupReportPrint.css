@@ -1,0 +1,220 @@
+/**
+ * @file GroupReportPrint.css
+ * @description Wydruk raportu grupy (Drukuj / zapisz jako PDF). Układ nie zależy od szerokości okna:
+ * brak breakpointów, brak minimalnych szerokości w px, tabele 100% z <colgroup> w procentach — działa w poziomie i w pionie
+ * (Safari ignoruje `@page size` i drukuje w pionie).
+ *
+ * Numery stron `@bottom-right` działają w Chrome; Safari ich nie obsługuje (stopka z grupą i datą jest widoczna w obu).
+ * Wszystkie reguły resetu powłoki są ograniczone do `html.is-printing-group-report`, więc nie wpływają na inne wydruki.
+ */
+
+/* === WIDOK WYDRUKU: NA EKRANIE UKRYTY === */
+.group-report-print {
+  display: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm 10mm 14mm;
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-size: 8pt;
+    color: #444;
+  }
+}
+
+@media print {
+  /* === RESET POWŁOKI APLIKACJI (AppShell.css: wysokości 100vh, overflow, sticky/fixed, margines kolumny) === */
+  html.is-printing-group-report,
+  html.is-printing-group-report body,
+  html.is-printing-group-report #root,
+  html.is-printing-group-report .app-shell,
+  html.is-printing-group-report .app-shell__layout,
+  html.is-printing-group-report .app-shell__main-column,
+  html.is-printing-group-report .app-shell__main,
+  html.is-printing-group-report .app-shell__content,
+  html.is-printing-group-report .maq-section-page,
+  html.is-printing-group-report .maq-section-page__body {
+    display: block;
+    position: static;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
+    min-block-size: 0;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    transform: none;
+    background: #fff;
+    color: #000;
+    scrollbar-gutter: auto;
+  }
+
+  /* Reguła `body > *:not(.join-qr-modal--view)` z wydruku kodu QR (może zostać w CSS po wizycie na innej stronie). */
+  html.is-printing-group-report body > #root {
+    display: block !important;
+  }
+
+  /* === ELEMENTY EKRANOWE UKRYTE PODCZAS DRUKU === */
+  html.is-printing-group-report .group-report__screen,
+  html.is-printing-group-report .app-shell__sidebar-wrap,
+  html.is-printing-group-report .app-shell__backdrop,
+  html.is-printing-group-report .super-bar,
+  html.is-printing-group-report .super-bar-breadcrumb-mobile,
+  html.is-printing-group-report .maq-section-page__head,
+  html.is-printing-group-report .maq-sub-nav,
+  html.is-printing-group-report .maq-toast-viewport,
+  html.is-printing-group-report .maq-modal,
+  html.is-printing-group-report [role="dialog"],
+  html.is-printing-group-report [role="tablist"],
+  html.is-printing-group-report [role="search"],
+  html.is-printing-group-report button {
+    display: none !important;
+  }
+
+  /* === TREŚĆ WYDRUKU === */
+  html.is-printing-group-report .group-report-print {
+    display: block;
+    padding-block-end: 8mm;
+    background: #fff;
+    color: #000;
+    font-family: var(--font-family-app, system-ui, sans-serif);
+    font-size: 9pt;
+    line-height: 1.35;
+    text-align: left;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+  }
+
+  .group-report-print__title {
+    margin: 0 0 1.5mm;
+    font-size: 15pt;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+  }
+
+  .group-report-print__meta {
+    margin: 0 0 0.5mm;
+    overflow-wrap: break-word;
+  }
+
+  .group-report-print h2 {
+    margin: 5mm 0 2mm;
+    padding-block-end: 0.5mm;
+    border-block-end: 0.3mm solid #444;
+    font-size: 11pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .group-report-print h3 {
+    margin: 3mm 0 1.5mm;
+    font-size: 9.5pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .group-report-print p {
+    margin: 0 0 1.5mm;
+  }
+
+  /* KPI: stała siatka 4 kolumn (bez auto-fit), bez break-inside na całej siatce. */
+  .group-report-print__kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2mm;
+    margin: 3mm 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .group-report-print__kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5mm;
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid #888;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .group-report-print__kpi-label,
+  .group-report-print__kpi-meta {
+    font-size: 8pt;
+    color: #333;
+    overflow-wrap: break-word;
+  }
+
+  .group-report-print__kpi-value {
+    font-size: 11pt;
+    overflow-wrap: break-word;
+  }
+
+  /* Tabele: 100% szerokości, szerokości kolumn z <colgroup> (procenty), brak min-width w px. */
+  .group-report-print__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8.5pt;
+  }
+
+  .group-report-print__table thead {
+    display: table-header-group;
+  }
+
+  .group-report-print__table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .group-report-print__table th,
+  .group-report-print__table td {
+    padding: 0.8mm 1.2mm;
+    border: 0.2mm solid #999;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: manual;
+  }
+
+  .group-report-print__table thead th {
+    background: #e6e6e6;
+    font-weight: 700;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .group-report-print__table tbody tr:nth-child(even) {
+    background: #f3f3f3;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .group-report-print__table tbody th {
+    font-weight: 600;
+  }
+
+  .group-report-print__nowrap {
+    white-space: nowrap;
+  }
+
+  .group-report-print__muted {
+    color: #444;
+    font-weight: 400;
+  }
+
+  /* Stopka na każdej stronie (position: fixed powtarza się w Chrome i Safari). */
+  .group-report-print__footer {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding-block-start: 1mm;
+    border-block-start: 0.2mm solid #999;
+    background: #fff;
+    color: #444;
+    font-size: 8pt;
+  }
+}

@@ -6,6 +6,8 @@
 import { useState } from 'react';
 import { Button, Checkbox, CurrencyDisplay, LoadingSpinner } from '../../../components/ui/index.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
+import { REPORT_TYPE } from '../../../utils/reportFilename.js';
+import ReportDownloadControl from './ReportDownloadControl.jsx';
 import { HTTP_FORBIDDEN_STATUS } from './groupReportConstants.js';
 import { formatReportDateTime, reportLocale } from './groupReportModel.js';
 
@@ -17,7 +19,7 @@ const TOTALLISTED__TEXTLABEL = { polish: 'Przedmioty w sklepie', english: 'Liste
 const TOTALNEVERBOUGHT__TEXTLABEL = { polish: 'Nigdy niekupione', english: 'Never bought' };
 const TOTALSARIA__TEXTLABEL = { polish: 'Podsumowanie sklepu', english: 'Shop summary' };
 const SHOWLOG__TEXTLABEL = { polish: 'Pokaż dziennik zakupów', english: 'Show purchase log' };
-const DOWNLOADSHOPCSV__TEXTLABEL = { polish: 'Pobierz CSV sklepu', english: 'Download shop CSV' };
+const SHOPREPORT__TEXTLABEL = { polish: 'Raport sklepu', english: 'Shop report' };
 const ITEMSTITLE__TEXTLABEL = { polish: 'Przedmioty', english: 'Items' };
 const LOGTITLE__TEXTLABEL = { polish: 'Dziennik zakupów', english: 'Purchase log' };
 const COLUMNITEM__TEXTLABEL = { polish: 'Przedmiot', english: 'Item' };
@@ -47,19 +49,19 @@ const EMPTYVALUE = '—';
  * @param {{
  *   shop: { report: object | null, isLoading: boolean, error: string, httpStatus: number, load: () => void },
  *   currencyEmoji: string,
+ *   groupId: string,
+ *   groupName: string,
  *   showPurchaseLog: boolean,
  *   onShowPurchaseLogChange: (checked: boolean) => void,
- *   onDownloadCsv: () => void,
- *   isDownloading: boolean,
  * }} props
  */
 export default function GroupReportShopTab({
   shop,
   currencyEmoji,
+  groupId,
+  groupName,
   showPurchaseLog,
   onShowPurchaseLogChange,
-  onDownloadCsv,
-  isDownloading,
 }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const numberFormat = new Intl.NumberFormat(reportLocale(LANGUAGE));
@@ -116,16 +118,20 @@ export default function GroupReportShopTab({
         ))}
       </section>
 
-      <div className="group-report__shop-actions group-report__no-print">
+      <div className="group-report__shop-actions">
         <Checkbox
           id="group-report-shop-log"
           checked={showPurchaseLog}
           onChange={onShowPurchaseLogChange}
           label={SHOWLOG__TEXTLABEL[LANGUAGE]}
         />
-        <Button type="button" variant="secondary" size="md" onClick={onDownloadCsv} disabled={isDownloading}>
-          {DOWNLOADSHOPCSV__TEXTLABEL[LANGUAGE]}
-        </Button>
+        <ReportDownloadControl
+          groupId={groupId}
+          type={REPORT_TYPE.shop}
+          reportLabel={SHOPREPORT__TEXTLABEL[LANGUAGE]}
+          params={{ detail: showPurchaseLog }}
+          nameHints={{ groupName }}
+        />
       </div>
 
       <h2 className="group-report__section-title">{ITEMSTITLE__TEXTLABEL[LANGUAGE]}</h2>
