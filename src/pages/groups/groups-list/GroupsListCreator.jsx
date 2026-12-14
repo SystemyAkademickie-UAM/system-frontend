@@ -7,6 +7,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getApiBaseUrl } from '../../../constants/api.constants.js';
 import { getOrCreateBrowserId } from '../../../auth/browserIdStorage.js';
+import { DRIVE_UPLOAD_ERROR_CODE } from '../../../constants/driveUpload.constants.js';
+import { DriveUploadError, findQuotaExceededError } from '../../../services/driveUpload.api.js';
 import GroupBannerPicker from '../group-shared/GroupBannerPicker/GroupBannerPicker.jsx';
 import { Button, CharacterLimitedField, Modal, SearchBar, useToast } from '../../../components/ui/index.js';
 import {
@@ -30,6 +32,7 @@ import './GroupsListCreator.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const DRAFT_STORAGE_KEY = 'maq_group_creator_draft';
+const BANNER_STEP = 2;
 
 const CREATORTITLE__TEXTLABEL = {
   polish: 'Kreator grupy',
@@ -130,6 +133,7 @@ export default function GroupsListCreator({
   const [subjectName, setSubjectName] = useState('');
   const [groupDescription, setGroupDescription] = useState('');
   const [bannerSelection, setBannerSelection] = useState(createDefaultBannerPickerValue);
+  const [bannerQuotaExceeded, setBannerQuotaExceeded] = useState(null);
 
   const [groupNameError, setGroupNameError] = useState('');
   const [subjectNameError, setSubjectNameError] = useState('');
@@ -186,6 +190,7 @@ export default function GroupsListCreator({
     setSubjectName('');
     setGroupDescription('');
     setBannerSelection(createDefaultBannerPickerValue());
+    setBannerQuotaExceeded(null);
     setGroupNameError('');
     setSubjectNameError('');
     setGroupDescriptionError('');
@@ -334,6 +339,10 @@ export default function GroupsListCreator({
     } catch {
       throw new Error('/drive not JSON: ' + drivetext);
     }
+    const quotaError = findQuotaExceededError(driveresponse.status, drivedata);
+    if (quotaError) {
+      throw quotaError;
+    }
     if (!driveresponse.ok || drivedata.statusCode === 403) {
       throw new Error('Błąd przesyłania banera.');
     }
@@ -361,6 +370,7 @@ export default function GroupsListCreator({
     }
 
     setIsSubmitting(true);
+    setBannerQuotaExceeded(null);
     try {
       const base = getApiBaseUrl();
       const browserid = getOrCreateBrowserId();
@@ -406,9 +416,14 @@ export default function GroupsListCreator({
       }
       resetForm();
     } catch (error) {
+      setIsSubmitting(false);
+      if (error instanceof DriveUploadError && error.code === DRIVE_UPLOAD_ERROR_CODE.QUOTA_EXCEEDED) {
+        setBannerQuotaExceeded(error.details);
+        setStep(BANNER_STEP);
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       showError(message);
-      setIsSubmitting(false);
     }
   };
 
@@ -528,7 +543,11 @@ export default function GroupsListCreator({
                 <div className="group-creator__section group-creator__section--banner">
                   <GroupBannerPicker
                     value={bannerSelection}
-                    onChange={setBannerSelection}
+                    onChange={(next) => {
+                      setBannerQuotaExceeded(null);
+                      setBannerSelection(next);
+                    }}
+                    quotaExceeded={bannerQuotaExceeded}
                     className="group-creator__banner-picker"
                   />
                 </div>

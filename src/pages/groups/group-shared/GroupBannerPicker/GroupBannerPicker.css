@@ -202,3 +202,16 @@
     gap: 0.5rem;
   }
 }
+
+/* === BRAK MIEJSCA NA DYSKU PO PRZESŁANIU BANERA === */
+.group-banner-picker__quota-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.group-banner-picker__quota-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

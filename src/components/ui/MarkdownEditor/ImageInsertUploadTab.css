@@ -1,0 +1,94 @@
+/**
+ * @file ImageInsertUploadTab.css
+ * @description Style zakładki przesyłania pliku w oknie wstawiania obrazu oraz paska zajętości dysku.
+ */
+
+/* === STREFA PRZECIĄGANIA === */
+.markdown-image-upload__dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 2px dashed var(--color-modal-border);
+  border-radius: 10px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.markdown-image-upload__dropzone--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.markdown-image-upload__input {
+  display: none;
+}
+
+.markdown-image-upload__file-name {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.markdown-image-upload__preview-img {
+  display: block;
+  max-width: 100%;
+  max-height: 12rem;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+.markdown-image-upload__result {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--font-size-body);
+}
+
+.markdown-image-upload__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-input-error);
+  font-size: var(--font-size-body);
+}
+
+/* === PASEK ZAJĘTOŚCI DYSKU === */
+.storage-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.storage-usage__track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-modal-border);
+}
+
+.storage-usage__fill {
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.storage-usage__fill--warning {
+  background: var(--color-input-error);
+}
+
+.storage-usage__text,
+.storage-usage__warning {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+.storage-usage__warning {
+  color: var(--color-input-error);
+  font-weight: 600;
+}
