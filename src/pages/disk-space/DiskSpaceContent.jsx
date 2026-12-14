@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AppSectionPage from '../../components/page/AppSectionPage.jsx';
 import Button from '../../components/ui/Button/Button.jsx';
+import Checkbox from '../../components/ui/Checkbox/Checkbox.jsx';
+import { DataTableRowActions } from '../../components/ui/DataTable/DataTable.jsx';
 import LoadingSpinner from '../../components/ui/LoadingSpinner/LoadingSpinner.jsx';
 import { useSession } from '../../context/SessionContext.jsx';
 import {
@@ -13,6 +15,18 @@ import {
   listManageableOrganizations,
 } from '../../services/organizationAdmin.api.js';
 import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
+import DiskSpaceDeleteConfirm from './DiskSpaceDeleteConfirm.jsx';
+import {
+  COLUSAGE__TEXTLABEL,
+  DELETE__TEXTLABEL,
+  DELETESELECTED__TEXTLABEL,
+  NOUSAGE__TEXTLABEL,
+  SELECTALL__TEXTLABEL,
+  SELECTFILE__TEXTLABEL,
+  USEDASBANNER__TEXTLABEL,
+  USEDINENTRIES__TEXTLABEL,
+} from './diskSpaceDeletionMessages.js';
+import useDiskSpaceFileDeletion from './useDiskSpaceFileDeletion.js';
 import './DiskSpaceContent.css';
 
 const TEXTS = {
@@ -194,9 +208,9 @@ export default function DiskSpaceContent() {
 
   // 2. Load storage data for selected organization
   const fetchStorage = useCallback(
-    async (orgId) => {
+    async (orgId, { silent = false } = {}) => {
       if (!orgId) return;
-      setLoadingStorage(true);
+      if (!silent) setLoadingStorage(true);
       setErrorMessage(null);
       try {
         const data = await getOrganizationStorage(orgId);
@@ -204,11 +218,17 @@ export default function DiskSpaceContent() {
       } catch (err) {
         setErrorMessage(err instanceof Error ? err.message : copy.errorLoading);
       } finally {
-        setLoadingStorage(false);
+        if (!silent) setLoadingStorage(false);
       }
     },
     [copy.errorLoading],
   );
+
+  const deletion = useDiskSpaceFileDeletion({
+    organizationId: selectedOrgId,
+    language,
+    onDeleted: () => fetchStorage(selectedOrgId, { silent: true }),
+  });
 
   useEffect(() => {
     if (selectedOrgId) {
@@ -264,6 +284,14 @@ export default function DiskSpaceContent() {
 
     return result;
   }, [storageData?.files, searchQuery, sortOption]);
+
+  const selectedFiles = filteredAndSortedFiles.filter((file) => deletion.selectedRefs.includes(file.ref));
+  const areAllFilesSelected = filteredAndSortedFiles.length > 0 && selectedFiles.length === filteredAndSortedFiles.length;
+  const fileRowActions = {
+    onDelete: (file) => deletion.requestDeletion([file]),
+    deleteLabel: DELETE__TEXTLABEL[language],
+    deleteAriaLabel: (file) => `${DELETE__TEXTLABEL[language]} ${file.ref}`,
+  };
 
   if (loadingOrgs) {
     return (
@@ -462,6 +490,29 @@ export default function DiskSpaceContent() {
                 </div>
               </div>
 
+              {selectedFiles.length > 0 ? (
+                <div className="disk-space-selection-bar">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    disabled={deletion.isDeleting}
+                    onClick={() => deletion.requestDeletion(selectedFiles)}
+                  >
+                    {DELETESELECTED__TEXTLABEL[language].replace('{count}', String(selectedFiles.length))}
+                  </Button>
+                </div>
+              ) : null}
+
+              {deletion.pending ? (
+                <DiskSpaceDeleteConfirm
+                  language={language}
+                  pending={deletion.pending}
+                  isDeleting={deletion.isDeleting}
+                  onConfirm={deletion.confirm}
+                  onCancel={deletion.cancel}
+                />
+              ) : null}
+
               {storageData.files.length === 0 ? (
                 <div className="disk-space-empty-box">
                   <p className="disk-space-empty-text">{copy.emptyFiles}</p>
@@ -475,6 +526,13 @@ export default function DiskSpaceContent() {
                   <table className="disk-space-table">
                     <thead>
                       <tr>
+                        <th>
+                          <Checkbox
+                            checked={areAllFilesSelected}
+                            onChange={(checked) => deletion.setAllRefs(checked ? filteredAndSortedFiles.map((file) => file.ref) : [])}
+                            ariaLabel={SELECTALL__TEXTLABEL[language]}
+                          />
+                        </th>
                         <th>{copy.colPreview}</th>
                         <th>{copy.colGroup}</th>
                         <th>{copy.colLecturer}</th>
@@ -482,12 +540,20 @@ export default function DiskSpaceContent() {
                         <th>{copy.colSize}</th>
                         <th>{copy.colMime}</th>
                         <th>{copy.colDate}</th>
+                        <th>{COLUSAGE__TEXTLABEL[language]}</th>
                         <th>{copy.colAction}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredAndSortedFiles.map((file) => (
                         <tr key={file.ref}>
+                          <td className="disk-space-td-select">
+                            <Checkbox
+                              checked={deletion.selectedRefs.includes(file.ref)}
+                              onChange={() => deletion.toggleRef(file.ref)}
+                              ariaLabel={`${SELECTFILE__TEXTLABEL[language]} ${file.ref}`}
+                            />
+                          </td>
                           <td className="disk-space-td-preview">
                             <div className="disk-space-thumbnail-box">
                               <img
@@ -549,15 +615,36 @@ export default function DiskSpaceContent() {
                               language === 'polish' ? 'pl-PL' : 'en-US',
                             )}
                           </td>
+                          <td className="disk-space-td-usage">
+                            {file.usedInEntries > 0 || file.usedAsBanner ? (
+                              <div className="disk-space-usage-badges">
+                                {file.usedInEntries > 0 ? (
+                                  <span className="disk-space-usage-badge">
+                                    {USEDINENTRIES__TEXTLABEL[language].replace('{count}', String(file.usedInEntries))}
+                                  </span>
+                                ) : null}
+                                {file.usedAsBanner ? (
+                                  <span className="disk-space-usage-badge disk-space-usage-badge--banner">
+                                    {USEDASBANNER__TEXTLABEL[language]}
+                                  </span>
+                                ) : null}
+                              </div>
+                            ) : (
+                              <span className="disk-space-unassigned">{NOUSAGE__TEXTLABEL[language]}</span>
+                            )}
+                          </td>
                           <td className="disk-space-td-action">
-                            <a
-                              href={file.downloadUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="disk-space-link-btn"
-                            >
-                              {copy.previewAction}
-                            </a>
+                            <div className="disk-space-action-cell">
+                              <a
+                                href={file.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="disk-space-link-btn"
+                              >
+                                {copy.previewAction}
+                              </a>
+                              <DataTableRowActions row={file} rowActions={fileRowActions} />
+                            </div>
                           </td>
                         </tr>
                       ))}
