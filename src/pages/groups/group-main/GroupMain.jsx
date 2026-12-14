@@ -9,7 +9,8 @@ import {useParams} from 'react-router-dom';
 import {getApiBaseUrl, getSamlLoginUrl} from '../../../constants/api.constants.js';
 import {getOrCreateBrowserId} from '../../../auth/browserIdStorage.js';
 import {useAppRole} from '../../../context/AppRoleContext.jsx';
-import { Button, TexturedSurface, useToast } from '../../../components/ui/index.js';
+import { Button, MarkdownEditor, TexturedSurface, useToast } from '../../../components/ui/index.js';
+import { POST_CONTENT_MAX_LENGTH } from '../../../constants/fieldLimits.js';
 import {APP_ROLE} from '../../../navigation/shellTemplates.config.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import GroupMainSubpageHeader from './shared/GroupMainSubpageHeader.jsx';
@@ -78,7 +79,9 @@ const CREATEREQUIREDFIELDS__TEXTLABEL = {
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
 function isPostFormValid(post) {
-  return post.title.trim().length > 0 && post.text.trim().length > 0;
+  return post.title.trim().length > 0
+    && post.text.trim().length > 0
+    && post.text.length <= POST_CONTENT_MAX_LENGTH;
 }
 
 export default function App() {
@@ -483,9 +486,10 @@ const [posts, setPosts] = useState([]);
                       value={post.title}
                       placeholder={POSTTITLEPLACEHOLDER__TEXTLABEL[LANGUAGE]}
                     />
-                    <textarea
-                      className="group-main-posts__textarea"
-                      onChange={(event) => onPostChange(post.id, 'text', event.target.value)}
+                    <MarkdownEditor
+                      id={`group-main-post-text-${post.id}`}
+                      textareaClassName="group-main-posts__textarea"
+                      onChange={(value) => onPostChange(post.id, 'text', value)}
                       value={post.text}
                       placeholder={POSTTEXTPLACEHOLDER__TEXTLABEL[LANGUAGE]}
                     />

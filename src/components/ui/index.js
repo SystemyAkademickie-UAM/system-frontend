@@ -37,6 +37,7 @@ export { default as CharacterCounter } from './CharacterCounter/CharacterCounter
 
 export { default as CharacterLimitedField } from './CharacterCounter/CharacterLimitedField.jsx';
 export { default as MarkdownContent } from './MarkdownContent/MarkdownContent.jsx';
+export { default as MarkdownEditor } from './MarkdownEditor/MarkdownEditor.jsx';
 export { default as TextField } from './TextField/TextField.jsx';
 export { default as Divider } from './Divider/Divider.jsx';
 export { default as TitleWithDivider } from './TitleWithDivider/TitleWithDivider.jsx';

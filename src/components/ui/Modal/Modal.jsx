@@ -31,6 +31,9 @@ import './Modal.css';
  * @param {boolean} [props.dismissible=true] — false keeps the dialog open (no backdrop, Escape, or close button)
  */
 
+/** Open modals, topmost last: only the topmost one reacts to Escape/Enter (nested dialogs). */
+const openModalStack = [];
+
 // === KOMPONENT OKNA DIALOGOWEGO ===
 export default function Modal({
   isOpen,
@@ -47,11 +50,16 @@ export default function Modal({
   className = '',
   dismissible = true,
 }) {
+  const modalKey = useId();
   const titleId = useId();
 
 const subtitleId = useId();
 
   const handleKeyDown = useCallback((event) => {
+    if (openModalStack[openModalStack.length - 1] !== modalKey) {
+      return;
+    }
+
     if (event.key === 'Escape') {
       if (dismissible) {
         onClose();
@@ -101,18 +109,25 @@ const subtitleId = useId();
 
     event.preventDefault();
     onConfirm();
-  }, [confirmDisabled, dismissible, onClose, onConfirm, showFooter]);
+  }, [confirmDisabled, dismissible, modalKey, onClose, onConfirm, showFooter]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
 
+    openModalStack.push(modalKey);
     document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', handleKeyDown);
+      openModalStack.splice(openModalStack.indexOf(modalKey), 1);
+      document.body.style.overflow = openModalStack.length > 0 ? 'hidden' : '';
     };
+  }, [isOpen, modalKey]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handleKeyDown]);
 
   if (!isOpen) {

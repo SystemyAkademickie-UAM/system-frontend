@@ -5,7 +5,8 @@
 
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, TextField } from '../../../components/ui/index.js';
+import { MarkdownEditor, Modal, TextField } from '../../../components/ui/index.js';
+import { POST_CONTENT_MAX_LENGTH } from '../../../constants/fieldLimits.js';
 import AssetSvg from '../../../components/ui/AssetSvg/AssetSvg.jsx';
 import { SVG_ICONS } from '../../../constants/svgIcons.js';
 import '../group-rewards/shared/rewardsModals.css';
@@ -202,7 +203,9 @@ export default function PostFormModal({
   }, [isOpen, post]);
 
   const isValid = useMemo(() => {
-    const hasTitleAndText = form.title.trim().length > 0 && form.text.trim().length > 0;
+    const hasTitleAndText = form.title.trim().length > 0
+      && form.text.trim().length > 0
+      && form.text.length <= POST_CONTENT_MAX_LENGTH;
     const hasScheduleDateTime = !form.schedulePublish
       || (form.publishDate.trim().length > 0 && form.publishTime.trim().length > 0);
     return hasTitleAndText && hasScheduleDateTime;
@@ -243,7 +246,7 @@ const datetimeRowClassName = [
       onConfirm={handleConfirm}
       confirmDisabled={!isValid || isLoading}
       confirmLabel={isLoading ? SAVING__TEXTLABEL[LANGUAGE] : SAVEBUTTON__TEXTLABEL[LANGUAGE]}
-      size="md"
+      size="lg"
       className="rewards-modal"
     >
       <div className="rewards-modal__form">
@@ -257,15 +260,13 @@ const datetimeRowClassName = [
           className="rewards-modal__field"
           inputClassName="rewards-modal__input"
         />
-        <TextField
+        <MarkdownEditor
           id="post-text"
           label={TEXTCONTENT__TEXTLABEL[LANGUAGE]}
-          fieldKind="postContent"
           value={form.text}
-          onChange={(event) => setForm((prev) => ({ ...prev, text: event.target.value }))}
+          onChange={(value) => setForm((prev) => ({ ...prev, text: value }))}
           placeholder={TEXTPLACEHOLDER__TEXTLABEL[LANGUAGE]}
           className="rewards-modal__field"
-          inputClassName="rewards-modal__textarea"
         />
         <div className="rewards-modal__field">
           <PostOptionCheckbox
