@@ -52,6 +52,9 @@
 }
 
 .markdown-editor__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 2rem;
   height: 2rem;
   padding: 0 0.5rem;
@@ -62,6 +65,11 @@
   font: inherit;
   font-size: 0.8125rem;
   cursor: pointer;
+}
+
+.markdown-editor__tool-icon {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .markdown-editor__tool:hover:not(:disabled) {

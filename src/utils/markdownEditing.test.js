@@ -1,10 +1,10 @@
 /**
  * @file markdownEditing.test.js
- * @description Tests for the pure markdown editor toolbar transformations.
+ * @description Tests for the pure markdown editor toolbar and Enter-list transformations.
  */
 
 import { describe, expect, it } from 'vitest';
-import { applyFormat, buildDiagramTemplate, FORMAT_KIND, insertImage } from './markdownEditing.js';
+import { applyFormat, buildDiagramTemplate, continueListOnEnter, FORMAT_KIND, insertImage } from './markdownEditing.js';
 
 const selected = (result) => result.text.slice(result.selStart, result.selEnd);
 
@@ -161,6 +161,83 @@ describe('applyFormat — blocks and links', () => {
 
   it('returns the text unchanged for an unknown kind', () => {
     expect(applyFormat('a', 0, 1, 'nope')).toEqual({ text: 'a', selStart: 0, selEnd: 1 });
+  });
+});
+
+describe('continueListOnEnter', () => {
+  it('inserts "- " on the next line after a bullet item', () => {
+    const result = continueListOnEnter('- item', 6, 6);
+    expect(result.text).toBe('- item\n- ');
+    expect(result.selStart).toBe(9);
+    expect(result.selEnd).toBe(9);
+    expect(result.replacement).toBe('\n- ');
+  });
+
+  it('keeps the rest of a split bullet on the continued line', () => {
+    const result = continueListOnEnter('- hello world', 7, 7);
+    expect(result.text).toBe('- hello\n-  world');
+    expect(result.selStart).toBe(10);
+  });
+
+  it('inserts the next number after an "N. " item', () => {
+    expect(continueListOnEnter('1. one', 6, 6).text).toBe('1. one\n2. ');
+    expect(continueListOnEnter('9. nine', 7, 7).text).toBe('9. nine\n10. ');
+  });
+
+  it('preserves indent when continuing a numbered list', () => {
+    const result = continueListOnEnter('  2. nested', 11, 11);
+    expect(result.text).toBe('  2. nested\n  3. ');
+    expect(result.selStart).toBe(result.text.length);
+  });
+
+  it('continues a "> " quote on the next line', () => {
+    const result = continueListOnEnter('> quoted', 8, 8);
+    expect(result.text).toBe('> quoted\n> ');
+    expect(result.selStart).toBe(11);
+  });
+
+  it('keeps nested quote markers when continuing', () => {
+    expect(continueListOnEnter('> > deep', 8, 8).text).toBe('> > deep\n> > ');
+  });
+
+  it('removes the marker and exits an empty bullet item', () => {
+    const result = continueListOnEnter('- item\n- ', 9, 9);
+    expect(result.text).toBe('- item\n');
+    expect(result.selStart).toBe(7);
+    expect(result.replacement).toBe('');
+  });
+
+  it('keeps indent when exiting an empty nested bullet', () => {
+    const result = continueListOnEnter('  - ', 4, 4);
+    expect(result.text).toBe('  ');
+    expect(result.selStart).toBe(2);
+  });
+
+  it('removes the marker and exits an empty numbered item', () => {
+    const result = continueListOnEnter('1. one\n2. ', 10, 10);
+    expect(result.text).toBe('1. one\n');
+    expect(result.selStart).toBe(7);
+  });
+
+  it('peels one quote level on an empty quote line', () => {
+    expect(continueListOnEnter('> ', 2, 2)).toEqual(expect.objectContaining({
+      text: '',
+      selStart: 0,
+      selEnd: 0,
+    }));
+    expect(continueListOnEnter('> > ', 4, 4).text).toBe('> ');
+  });
+
+  it('does not intercept a selection, a caret inside the marker, or a non-list line', () => {
+    expect(continueListOnEnter('- item', 2, 6)).toBeNull();
+    expect(continueListOnEnter('- item', 1, 1)).toBeNull();
+    expect(continueListOnEnter('plain', 5, 5)).toBeNull();
+    expect(continueListOnEnter('* star', 6, 6)).toBeNull();
+  });
+
+  it('does not continue lists inside a fenced code block', () => {
+    const text = '```\n- item\n```';
+    expect(continueListOnEnter(text, 10, 10)).toBeNull();
   });
 });
 

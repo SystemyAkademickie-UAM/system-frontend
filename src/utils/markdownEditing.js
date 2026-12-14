@@ -1,6 +1,6 @@
 /**
  * @file markdownEditing.js
- * @description Pure text transformations behind the markdown editor toolbar.
+ * @description Pure text transformations behind the markdown editor toolbar and Enter handling.
  * Every function takes the text with a selection and returns `{ text, selStart, selEnd }`.
  */
 
@@ -47,6 +47,11 @@ const LINE_PREFIX_FAMILIES = {
 
 const MERMAID_FENCE_LANGUAGE = 'mermaid';
 const URL_PREFIX = /^https?:\/\/\S+$/i;
+const FENCE_LINE = /^ {0,3}(?:`{3,}|~{3,})/;
+const BULLET_LINE = /^([ \t]*)- (.*)$/;
+const NUMBERED_LINE = /^([ \t]*)(\d{1,9})\. (.*)$/;
+const QUOTE_LINE = /^([ \t]*)((?:> )+)(.*)$/;
+const QUOTE_MARKER = '> ';
 
 // === GŁÓWNA LOGIKA NARZĘDZIOWA I EKSPORTY ===
 function normalizeSelection(text, selStart, selEnd) {
@@ -54,6 +59,116 @@ function normalizeSelection(text, selStart, selEnd) {
   const start = clamp(selStart);
   const end = clamp(selEnd);
   return start <= end ? [start, end] : [end, start];
+}
+
+function isInsideFencedCode(text, offset) {
+  let inFence = false;
+  let index = 0;
+  const lineStart = text.lastIndexOf('\n', offset - 1) + 1;
+  while (index < lineStart) {
+    const nextBreak = text.indexOf('\n', index);
+    const lineEnd = nextBreak === -1 ? text.length : nextBreak;
+    if (FENCE_LINE.test(text.slice(index, lineEnd))) {
+      inFence = !inFence;
+    }
+    if (nextBreak === -1) {
+      break;
+    }
+    index = nextBreak + 1;
+  }
+  return inFence;
+}
+
+function parseContinuableLine(line) {
+  const numbered = NUMBERED_LINE.exec(line);
+  if (numbered) {
+    const indent = numbered[1];
+    const digits = numbered[2];
+    const prefix = `${indent}${digits}. `;
+    return {
+      indent,
+      prefix,
+      content: numbered[3],
+      nextPrefix: `${indent}${Number(digits) + 1}. `,
+      emptyRemovalLength: prefix.length - indent.length,
+    };
+  }
+
+  const bullet = BULLET_LINE.exec(line);
+  if (bullet) {
+    const indent = bullet[1];
+    const prefix = `${indent}- `;
+    return {
+      indent,
+      prefix,
+      content: bullet[2],
+      nextPrefix: prefix,
+      emptyRemovalLength: prefix.length - indent.length,
+    };
+  }
+
+  const quote = QUOTE_LINE.exec(line);
+  if (quote) {
+    const indent = quote[1];
+    const markers = quote[2];
+    const prefix = `${indent}${markers}`;
+    return {
+      indent,
+      prefix,
+      content: quote[3],
+      nextPrefix: prefix,
+      emptyRemovalLength: QUOTE_MARKER.length,
+    };
+  }
+
+  return null;
+}
+
+function replacementResult(source, editStart, editEnd, replacement) {
+  const text = source.slice(0, editStart) + replacement + source.slice(editEnd);
+  const caret = editStart + replacement.length;
+  return { text, selStart: caret, selEnd: caret, editStart, editEnd, replacement };
+}
+
+/**
+ * Continues a list or quote when Enter is pressed, or drops the marker on an empty item.
+ * Returns `null` when the browser should insert a normal newline (Shift+Enter, non-list line, selection).
+ *
+ * @param {string} text
+ * @param {number} selStart
+ * @param {number} selEnd
+ * @returns {{ text: string, selStart: number, selEnd: number, editStart: number, editEnd: number, replacement: string } | null}
+ */
+export function continueListOnEnter(text, selStart, selEnd) {
+  const source = String(text ?? '');
+  const [start, end] = normalizeSelection(source, selStart, selEnd);
+  if (start !== end) {
+    return null;
+  }
+  if (isInsideFencedCode(source, start)) {
+    return null;
+  }
+
+  const lineStart = source.lastIndexOf('\n', start - 1) + 1;
+  const breakAt = source.indexOf('\n', start);
+  const lineEnd = breakAt === -1 ? source.length : breakAt;
+  const parsed = parseContinuableLine(source.slice(lineStart, lineEnd));
+  if (!parsed) {
+    return null;
+  }
+
+  const caretInLine = start - lineStart;
+  if (caretInLine < parsed.prefix.length) {
+    return null;
+  }
+
+  if (parsed.content.trim().length === 0) {
+    const editEnd = lineStart + parsed.prefix.length;
+    const editStart = editEnd - parsed.emptyRemovalLength;
+    return replacementResult(source, editStart, editEnd, '');
+  }
+
+  return replacementResult(source, start, end, `\n${parsed.nextPrefix}`);
 }
 
 function toggleInline(text, start, end, marker, isMarkerUnambiguous) {

@@ -1,6 +1,6 @@
 /**
  * @file MarkdownEditor.test.jsx
- * @description Tests for the markdown editor: toolbar, shortcuts, tabs, counter and image dialog.
+ * @description Tests for the markdown editor: toolbar, shortcuts, Enter lists, tabs, counter and image dialog.
  */
 
 import { act, createElement, useState } from 'react';
@@ -84,6 +84,16 @@ describe('MarkdownEditor', () => {
       expect(button.getAttribute('aria-label')).toBeTruthy();
     }
     expect(tool('bold').getAttribute('aria-label')).toBe('Pogrubienie (Ctrl+B)');
+  });
+
+  it('uses monochrome svg icons instead of emoji for link, image and diagram', () => {
+    mount();
+    for (const action of ['link', 'image', 'diagram']) {
+      const icon = tool(action).querySelector('svg');
+      expect(icon).not.toBeNull();
+      expect(icon.getAttribute('stroke')).toBe('currentColor');
+      expect(tool(action).textContent).toBe('');
+    }
   });
 
   it('wraps the selection when a toolbar button is clicked and keeps it selected', () => {
@@ -231,6 +241,77 @@ describe('MarkdownEditor', () => {
       });
       expect(dialog()).toBeNull();
       expect(textarea()).not.toBeNull();
+    });
+  });
+
+  describe('Enter list continuation', () => {
+    const pressEnter = (init = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      act(() => {
+        textarea().dispatchEvent(event);
+      });
+      return event;
+    };
+
+    it('continues a bullet list and leaves the caret after the new marker', () => {
+      mount({ initial: '- item' });
+      select(6, 6);
+      expect(pressEnter().defaultPrevented).toBe(true);
+      expect(latestValue).toBe('- item\n- ');
+      expect(textarea().selectionStart).toBe(9);
+      expect(textarea().selectionEnd).toBe(9);
+    });
+
+    it('continues a numbered list with N+1', () => {
+      mount({ initial: '1. one' });
+      select(6, 6);
+      pressEnter();
+      expect(latestValue).toBe('1. one\n2. ');
+      expect(textarea().selectionStart).toBe(10);
+    });
+
+    it('continues a quote', () => {
+      mount({ initial: '> quoted' });
+      select(8, 8);
+      pressEnter();
+      expect(latestValue).toBe('> quoted\n> ');
+    });
+
+    it('exits an empty list item by removing the marker', () => {
+      mount({ initial: '- item\n- ' });
+      select(9, 9);
+      pressEnter();
+      expect(latestValue).toBe('- item\n');
+      expect(textarea().selectionStart).toBe(7);
+    });
+
+    it('lets Shift+Enter insert a plain newline', () => {
+      mount({ initial: '- item' });
+      select(6, 6);
+      expect(pressEnter({ shiftKey: true }).defaultPrevented).toBe(false);
+      expect(latestValue).toBe('- item');
+    });
+
+    it('lets Enter insert a plain newline outside a list', () => {
+      mount({ initial: 'plain' });
+      select(5, 5);
+      expect(pressEnter().defaultPrevented).toBe(false);
+      expect(latestValue).toBe('plain');
+    });
+
+    it('applies the edit through setRangeText so the textarea undo stack can record it', () => {
+      mount({ initial: '- a' });
+      select(3, 3);
+      const setRangeText = vi.spyOn(textarea(), 'setRangeText');
+      pressEnter();
+      expect(setRangeText).toHaveBeenCalledWith('\n- ', 3, 3, 'end');
+      expect(latestValue).toBe('- a\n- ');
+      setRangeText.mockRestore();
     });
   });
 });

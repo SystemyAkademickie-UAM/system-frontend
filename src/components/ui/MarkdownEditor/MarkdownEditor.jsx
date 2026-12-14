@@ -12,7 +12,7 @@ import MarkdownContent from '../MarkdownContent/MarkdownContent.jsx';
 import ImageInsertDialog from './ImageInsertDialog.jsx';
 import { POST_CONTENT_MAX_LENGTH } from '../../../constants/fieldLimits.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
-import { applyFormat, FORMAT_KIND, insertImage } from '../../../utils/markdownEditing.js';
+import { applyFormat, continueListOnEnter, FORMAT_KIND, insertImage } from '../../../utils/markdownEditing.js';
 import '../../../pages/groups/group-rewards/shared/rewardsModals.css';
 import './MarkdownEditor.css';
 
@@ -48,6 +48,50 @@ const HELPEXAMPLES__TEXTLABEL = {
 };
 
 const IMAGE_ACTION = 'image';
+const TOOLBAR_ICON_SIZE = 14;
+
+function ToolbarSvg({ children }) {
+  return (
+    <svg
+      className="markdown-editor__tool-icon"
+      width={TOOLBAR_ICON_SIZE}
+      height={TOOLBAR_ICON_SIZE}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const TOOLBAR_ICONS = {
+  [FORMAT_KIND.link]: (
+    <ToolbarSvg>
+      <path d="M10 13a5 5 0 0 0 7.54.54l1.42-1.42a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54L5.04 11.88a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </ToolbarSvg>
+  ),
+  [IMAGE_ACTION]: (
+    <ToolbarSvg>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="10" r="1.25" fill="currentColor" stroke="none" />
+      <path d="M3 16l5-5 4 4 3-3 6 6" />
+    </ToolbarSvg>
+  ),
+  [FORMAT_KIND.diagram]: (
+    <ToolbarSvg>
+      <rect x="3" y="3" width="8" height="6" rx="1" />
+      <rect x="13" y="15" width="8" height="6" rx="1" />
+      <path d="M7 9v4h6" />
+    </ToolbarSvg>
+  ),
+};
 
 /** Toolbar definition: glyph is decorative, the accessible name comes from `label`. */
 const TOOLBAR_BUTTONS = [
@@ -58,13 +102,13 @@ const TOOLBAR_BUTTONS = [
   { action: FORMAT_KIND.h3, glyph: 'H3', label: { polish: 'Nagłówek 3', english: 'Heading 3' } },
   { action: FORMAT_KIND.bulletList, glyph: '•', label: { polish: 'Lista punktowana', english: 'Bulleted list' } },
   { action: FORMAT_KIND.numberedList, glyph: '1.', label: { polish: 'Lista numerowana', english: 'Numbered list' } },
-  { action: FORMAT_KIND.quote, glyph: '❝', label: { polish: 'Cytat', english: 'Quote' } },
+  { action: FORMAT_KIND.quote, glyph: '"', label: { polish: 'Cytat', english: 'Quote' } },
   { action: FORMAT_KIND.code, glyph: '</>', label: { polish: 'Kod', english: 'Code' } },
   { action: FORMAT_KIND.codeBlock, glyph: '{ }', label: { polish: 'Blok kodu', english: 'Code block' } },
-  { action: FORMAT_KIND.link, glyph: '🔗', label: { polish: 'Link (Ctrl+K)', english: 'Link (Ctrl+K)' } },
-  { action: IMAGE_ACTION, glyph: '🖼', label: { polish: 'Obraz', english: 'Image' } },
-  { action: FORMAT_KIND.rule, glyph: '―', label: { polish: 'Linia pozioma', english: 'Horizontal rule' } },
-  { action: FORMAT_KIND.diagram, glyph: '⬡', label: { polish: 'Wstaw diagram', english: 'Insert diagram' } },
+  { action: FORMAT_KIND.link, label: { polish: 'Link (Ctrl+K)', english: 'Link (Ctrl+K)' } },
+  { action: IMAGE_ACTION, label: { polish: 'Obraz', english: 'Image' } },
+  { action: FORMAT_KIND.rule, glyph: '—', label: { polish: 'Linia pozioma', english: 'Horizontal rule' } },
+  { action: FORMAT_KIND.diagram, label: { polish: 'Wstaw diagram', english: 'Insert diagram' } },
 ];
 
 const SHORTCUT_ACTIONS = {
@@ -74,6 +118,36 @@ const SHORTCUT_ACTIONS = {
 };
 
 const TAB = { write: 'write', preview: 'preview' };
+const IME_KEY_CODE = 229;
+
+/**
+ * Mutates the textarea through the native editing APIs so the browser keeps undo history.
+ * Falls back to writing `.value` only when insertText / setRangeText are unavailable (tests).
+ */
+function applyNativeReplacement(textarea, editStart, editEnd, replacement) {
+  textarea.focus();
+  textarea.setSelectionRange(editStart, editEnd);
+
+  if (replacement.length > 0) {
+    if (typeof document.execCommand === 'function' && document.execCommand('insertText', false, replacement)) {
+      return;
+    }
+  } else if (editEnd > editStart) {
+    if (typeof document.execCommand === 'function' && document.execCommand('delete')) {
+      return;
+    }
+  }
+
+  if (typeof textarea.setRangeText === 'function') {
+    textarea.setRangeText(replacement, editStart, editEnd, 'end');
+    return;
+  }
+
+  const nextValue = textarea.value.slice(0, editStart) + replacement + textarea.value.slice(editEnd);
+  textarea.value = nextValue;
+  const caret = editStart + replacement.length;
+  textarea.setSelectionRange(caret, caret);
+}
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
 /**
@@ -146,6 +220,22 @@ export default function MarkdownEditor({
   };
 
   const handleKeyDown = (event) => {
+    if (event.isComposing || event.keyCode === IME_KEY_CODE) return;
+
+    if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+
+      const result = continueListOnEnter(textarea.value, textarea.selectionStart, textarea.selectionEnd);
+      if (!result) return;
+
+      event.preventDefault();
+      applyNativeReplacement(textarea, result.editStart, result.editEnd, result.replacement);
+      pendingSelectionRef.current = { selStart: result.selStart, selEnd: result.selEnd };
+      onChange(result.text);
+      return;
+    }
+
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
 
     const action = SHORTCUT_ACTIONS[event.key.toLowerCase()];
@@ -202,7 +292,9 @@ export default function MarkdownEditor({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => runAction(button.action)}
           >
-            <span aria-hidden="true" className={button.glyphClassName}>{button.glyph}</span>
+            {TOOLBAR_ICONS[button.action] ?? (
+              <span aria-hidden="true" className={button.glyphClassName}>{button.glyph}</span>
+            )}
           </button>
         ))}
       </div>
