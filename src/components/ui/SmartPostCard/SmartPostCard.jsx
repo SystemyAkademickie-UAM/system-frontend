@@ -4,10 +4,12 @@
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useSmartPostCardWidth } from '../../../hooks/useSmartPostCardWidth.js';
 import TexturedSurface from '../TexturedSurface/TexturedSurface.jsx';
 import TitleWithDivider from '../TitleWithDivider/TitleWithDivider.jsx';
+import MarkdownContent from '../MarkdownContent/MarkdownContent.jsx';
+import { markdownToPlainText } from '../../../utils/markdownToPlainText.js';
 import './SmartPostCard.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
@@ -35,11 +37,13 @@ export default function SmartPostCard({
 const innerRef = useRef(null);
 
   const displayTitle = title?.trim() || emptyTitle;
-  const displayText = text?.trim() || emptyText;
+  const hasText = Boolean(text?.trim());
+  const displayText = hasText ? text.trim() : emptyText;
+  const widthText = useMemo(() => markdownToPlainText(displayText), [displayText]);
 
   const cardWidth = useSmartPostCardWidth({
     anchorRef: innerRef,
-    text: displayText,
+    text: widthText,
   });
 
 // === RENDEROWANIE WIDOKU ===
@@ -57,7 +61,9 @@ const innerRef = useRef(null);
             as={titleTag}
             titleDataAttr="data-smart-post-title"
           />
-          <p className={textClassName}>{displayText}</p>
+          <div className={textClassName}>
+            {hasText ? <MarkdownContent source={displayText} variant="card" /> : <p>{emptyText}</p>}
+          </div>
         </div>
         {trailing ? (
           <div className="smart-post-card__trailing" data-smart-post-trailing>
