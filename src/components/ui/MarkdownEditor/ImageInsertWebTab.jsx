@@ -7,6 +7,7 @@
 // === IMPORTY I ZALEŻNOŚCI ===
 import MarkdownImage from '../MarkdownContent/MarkdownImage.jsx';
 import { isAllowedExternalImageUrl } from '../MarkdownContent/markdownImage.js';
+import ImageInsertAltField from './ImageInsertAltField.jsx';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const URL__TEXTLABEL = {
@@ -17,16 +18,6 @@ const URL__TEXTLABEL = {
 const URLERROR__TEXTLABEL = {
   polish: 'Adres musi zaczynać się od https://',
   english: 'The address must start with https://',
-};
-
-const ALT__TEXTLABEL = {
-  polish: 'Opis obrazu (tekst alternatywny)',
-  english: 'Image description (alt text)',
-};
-
-const ALTHINT__TEXTLABEL = {
-  polish: 'Krótki opis dla osób korzystających z czytników ekranu; wyświetla się też, gdy obraz jest niedostępny.',
-  english: 'A short description for screen reader users; also shown when the image is unavailable.',
 };
 
 const PREVIEW__TEXTLABEL = {
@@ -76,18 +67,7 @@ export default function ImageInsertWebTab({ language, draft, onDraftChange }) {
           </p>
         ) : null}
       </div>
-      <div className="rewards-modal__field">
-        <label className="rewards-modal__label" htmlFor="markdown-image-alt">{ALT__TEXTLABEL[language]}</label>
-        <input
-          id="markdown-image-alt"
-          type="text"
-          className="rewards-modal__input"
-          value={alt}
-          onChange={(event) => onDraftChange({ alt: event.target.value })}
-          aria-describedby="markdown-image-alt-hint"
-        />
-        <p id="markdown-image-alt-hint" className="rewards-modal__field-hint">{ALTHINT__TEXTLABEL[language]}</p>
-      </div>
+      <ImageInsertAltField language={language} value={alt} onChange={(nextAlt) => onDraftChange({ alt: nextAlt })} />
       <div className="rewards-modal__field">
         <span className="rewards-modal__label">{PREVIEW__TEXTLABEL[language]}</span>
         <div className="markdown-image-dialog__preview" data-testid="image-insert-preview">

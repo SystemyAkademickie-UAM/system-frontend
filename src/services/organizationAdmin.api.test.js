@@ -15,7 +15,9 @@ import {
 } from './api-client.js';
 import {
   createOrganizationAccount,
+  StorageFileInUseError,
   deleteOrganizationAccount,
+  deleteOrganizationStorageFile,
   getOrganizationDashboard,
   getOrganizationStorage,
   listManageableOrganizations,
@@ -62,5 +64,45 @@ describe('organizationAdmin.api', () => {
 
     expect(getJson).toHaveBeenCalledWith('/admin/manageable-organizations');
     expect(result).toEqual([{ id: 1, name: 'UAM' }]);
+  });
+
+  describe('deleteOrganizationStorageFile', () => {
+    const REF = '11111111-1111-4111-8111-111111111111';
+
+    it('calls the delete endpoint without force by default', async () => {
+      deleteJson.mockResolvedValue({ ok: true, status: 200, data: { ref: REF, releasedBytes: 10, usage: {} } });
+
+      const result = await deleteOrganizationStorageFile(3, REF);
+
+      expect(deleteJson).toHaveBeenCalledWith(`/admin/organizations/3/storage/files/${REF}`);
+      expect(result.releasedBytes).toBe(10);
+    });
+
+    it('adds ?force=true when forced', async () => {
+      deleteJson.mockResolvedValue({ ok: true, status: 200, data: { ref: REF, releasedBytes: 0, usage: {} } });
+
+      await deleteOrganizationStorageFile(3, REF, { force: true });
+
+      expect(deleteJson).toHaveBeenCalledWith(`/admin/organizations/3/storage/files/${REF}?force=true`);
+    });
+
+    it('throws StorageFileInUseError with the groups on 409 file_in_use', async () => {
+      deleteJson.mockResolvedValue({
+        ok: false,
+        status: 409,
+        data: { code: 'file_in_use', groups: [{ id: 1, name: 'Algorytmy' }] },
+      });
+
+      const failure = await deleteOrganizationStorageFile(3, REF).catch((error) => error);
+
+      expect(failure).toBeInstanceOf(StorageFileInUseError);
+      expect(failure.groups).toEqual([{ id: 1, name: 'Algorytmy' }]);
+    });
+
+    it('throws the backend message for other failures', async () => {
+      deleteJson.mockResolvedValue({ ok: false, status: 404, data: { message: 'File not found' } });
+
+      await expect(deleteOrganizationStorageFile(3, REF)).rejects.toThrow('File not found');
+    });
   });
 });

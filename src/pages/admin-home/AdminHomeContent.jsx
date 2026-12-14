@@ -55,7 +55,7 @@ const TEXTS = {
     viewGroupsAction: 'Przeglądaj grupy',
     // Card 3: Disk Space
     storageCardTitle: 'Przestrzeń dyskowa organizacji',
-    storageCardDesc: 'Monitoruj wolumen zajęty przez banery grup w przypisanym katalogu serwera.',
+    storageCardDesc: 'Monitoruj wolumen zajęty przez banery grup i obrazy we wpisach w przypisanym katalogu serwera oraz usuwaj zbędne pliki.',
     assignedFolderLabel: 'Folder na serwerze',
     usedOfQuotaLabel: 'Wykorzystano',
     ofQuota: 'z limitu',
@@ -105,7 +105,7 @@ const TEXTS = {
     viewGroupsAction: 'View groups',
     // Card 3: Disk Space
     storageCardTitle: 'Organization disk storage',
-    storageCardDesc: 'Track disk space occupied by group banners within the assigned server folder.',
+    storageCardDesc: 'Track disk space occupied by group banners and entry images within the assigned server folder, and delete files you no longer need.',
     assignedFolderLabel: 'Server folder',
     usedOfQuotaLabel: 'Used',
     ofQuota: 'of quota',

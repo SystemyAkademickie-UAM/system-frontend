@@ -1,7 +1,7 @@
 /**
  * @file ImageInsertDialog.jsx
- * @description Small dialog for inserting an image into markdown. Built around a tab list so
- * further tabs (e.g. file upload) can be added to IMAGE_INSERT_TABS without refactoring.
+ * @description Small dialog for inserting an image into markdown. Built around a tab list
+ * (IMAGE_INSERT_TABS): an external https address or a file uploaded to the organization drive.
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import Modal from '../Modal/Modal.jsx';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import { isAllowedExternalImageUrl } from '../MarkdownContent/markdownImage.js';
+import ImageInsertUploadTab from './ImageInsertUploadTab.jsx';
 import ImageInsertWebTab from './ImageInsertWebTab.jsx';
 import '../../../pages/groups/group-rewards/shared/rewardsModals.css';
 import './MarkdownEditor.css';
@@ -29,10 +30,17 @@ const WEBTAB__TEXTLABEL = {
   english: 'From the web',
 };
 
+const UPLOADTAB__TEXTLABEL = {
+  polish: 'Prześlij plik',
+  english: 'Upload',
+};
+
 const TABS__TEXTLABEL = {
   polish: 'Źródło obrazu',
   english: 'Image source',
 };
+
+const DRIVE_REF_PREFIX = 'drive:';
 
 /**
  * Tabs of the dialog. Each tab has a `Panel` (props: language, draft, onDraftChange) and
@@ -45,9 +53,15 @@ const IMAGE_INSERT_TABS = [
     Panel: ImageInsertWebTab,
     resolveSource: (draft) => (isAllowedExternalImageUrl(draft.url.trim()) ? draft.url.trim() : null),
   },
+  {
+    id: 'upload',
+    label: UPLOADTAB__TEXTLABEL,
+    Panel: ImageInsertUploadTab,
+    resolveSource: (draft) => (draft.uploaded && !draft.isUploading ? `${DRIVE_REF_PREFIX}${draft.uploaded.driveRef}` : null),
+  },
 ];
 
-const EMPTY_DRAFT = { url: '', alt: '' };
+const EMPTY_DRAFT = { url: '', alt: '', file: null, uploaded: null, isUploading: false };
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
 /**
@@ -83,6 +97,7 @@ export default function ImageInsertDialog({ isOpen, onClose, onInsert, initialAl
       title={TITLE__TEXTLABEL[LANGUAGE]}
       onConfirm={handleConfirm}
       confirmDisabled={!source}
+      dismissible={!draft.isUploading}
       confirmLabel={INSERT__TEXTLABEL[LANGUAGE]}
       size="md"
       className="rewards-modal"

@@ -21,6 +21,8 @@ import {
   serializeBannerPickerValue,
 } from '../../../utils/groupBannerRef.js';
 import { getOrCreateBrowserId } from '../../../auth/browserIdStorage.js';
+import { DRIVE_UPLOAD_ERROR_CODE } from '../../../constants/driveUpload.constants.js';
+import { DriveUploadError, findQuotaExceededError } from '../../../services/driveUpload.api.js';
 import GroupBannerPicker from '../group-shared/GroupBannerPicker/GroupBannerPicker.jsx';
 import { createGroup, fetchGroupById, updateGroup } from '../../../services/groups.api.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
@@ -136,6 +138,7 @@ export default function TemporaryGroupsListCreator({ popupclose }) {
   const [isVisible, setIsvisible] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [bannerSelection, setBannerSelection] = useState(createDefaultBannerPickerValue);
+  const [bannerQuotaExceeded, setBannerQuotaExceeded] = useState(null);
 
 const [isLoadingGroup, setIsLoadingGroup] = useState(false);
 
@@ -215,6 +218,10 @@ const [isLoadingGroup, setIsLoadingGroup] = useState(false);
       throw new Error('/drive not JSON: ' + drivetest);
     }
 
+    const quotaError = findQuotaExceededError(driveresponse.status, drivedata);
+    if (quotaError) {
+      throw quotaError;
+    }
     if (!driveresponse.ok || drivedata.statusCode === 403) {
       throw new Error(BANNERUPLOADERROR__TEXTLABEL[LANGUAGE]);
     }
@@ -239,6 +246,7 @@ const [isLoadingGroup, setIsLoadingGroup] = useState(false);
     }
 
     setErrorMessage('');
+    setBannerQuotaExceeded(null);
     setIsSaving(true);
 
     try {
@@ -276,6 +284,10 @@ const [isLoadingGroup, setIsLoadingGroup] = useState(false);
 
       showSuccess(groupId ? SAVEDSUCCESSMESSAGE__TEXTLABEL[LANGUAGE] : CREATEDSUCCESSMESSAGE__TEXTLABEL[LANGUAGE]);
     } catch (error) {
+      if (error instanceof DriveUploadError && error.code === DRIVE_UPLOAD_ERROR_CODE.QUOTA_EXCEEDED) {
+        setBannerQuotaExceeded(error.details);
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       setErrorMessage(message);
       showError(message);
@@ -380,7 +392,11 @@ const [isLoadingGroup, setIsLoadingGroup] = useState(false);
             <div className="group-settings-form__field group-settings-form__field--banner">
               <GroupBannerPicker
                 value={bannerSelection}
-                onChange={setBannerSelection}
+                onChange={(next) => {
+                  setBannerQuotaExceeded(null);
+                  setBannerSelection(next);
+                }}
+                quotaExceeded={bannerQuotaExceeded}
                 className="group-settings-form__banner-picker"
               />
             </div>
