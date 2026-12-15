@@ -109,7 +109,7 @@ describe('ToolsContent reports hub', () => {
     expect(container.textContent).not.toContain('Pliki CSV');
     expect(container.textContent).not.toContain('Generuj');
     expect(container.querySelector('.activities-tools-page__tool-btn')).toBeNull();
-    expect(container.textContent).toContain('Filtry działają tylko w widoku na ekranie');
+    expect(container.textContent).not.toContain('Eksporty obejmują całą grupę');
   });
 
   it('gives every report the same format select (PDF preselected) and Download button', async () => {

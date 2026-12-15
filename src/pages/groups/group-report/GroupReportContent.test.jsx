@@ -379,6 +379,31 @@ describe('GroupReportContent', () => {
     expect(container.textContent).toContain('Brak uczestników');
     expect(kpi('students')).toContain('0');
     expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelector('.group-report__filters')).toBeNull();
+    expect(container.querySelector('.group-report__download-hint')).toBeNull();
+    expect(container.textContent).not.toContain('Filtry wpływają na widok, wydruk i PDF z tej strony');
+  });
+
+  it('shows the filters hint immediately before the filters, not in the header', async () => {
+    await renderPage();
+
+    expect(container.textContent).toContain('Filtry wpływają na widok, wydruk i PDF z tej strony');
+    expect(container.textContent).not.toContain('Eksporty CSV, JSON i XML obejmują całą grupę');
+    expect(container.querySelector('header .group-report__download-hint')).toBeNull();
+    const filters = container.querySelector('.group-report__filters');
+    expect(filters.previousElementSibling.classList.contains('group-report__download-hint')).toBe(true);
+    expect(filters.previousElementSibling.textContent).toContain(
+      'Filtry wpływają na widok, wydruk i PDF z tej strony',
+    );
+  });
+
+  it('shows the English filters hint when the language cookie is English', async () => {
+    document.cookie = 'CURRENTLANGUAGE=english';
+    await renderPage();
+
+    expect(container.querySelector('.group-report__download-hint').textContent).toBe(
+      'Filters affect the on-screen view, the print and the PDF from this page. CSV/JSON/XML exports cover the whole group.',
+    );
   });
 
   it('keeps the loaded data when a refresh fails', async () => {
