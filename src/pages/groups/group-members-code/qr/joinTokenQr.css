@@ -1,52 +1,7 @@
 /**
- * @file JoinTokenQrPanel.css
- * @description Style panelu „Kody QR”: lista, formularz tworzenia, widok QR i arkusz do druku.
+ * @file joinTokenQr.css
+ * @description Style kodów QR dołączania do grupy: znaczniki, wybór rodzaju kodu, formularz tworzenia, widok QR i arkusz do druku.
  */
-
-/* === PANEL I LISTA === */
-.join-qr-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-top: 2.5rem;
-}
-
-.join-qr-panel__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.join-qr-panel__title {
-  margin: 0;
-  font-size: var(--font-size-h2, 1.5rem);
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.join-qr-panel__description,
-.join-qr-panel__empty {
-  margin: 0.25rem 0 0;
-  font-size: var(--font-size-body);
-  color: var(--color-text-secondary);
-}
-
-.members-code-page .join-qr-table .data-table {
-  min-width: 0;
-}
-
-.join-qr-table__expiry {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.join-qr-table__relative {
-  font-size: var(--font-size-min);
-  color: var(--color-text-secondary);
-}
 
 /* === ZNACZNIKI === */
 .join-qr-chip {
@@ -85,6 +40,72 @@
 .join-qr-chip__icon {
   font-size: 1.1em;
   line-height: 1;
+}
+
+/* Znacznik rodzaju „QR” przy etykiecie w jednej tabeli kodów. */
+.join-qr-chip--kind {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  color: var(--color-accent);
+  background: rgba(66, 243, 125, 0.1);
+  letter-spacing: 0.06em;
+}
+
+/* === WYBÓR RODZAJU KODU === */
+.join-qr-type {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.join-qr-type__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 10px;
+  background: var(--color-bg-elevated);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.join-qr-type__option:hover:not(:disabled) {
+  border-color: rgba(66, 243, 125, 0.45);
+}
+
+.join-qr-type__option:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.join-qr-type__option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.join-qr-type__title {
+  font-size: var(--font-size-body);
+  font-weight: 700;
+}
+
+.join-qr-type__description,
+.join-qr-type__limit {
+  font-size: var(--font-size-min);
+  color: var(--color-text-secondary);
+}
+
+.join-qr-type__limit {
+  color: var(--color-input-error);
+}
+
+.join-qr-type__cancel {
+  align-self: flex-end;
 }
 
 /* === FORMULARZ TWORZENIA === */
