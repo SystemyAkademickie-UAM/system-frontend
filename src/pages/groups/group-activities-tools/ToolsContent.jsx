@@ -42,11 +42,6 @@ const REPORTSTITLE__TEXTLABEL = {
   english: 'Reports',
 };
 
-const REPORTSHINT__TEXTLABEL = {
-  polish: 'Eksporty obejmują całą grupę. Filtry działają tylko w widoku na ekranie, w wydruku oraz w pliku PDF pobieranym ze strony raportu.',
-  english: 'Exports cover the whole group. Filters apply only to the on-screen view, the print and the PDF downloaded from the report page.',
-};
-
 const OPENREPORT__TEXTLABEL = {
   polish: 'Otwórz',
   english: 'Open',
@@ -286,7 +281,6 @@ export default function ToolsContent() {
               </li>
             ))}
           </ul>
-          <p className="group-settings-form__hint">{REPORTSHINT__TEXTLABEL[LANGUAGE]}</p>
         </section>
 
         {SHOW_ACTIVITIES_SUMMARY_CREATOR ? (

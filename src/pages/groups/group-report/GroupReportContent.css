@@ -39,7 +39,6 @@
 }
 
 .group-report__download-hint {
-  flex-basis: 100%;
   margin: 0;
   color: var(--color-text-secondary);
   font-size: 14px;
@@ -66,6 +65,12 @@
 }
 
 /* === FILTRY === */
+.group-report__filters-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .group-report__filters {
   display: flex;
   flex-wrap: wrap;

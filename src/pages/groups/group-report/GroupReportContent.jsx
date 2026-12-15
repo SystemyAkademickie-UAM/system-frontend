@@ -34,9 +34,9 @@ const GENERATED__TEXTLABEL = { polish: 'Wygenerowano', english: 'Generated' };
 const BACK__TEXTLABEL = { polish: '← Raporty', english: '← Reports' };
 const REFRESH__TEXTLABEL = { polish: 'Odśwież', english: 'Refresh' };
 const REFRESHING__TEXTLABEL = { polish: 'Odświeżanie…', english: 'Refreshing…' };
-const DOWNLOADHINT__TEXTLABEL = {
-  polish: 'Eksporty CSV, JSON i XML obejmują całą grupę. Filtry z tej strony działają tylko w widoku, wydruku i pliku PDF.',
-  english: 'CSV, JSON and XML exports cover the whole group. The filters on this page apply only to the view, the print and the PDF file.',
+const FILTERSHINT__TEXTLABEL = {
+  polish: 'Filtry wpływają na widok, wydruk i PDF z tej strony. Eksport CSV/JSON/XML obejmuje całą grupę.',
+  english: 'Filters affect the on-screen view, the print and the PDF from this page. CSV/JSON/XML exports cover the whole group.',
 };
 const PRINT__TEXTLABEL = { polish: 'Drukuj / zapisz jako PDF', english: 'Print / save as PDF' };
 const PRINTHINT__TEXTLABEL = {
@@ -230,7 +230,6 @@ function GroupReportBody() {
               <span className="group-report__print-hint">{PRINTHINT__TEXTLABEL[LANGUAGE]}</span>
             </div>
           </div>
-          <p className="group-report__download-hint">{DOWNLOADHINT__TEXTLABEL[LANGUAGE]}</p>
         </header>
 
         {loadState.error ? (
@@ -252,13 +251,16 @@ function GroupReportBody() {
           </div>
         ) : (
           <>
-            <GroupReportFilters
-              filters={filters}
-              onChange={handleFilterChange}
-              onReset={handleFiltersReset}
-              ranks={ranks}
-              stages={stages}
-            />
+            <div className="group-report__filters-block">
+              <p className="group-report__download-hint">{FILTERSHINT__TEXTLABEL[LANGUAGE]}</p>
+              <GroupReportFilters
+                filters={filters}
+                onChange={handleFilterChange}
+                onReset={handleFiltersReset}
+                ranks={ranks}
+                stages={stages}
+              />
+            </div>
 
             <div className="group-report__tabs" role="tablist" aria-label={TABSARIA__TEXTLABEL[LANGUAGE]} onKeyDown={handleTabKeyDown}>
               {TAB_ORDER.map((tabId) => (
