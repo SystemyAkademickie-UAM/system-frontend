@@ -22,7 +22,7 @@ import {
   LIFETIME_MODE,
   resolveTtlMinutes,
 } from './joinTokenLifetime.js';
-import './JoinTokenQrPanel.css';
+import './joinTokenQr.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const DEFAULT_CUSTOM_VALUE = '60';

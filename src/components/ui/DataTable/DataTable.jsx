@@ -110,6 +110,7 @@ function DataTableRowActions({ row, rowActions, onMenuOpenChange, collapseInline
   } = rowActions ?? {};
 
   const resolveValue = (field) => (typeof field === 'function' ? field(row) : field);
+  const isActionVisibleForRow = (item) => item.isVisible == null || item.isVisible(row);
 
   const { visibleInlineActions, mergedMenuItems } = useMemo(() => {
     const deleteItem = onDelete && (canDelete == null || canDelete(row))
@@ -121,21 +122,24 @@ function DataTableRowActions({ row, rowActions, onMenuOpenChange, collapseInline
       }
       : null;
 
+    const rowInlineActions = inlineActions.filter(isActionVisibleForRow);
+    const rowMenuItems = menuItems.filter(isActionVisibleForRow);
+
     if (shouldCollapseInlineActions) {
       return {
         visibleInlineActions: [],
         mergedMenuItems: [
-          ...inlineActionsToMenuItems(inlineActions),
-          ...menuItems,
+          ...inlineActionsToMenuItems(rowInlineActions),
+          ...rowMenuItems,
           ...(deleteItem ? [deleteItem] : []),
         ],
       };
     }
 
     return {
-      visibleInlineActions: inlineActions,
+      visibleInlineActions: rowInlineActions,
       mergedMenuItems: [
-        ...menuItems,
+        ...rowMenuItems,
         ...(deleteItem ? [deleteItem] : []),
       ],
     };
