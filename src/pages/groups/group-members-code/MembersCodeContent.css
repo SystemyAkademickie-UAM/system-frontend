@@ -49,7 +49,7 @@
 }
 
 .members-code-page .data-table {
-  min-width: 840px;
+  min-width: 880px;
 }
 
 .members-code-page col.data-table__col--actions {
@@ -76,18 +76,18 @@
 }
 
 .members-code-page .members-code-table__col--status {
-  width: 140px;
-  min-width: 140px;
+  width: 156px;
+  min-width: 156px;
 }
 
 .members-code-page .members-code-table__col--expires {
-  width: 200px;
-  min-width: 200px;
+  width: 224px;
+  min-width: 224px;
 }
 
 .members-code-page .members-code-table__col--uses {
-  width: 100px;
-  min-width: 100px;
+  width: 104px;
+  min-width: 104px;
 }
 
 .members-code-page .data-table__th,
@@ -285,6 +285,18 @@
 
   .data-table-mobile__title .members-code-table__label {
     font-size: 1rem;
+  }
+
+  /* Linia meta na telefonie: ważność tokenu QR w jednym wierszu, czcionka jak reszta linii. */
+  .members-code-table__code-meta-value .members-code-table__expiry {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    font-size: inherit;
+  }
+
+  .members-code-table__code-meta-value .members-code-table__meta {
+    font-size: inherit;
   }
 
   .data-table-mobile__title .members-code-table__status,
