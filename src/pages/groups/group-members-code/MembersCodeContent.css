@@ -49,45 +49,45 @@
 }
 
 .members-code-page .data-table {
-  min-width: 760px;
+  min-width: 880px;
 }
 
 .members-code-page col.data-table__col--actions {
   width: 12.75rem !important;
 }
 
+.members-code-page .members-code-table__th--status,
 .members-code-page .members-code-table__th--expires,
-.members-code-page .members-code-table__th--uses,
-.members-code-page .members-code-table__th--active {
+.members-code-page .members-code-table__th--uses {
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: normal;
 }
 
+.members-code-page .members-code-table__th--status .data-table__sort-label,
 .members-code-page .members-code-table__th--expires .data-table__sort-label,
 .members-code-page .members-code-table__th--uses .data-table__sort-label,
-.members-code-page .members-code-table__th--active .data-table__sort-label,
+.members-code-page .members-code-table__th--status .data-table__sort-btn,
 .members-code-page .members-code-table__th--expires .data-table__sort-btn,
-.members-code-page .members-code-table__th--uses .data-table__sort-btn,
-.members-code-page .members-code-table__th--active .data-table__sort-btn {
+.members-code-page .members-code-table__th--uses .data-table__sort-btn {
   white-space: nowrap;
   overflow-wrap: normal;
   word-break: normal;
+}
+
+.members-code-page .members-code-table__col--status {
+  width: 156px;
+  min-width: 156px;
 }
 
 .members-code-page .members-code-table__col--expires {
-  width: 168px;
-  min-width: 168px;
+  width: 224px;
+  min-width: 224px;
 }
 
 .members-code-page .members-code-table__col--uses {
-  width: 108px;
-  min-width: 108px;
-}
-
-.members-code-page .members-code-table__col--active {
-  width: 102px;
-  min-width: 102px;
+  width: 104px;
+  min-width: 104px;
 }
 
 .members-code-page .data-table__th,
@@ -135,6 +135,43 @@
   min-width: 0;
 }
 
+/* Tekst główny (kod albo etykieta QR) ze znacznikiem rodzaju — znacznik nie łamie komórki kodu. */
+.members-code-table__title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.members-code-table__code,
+.members-code-table__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.members-code-table__label {
+  font-size: var(--members-font-table-emphasis, 18px);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.members-code-table__expiry {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: var(--members-font-table-secondary, 14px);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.members-code-table__relative {
+  font-size: var(--font-size-min);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
 .members-code-table__code-mobile {
   display: none;
 }
@@ -145,6 +182,10 @@
   justify-content: space-between;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.members-code-table__code-headline .members-code-table__title {
+  flex: 1 1 auto;
 }
 
 /* === ELEMENTY WEWNĘTRZNE I TREŚĆ === */
@@ -228,7 +269,7 @@
 
 /* === RESPONSYWNOŚĆ I WIDOK MOBILNY === */
 @media (max-width: 639px) {
-  .members-code-table__code--desktop {
+  .members-code-table__title--desktop {
     display: none;
   }
 
@@ -242,7 +283,24 @@
     font-size: 1rem;
   }
 
-  .data-table-mobile__title .members-code-table__status {
+  .data-table-mobile__title .members-code-table__label {
+    font-size: 1rem;
+  }
+
+  /* Linia meta na telefonie: ważność tokenu QR w jednym wierszu, czcionka jak reszta linii. */
+  .members-code-table__code-meta-value .members-code-table__expiry {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    font-size: inherit;
+  }
+
+  .members-code-table__code-meta-value .members-code-table__meta {
+    font-size: inherit;
+  }
+
+  .data-table-mobile__title .members-code-table__status,
+  .data-table-mobile__title .join-qr-chip {
     flex-shrink: 0;
   }
 }
@@ -437,7 +495,8 @@
     width: 100%;
   }
 
-  .members-code-table__code {
+  .members-code-table__code,
+  .members-code-table__label {
     font-size: var(--members-font-table-primary, 16px);
   }
 }

@@ -1,6 +1,6 @@
 /**
  * @file MembersCodeContent.jsx
- * @description Główny komponent widoku strony dla obszaru MembersCodeContent.
+ * @description Widok kodów grupy: jeden przycisk „Generuj nowy kod”, wybór rodzaju (zwykły / QR) i jedna tabela obu rodzajów kodów.
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
@@ -9,8 +9,10 @@ import { useParams } from 'react-router-dom';
 
 import {
   Button,
+  ConfirmActions,
   DataTable,
   LoadingSpinner,
+  Modal,
   SearchBar,
   useToast,
 } from '../../../components/ui/index.js';
@@ -19,12 +21,32 @@ import { DataTableRowActions } from '../../../components/ui/DataTable/DataTable.
 import SectionPageLayout from '../../../components/layout/sectionPage/SectionPageLayout.jsx';
 import { getApiBaseUrl } from '../../../constants/api.constants.js';
 import { ENROLLMENT_CODES_MAX_COUNT } from '../../../constants/fieldLimits.js';
+import { JOIN_TOKEN_MAX_ACTIVE_PER_GROUP, JOIN_TOKEN_STATUS } from '../../../constants/joinToken.constants.js';
 import { getOrCreateBrowserId } from '../../../auth/browserIdStorage.js';
 import useGroupSubNav from '../../../navigation/useGroupSubNav.js';
+import { buildJoinUrl } from '../../../utils/qr/qrCode.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import '../../../components/page/PageUnavailable.css';
+import {
+  CODE_ROW_KIND,
+  buildGroupCodeRows,
+  formatCodeExpiry,
+  formatRowUses,
+  isQrRow,
+  isRowActive,
+  matchesSearch,
+  resolveRowExpiryTimestamp,
+  resolveRowStatus,
+  resolveRowTitle,
+  resolveRowUseCount,
+} from './groupCodeRows.js';
 import MembersCodeContentWindow from './MembersCodeContentWindow.jsx';
-import JoinTokenQrPanel from './qr/JoinTokenQrPanel.jsx';
+import CodeTypeDialog from './qr/CodeTypeDialog.jsx';
+import { CodeKindBadge, JoinTokenNoExpiryChip, JoinTokenStatusChip } from './qr/JoinTokenChips.jsx';
+import JoinTokenCreateModal from './qr/JoinTokenCreateModal.jsx';
+import JoinTokenQrModal from './qr/JoinTokenQrModal.jsx';
+import { formatAbsoluteDateTime, formatRelativeTime } from './qr/joinTokenDisplay.js';
+import useJoinTokens from './qr/useJoinTokens.js';
 import './MembersCodeContent.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
@@ -59,13 +81,18 @@ const COPYERROR__TEXTLABEL = {
 };
 
 const CODECOLUMN__TEXTLABEL = {
-  polish: 'Kod',
-  english: 'Code',
+  polish: 'Kod / Etykieta',
+  english: 'Code / Label',
+};
+
+const STATUSCOLUMN__TEXTLABEL = {
+  polish: 'Status',
+  english: 'Status',
 };
 
 const EXPIRESATCOLUMN__TEXTLABEL = {
-  polish: 'Wygaśnięcie',
-  english: 'Expires',
+  polish: 'Wygaśnięcie / Ważność',
+  english: 'Expires / Validity',
 };
 
 const USES__TEXTLABEL = {
@@ -73,19 +100,14 @@ const USES__TEXTLABEL = {
   english: 'Uses',
 };
 
-const ACTIVECOLUMN__TEXTLABEL = {
+const CODEACTIVE__TEXTLABEL = {
   polish: 'Aktywny',
   english: 'Active',
 };
 
-const YES__TEXTLABEL = {
-  polish: 'Tak',
-  english: 'Yes',
-};
-
-const NO__TEXTLABEL = {
-  polish: 'Nie',
-  english: 'No',
+const CODEINACTIVE__TEXTLABEL = {
+  polish: 'Nieaktywny',
+  english: 'Inactive',
 };
 
 const COPYCODELABEL__TEXTLABEL = {
@@ -123,6 +145,11 @@ const CODELLIMITREACHED__TEXTLABEL = {
   english: `The limit of ${ENROLLMENT_CODES_MAX_COUNT} access codes has been reached. Delete a code to generate a new one.`,
 };
 
+const QRLIMITREACHED__TEXTLABEL = {
+  polish: `Osiągnięto limit ${JOIN_TOKEN_MAX_ACTIVE_PER_GROUP} aktywnych kodów QR. Unieważnij kod, aby wygenerować nowy.`,
+  english: `The limit of ${JOIN_TOKEN_MAX_ACTIVE_PER_GROUP} active QR codes has been reached. Revoke a code to generate a new one.`,
+};
+
 const SEARCHPLACEHOLDER__TEXTLABEL = {
   polish: 'Szukaj kodu...',
   english: 'Search code...',
@@ -131,11 +158,6 @@ const SEARCHPLACEHOLDER__TEXTLABEL = {
 const SEARCH__TEXTLABEL = {
   polish: 'Szukaj kodu dostępu',
   english: 'Search access code',
-};
-
-const LOADING__TEXTLABEL = {
-  polish: 'Ładowanie kodów dostępu...',
-  english: 'Loading access codes...',
 };
 
 const EMPTY__TEXTLABEL = {
@@ -148,51 +170,91 @@ const DELETE__TEMPLATE = {
   english: 'Delete code {code}',
 };
 
-function formatExpiresAt(value) {
-  if (value == null || value === '') {
-    return 'Brak';
+const SHOWQR__TEXTLABEL = { polish: 'Pokaż kod QR', english: 'Show QR code' };
+const COPYLINK__TEXTLABEL = { polish: 'Kopiuj link', english: 'Copy link' };
+const COPIED__TEXTLABEL = { polish: 'Link skopiowany do schowka.', english: 'Link copied to clipboard.' };
+const COPYFAILED__TEXTLABEL = { polish: 'Nie udało się skopiować linku.', english: 'Failed to copy the link.' };
+const REVOKE__TEXTLABEL = { polish: 'Unieważnij', english: 'Revoke' };
+const REVOKEARIA__TEXTLABEL = { polish: 'Unieważnij kod QR', english: 'Revoke QR code' };
+const REVOKETITLE__TEXTLABEL = { polish: 'Unieważnić kod QR?', english: 'Revoke the QR code?' };
+const REVOKEBODY__TEXTLABEL = {
+  polish: 'Kod przestanie działać natychmiast. Nikt nie dołączy do grupy za jego pomocą.',
+  english: 'The code stops working immediately. Nobody will be able to join the group with it.',
+};
+const CANCEL__TEXTLABEL = { polish: 'Anuluj', english: 'Cancel' };
+const REVOKED__TEXTLABEL = { polish: 'Kod QR został unieważniony.', english: 'QR code revoked.' };
+
+const getRowId = (row) => row.rowId;
+const isCodeRow = (row) => !isQrRow(row);
+
+// === POMOCNICZE RENDERERY KOMÓREK ===
+function renderStatusChip(row, language) {
+  if (isQrRow(row)) {
+    return <JoinTokenStatusChip status={resolveRowStatus(row)} />;
   }
 
-  return new Date(value).toLocaleString('pl-PL');
+  const isActive = isRowActive(row);
+  return (
+    <span
+      className={[
+        'members-code-table__status',
+        isActive ? 'members-code-table__status--active' : 'members-code-table__status--inactive',
+      ].join(' ')}
+    >
+      {isActive ? CODEACTIVE__TEXTLABEL[language] : CODEINACTIVE__TEXTLABEL[language]}
+    </span>
+  );
 }
 
-function formatMaxUses(maxUses, useCount) {
-  if (maxUses == null) {
-    return `${useCount} / ∞`;
+function renderExpiry(row, language) {
+  if (!isQrRow(row)) {
+    return <span className="members-code-table__meta">{formatCodeExpiry(row.source.expiresAt)}</span>;
   }
 
-  return `${useCount} / ${maxUses}`;
+  const token = row.source;
+  if (token.neverExpires || !token.expiresAt) {
+    return <JoinTokenNoExpiryChip />;
+  }
+  return (
+    <span className="members-code-table__expiry">
+      {formatAbsoluteDateTime(token.expiresAt, language)}
+      <span className="members-code-table__relative">
+        {formatRelativeTime(token.expiresAt, Date.now(), language)}
+      </span>
+    </span>
+  );
 }
 
-// === GŁÓWNY KOMPONENT WIDOKU ===
-function renderCodeTableCell(code, language) {
+function renderRowTitle(row, language) {
+  const titleClassName = isQrRow(row) ? 'members-code-table__label' : 'members-code-table__code';
+  return (
+    <span className="members-code-table__title">
+      <span className={titleClassName}>{resolveRowTitle(row, language)}</span>
+      {isQrRow(row) ? <CodeKindBadge /> : null}
+    </span>
+  );
+}
 
-const statusClassName = [
-    'members-code-table__status',
-    code.isActive ? 'members-code-table__status--active' : 'members-code-table__status--inactive',
-  ].join(' ');
-
+function renderCodeTableCell(row, language) {
   return (
     <div className="members-code-table__code-cell">
-      <span className="members-code-table__code members-code-table__code--desktop">{code.code}</span>
+      <span className="members-code-table__title--desktop">{renderRowTitle(row, language)}</span>
       <div className="members-code-table__code-mobile">
         <div className="members-code-table__code-headline">
-          <span className="members-code-table__code">{code.code}</span>
-          <span className={statusClassName}>
-            {code.isActive ? YES__TEXTLABEL[language] : NO__TEXTLABEL[language]}
-          </span>
+          {renderRowTitle(row, language)}
+          {renderStatusChip(row, language)}
         </div>
         <p className="members-code-table__code-meta-line">
           <span className="members-code-table__code-meta-part">
             <span className="members-code-table__code-meta-label">{EXPIRESATCOLUMN__TEXTLABEL[language]}</span>
             {' '}
-            <span className="members-code-table__code-meta-value">{formatExpiresAt(code.expiresAt)}</span>
+            <span className="members-code-table__code-meta-value">{renderExpiry(row, language)}</span>
           </span>
           <span className="members-code-table__code-meta-separator" aria-hidden="true"> · </span>
           <span className="members-code-table__code-meta-part">
             <span className="members-code-table__code-meta-label">{USES__TEXTLABEL[language]}</span>
             {' '}
-            <span className="members-code-table__code-meta-value">{formatMaxUses(code.maxUses, code.useCount)}</span>
+            <span className="members-code-table__code-meta-value">{formatRowUses(row)}</span>
           </span>
         </p>
       </div>
@@ -211,7 +273,7 @@ function CodeTableRow({ row, columns, rowActions, rowActionsPosition = 'end' }) 
     <tr
       className={[
         'data-table__row',
-        row.isActive ? 'members-code-table__row--active' : 'members-code-table__row--inactive',
+        isRowActive(row) ? 'members-code-table__row--active' : 'members-code-table__row--inactive',
       ].join(' ')}
     >
       {rowActionsPosition === 'start' ? actionsCell : null}
@@ -234,21 +296,34 @@ function CodeTableRow({ row, columns, rowActions, rowActionsPosition = 'end' }) 
   );
 }
 
+// === GŁÓWNY KOMPONENT WIDOKU ===
 export default function MembersCodeContent() {
   const { groupId } = useParams();
   const nav = useGroupSubNav('group-members');
   const { showSuccess, showError } = useToast();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
+  const joinTokens = useJoinTokens(groupId);
 
   const [errorMessage, setErrorMessage] = useState('');
   const [codes, setCodes] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isCodesLoading, setIsCodesLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [windowOpen, setWindowOpen] = useState(false);
+  const [isTypeDialogOpen, setIsTypeDialogOpen] = useState(false);
+  const [isQrCreateOpen, setIsQrCreateOpen] = useState(false);
+  const [qrToken, setQrToken] = useState(null);
+  const [revokeTarget, setRevokeTarget] = useState(null);
 
-const [editCodeId, setEditCodeId] = useState(0);
+  const [editCodeId, setEditCodeId] = useState(0);
 
   const isCodeLimitReached = codes.length >= ENROLLMENT_CODES_MAX_COUNT;
+  const isQrLimitReached = joinTokens.isLimitReached;
+  const areBothLimitsReached = isCodeLimitReached && isQrLimitReached;
+  const isLoading = isCodesLoading || joinTokens.isLoading;
+  const reloadJoinTokens = joinTokens.reload;
+  const revokeJoinTokenRow = joinTokens.revoke;
+
+  const rows = useMemo(() => buildGroupCodeRows(codes, joinTokens.tokens), [codes, joinTokens.tokens]);
 
   const fetchCodes = useCallback(async () => {
     setErrorMessage('');
@@ -285,7 +360,7 @@ const [editCodeId, setEditCodeId] = useState(0);
       const message = error instanceof Error ? error.message : String(error);
       setErrorMessage(message);
     } finally {
-      setIsLoading(false);
+      setIsCodesLoading(false);
     }
   }, [groupId, LANGUAGE]);
 
@@ -346,6 +421,21 @@ const [editCodeId, setEditCodeId] = useState(0);
     fetchCodes();
   }, [fetchCodes]);
 
+  const handleSelectKind = useCallback((kind) => {
+    setIsTypeDialogOpen(false);
+    if (kind === CODE_ROW_KIND.qr) {
+      setIsQrCreateOpen(true);
+      return;
+    }
+    openGenerateWindow();
+  }, [openGenerateWindow]);
+
+  const handleQrCreated = useCallback((token) => {
+    setIsQrCreateOpen(false);
+    setQrToken({ ...token, status: JOIN_TOKEN_STATUS.active });
+    reloadJoinTokens();
+  }, [reloadJoinTokens]);
+
   const handleCopyCode = useCallback(async (code) => {
     try {
       await navigator.clipboard.writeText(code.code);
@@ -355,63 +445,70 @@ const [editCodeId, setEditCodeId] = useState(0);
     }
   }, [showError, showSuccess, LANGUAGE]);
 
-  const codeColumns = useMemo(() => [
+  const handleCopyLink = useCallback(async (token) => {
+    try {
+      await navigator.clipboard.writeText(buildJoinUrl(window.location.origin, token.token));
+      showSuccess(COPIED__TEXTLABEL[LANGUAGE]);
+    } catch {
+      showError(COPYFAILED__TEXTLABEL[LANGUAGE]);
+    }
+  }, [showSuccess, showError, LANGUAGE]);
+
+  const handleConfirmRevoke = useCallback(async () => {
+    const target = revokeTarget;
+    setRevokeTarget(null);
+    const result = await revokeJoinTokenRow(target);
+    if (!result.ok) {
+      showError(result.error);
+      return;
+    }
+    showSuccess(REVOKED__TEXTLABEL[LANGUAGE]);
+  }, [revokeTarget, revokeJoinTokenRow, showSuccess, showError, LANGUAGE]);
+
+  const columns = useMemo(() => [
     {
-      key: 'code',
+      key: 'title',
       label: CODECOLUMN__TEXTLABEL[LANGUAGE],
       sort: 'text',
-      width: '28%',
       className: 'members-code-table__th--code',
       colClassName: 'members-code-table__col--code',
       cellClassName: 'members-code-table__cell--code',
-      render: (code) => renderCodeTableCell(code, LANGUAGE),
+      accessor: (row) => resolveRowTitle(row, LANGUAGE),
+      render: (row) => renderCodeTableCell(row, LANGUAGE),
+    },
+    {
+      key: 'status',
+      label: STATUSCOLUMN__TEXTLABEL[LANGUAGE],
+      sort: 'text',
+      width: '156px',
+      className: 'members-code-table__th--status',
+      colClassName: 'members-code-table__col--status',
+      cellClassName: 'members-code-table__cell--status',
+      mobileHidden: true,
+      accessor: resolveRowStatus,
+      render: (row) => renderStatusChip(row, LANGUAGE),
     },
     {
       key: 'expiresAt',
       label: EXPIRESATCOLUMN__TEXTLABEL[LANGUAGE],
-      sort: 'text',
-      width: '168px',
+      sort: 'number',
+      width: '224px',
       className: 'members-code-table__th--expires',
       colClassName: 'members-code-table__col--expires',
       mobileHidden: true,
-      accessor: (code) => formatExpiresAt(code.expiresAt),
-      render: (code) => (
-        <span className="members-code-table__meta">{formatExpiresAt(code.expiresAt)}</span>
-      ),
+      accessor: resolveRowExpiryTimestamp,
+      render: (row) => renderExpiry(row, LANGUAGE),
     },
     {
       key: 'uses',
       label: USES__TEXTLABEL[LANGUAGE],
       sort: 'number',
-      width: '108px',
+      width: '104px',
       className: 'members-code-table__th--uses',
       colClassName: 'members-code-table__col--uses',
       mobileHidden: true,
-      accessor: (code) => code.useCount,
-      render: (code) => (
-        <span className="members-code-table__meta">{formatMaxUses(code.maxUses, code.useCount)}</span>
-      ),
-    },
-    {
-      key: 'isActive',
-      label: ACTIVECOLUMN__TEXTLABEL[LANGUAGE],
-      sort: 'text',
-      width: '102px',
-      className: 'members-code-table__th--active',
-      colClassName: 'members-code-table__col--active',
-      cellClassName: 'members-code-table__cell--active',
-      mobileHidden: true,
-      accessor: (code) => (code.isActive ? 1 : 0),
-      render: (code) => (
-        <span
-          className={[
-            'members-code-table__status',
-            code.isActive ? 'members-code-table__status--active' : 'members-code-table__status--inactive',
-          ].join(' ')}
-        >
-          {code.isActive ? YES__TEXTLABEL[LANGUAGE] : NO__TEXTLABEL[LANGUAGE]}
-        </span>
-      ),
+      accessor: resolveRowUseCount,
+      render: (row) => <span className="members-code-table__meta">{formatRowUses(row)}</span>,
     },
   ], [LANGUAGE]);
 
@@ -422,7 +519,24 @@ const [editCodeId, setEditCodeId] = useState(0);
         label: COPYCODELABEL__TEXTLABEL[LANGUAGE],
         iconFile: SVG_ICONS.actions.copy,
         ariaLabel: COPYCODE__TEXTLABEL[LANGUAGE],
-        onSelect: handleCopyCode,
+        isVisible: isCodeRow,
+        onSelect: (row) => handleCopyCode(row.source),
+      },
+      {
+        id: 'show-qr',
+        label: SHOWQR__TEXTLABEL[LANGUAGE],
+        iconFile: SVG_ICONS.actions.show,
+        ariaLabel: SHOWQR__TEXTLABEL[LANGUAGE],
+        isVisible: isQrRow,
+        onSelect: (row) => setQrToken(row.source),
+      },
+      {
+        id: 'copy-link',
+        label: COPYLINK__TEXTLABEL[LANGUAGE],
+        iconFile: SVG_ICONS.actions.copy,
+        ariaLabel: COPYLINK__TEXTLABEL[LANGUAGE],
+        isVisible: isQrRow,
+        onSelect: (row) => handleCopyLink(row.source),
       },
     ],
     menuItems: [
@@ -430,13 +544,29 @@ const [editCodeId, setEditCodeId] = useState(0);
         id: 'edit',
         label: EDITCODE__TEXTLABEL[LANGUAGE],
         description: EDITCODEDESCRIPTION__TEXTLABEL[LANGUAGE],
-        onSelect: (code) => openEditWindow(code.id),
+        isVisible: isCodeRow,
+        onSelect: (row) => openEditWindow(row.source.id),
       },
     ],
-    onDelete: (code) => handleDeleteCode(code.id),
-    deleteLabel: DELETECODE__TEXTLABEL[LANGUAGE],
-    deleteAriaLabel: (code) => DELETE__TEMPLATE[LANGUAGE].replace('{code}', code.code),
-  }), [handleCopyCode, handleDeleteCode, openEditWindow, LANGUAGE]);
+    canDelete: (row) => isCodeRow(row) || resolveRowStatus(row) !== JOIN_TOKEN_STATUS.revoked,
+    onDelete: (row) => (isQrRow(row) ? setRevokeTarget(row.source) : handleDeleteCode(row.source.id)),
+    deleteLabel: (row) => (isQrRow(row) ? REVOKE__TEXTLABEL[LANGUAGE] : DELETECODE__TEXTLABEL[LANGUAGE]),
+    deleteAriaLabel: (row) => (
+      isQrRow(row)
+        ? REVOKEARIA__TEXTLABEL[LANGUAGE]
+        : DELETE__TEMPLATE[LANGUAGE].replace('{code}', row.source.code)
+    ),
+  }), [handleCopyCode, handleCopyLink, handleDeleteCode, openEditWindow, LANGUAGE]);
+
+  const search = useMemo(() => ({
+    value: searchQuery,
+    onChange: (event) => setSearchQuery(event.target.value),
+    external: true,
+    filter: (row, query) => matchesSearch(row, query, LANGUAGE),
+  }), [searchQuery, LANGUAGE]);
+
+  const codeLimitMessage = isCodeLimitReached ? CODELLIMITREACHED__TEXTLABEL[LANGUAGE] : '';
+  const qrLimitMessage = isQrLimitReached ? QRLIMITREACHED__TEXTLABEL[LANGUAGE] : '';
 
 // === RENDEROWANIE WIDOKU ===
   return (
@@ -452,9 +582,9 @@ const [editCodeId, setEditCodeId] = useState(0);
               variant="primary"
               size="md"
               className="members-code-page__add-btn"
-              onClick={openGenerateWindow}
-              disabled={isCodeLimitReached}
-              title={isCodeLimitReached ? CODELLIMITREACHED__TEXTLABEL[LANGUAGE] : undefined}
+              onClick={() => setIsTypeDialogOpen(true)}
+              disabled={areBothLimitsReached}
+              title={areBothLimitsReached ? `${codeLimitMessage} ${qrLimitMessage}` : undefined}
             >
               {GENERATEBUTTON__TEXTLABEL[LANGUAGE]}
             </Button>
@@ -476,38 +606,45 @@ const [editCodeId, setEditCodeId] = useState(0);
         <p className="members-code-page__error" role="alert">{errorMessage}</p>
       ) : null}
 
+      {joinTokens.loadError ? (
+        <p className="members-code-page__error" role="alert">{joinTokens.loadError}</p>
+      ) : null}
+
       {!isLoading && isCodeLimitReached ? (
         <p className="members-code-page__limit-notice page-unavailable__notice" role="status">
-          {CODELLIMITREACHED__TEXTLABEL[LANGUAGE]}
+          {codeLimitMessage}
         </p>
       ) : null}
 
       {isLoading ? (
         <LoadingSpinner size="lg" />
-      ) : codes.length === 0 ? (
+      ) : rows.length === 0 ? (
         <p className="members-code-page__empty page-unavailable__notice">
           {EMPTY__TEXTLABEL[LANGUAGE].replace('{button}', GENERATEBUTTON__TEXTLABEL[LANGUAGE])}
         </p>
       ) : (
         <DataTable
-          columns={codeColumns}
-          data={codes}
-          rowKey="id"
+          columns={columns}
+          data={rows}
+          rowKey={getRowId}
           rowActions={rowActions}
           renderRow={CodeTableRow}
-          getMobileItemClassName={(code) => (
-            code.isActive ? 'members-code-table__row--active' : 'members-code-table__row--inactive'
+          getMobileItemClassName={(row) => (
+            isRowActive(row) ? 'members-code-table__row--active' : 'members-code-table__row--inactive'
           )}
-          search={{
-            value: searchQuery,
-            onChange: (event) => setSearchQuery(event.target.value),
-            external: true,
-            filter: (code, query) => String(code.code ?? '').toLowerCase().includes(query),
-          }}
+          search={search}
           paginationAriaLabel="Nawigacja stron kodów dostępu"
           className="members-code-table"
         />
       )}
+
+      <CodeTypeDialog
+        isOpen={isTypeDialogOpen}
+        onClose={() => setIsTypeDialogOpen(false)}
+        onSelect={handleSelectKind}
+        codeLimitMessage={codeLimitMessage}
+        qrLimitMessage={qrLimitMessage}
+      />
 
       {windowOpen ? (
         <MembersCodeContentWindow
@@ -518,7 +655,38 @@ const [editCodeId, setEditCodeId] = useState(0);
         />
       ) : null}
 
-      <JoinTokenQrPanel groupId={groupId} />
+      {isQrCreateOpen ? (
+        <JoinTokenCreateModal
+          isOpen
+          onClose={() => setIsQrCreateOpen(false)}
+          groupId={groupId}
+          onCreated={handleQrCreated}
+        />
+      ) : null}
+
+      <JoinTokenQrModal
+        isOpen={qrToken !== null}
+        onClose={() => setQrToken(null)}
+        token={qrToken}
+        groupName={joinTokens.groupName}
+      />
+
+      <Modal
+        isOpen={revokeTarget !== null}
+        onClose={() => setRevokeTarget(null)}
+        title={REVOKETITLE__TEXTLABEL[LANGUAGE]}
+        showFooter={false}
+        size="sm"
+        className="join-qr-modal"
+      >
+        <p>{REVOKEBODY__TEXTLABEL[LANGUAGE]}</p>
+        <ConfirmActions
+          onReject={() => setRevokeTarget(null)}
+          onConfirm={handleConfirmRevoke}
+          rejectLabel={CANCEL__TEXTLABEL[LANGUAGE]}
+          confirmLabel={REVOKE__TEXTLABEL[LANGUAGE]}
+        />
+      </Modal>
     </SectionPageLayout>
   );
 }
