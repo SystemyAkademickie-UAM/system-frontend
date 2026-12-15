@@ -1,6 +1,6 @@
 /**
  * @file JoinTokenChips.jsx
- * @description Znaczniki statusu tokenu QR oraz znacznik „Bezterminowy” z ikoną nieskończoności.
+ * @description Znaczniki tokenu QR: status, „Bezterminowy” z ikoną nieskończoności oraz znacznik rodzaju „QR” w tabeli kodów.
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
@@ -8,7 +8,8 @@ import { useState } from 'react';
 
 import { JOIN_TOKEN_STATUS } from '../../../../constants/joinToken.constants.js';
 import { READLANGUAGECOOKIE } from '../../../../utils/LANGUAGECOOKIE.js';
-import './JoinTokenQrPanel.css';
+import { QRNOLABEL__TEXTLABEL } from '../groupCodeRows.js';
+import './joinTokenQr.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const STATUS__TEXTLABELS = {
@@ -36,6 +37,16 @@ export function JoinTokenNoExpiryChip() {
     <span className="join-qr-chip join-qr-chip--never">
       <span className="join-qr-chip__icon" aria-hidden="true">∞</span>
       {NOEXPIRY__TEXTLABEL[LANGUAGE]}
+    </span>
+  );
+}
+
+/** Znacznik „QR” przy wierszach tokenów QR w jednej tabeli kodów (zwykłe kody go nie mają). */
+export function CodeKindBadge() {
+  const [LANGUAGE] = useState(READLANGUAGECOOKIE);
+  return (
+    <span className="join-qr-chip join-qr-chip--kind" role="img" aria-label={QRNOLABEL__TEXTLABEL[LANGUAGE]}>
+      QR
     </span>
   );
 }

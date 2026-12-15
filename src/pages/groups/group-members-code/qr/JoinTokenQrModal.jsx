@@ -12,7 +12,7 @@ import { buildJoinUrl, renderQrPng, renderQrSvg } from '../../../../utils/qr/qrC
 import { READLANGUAGECOOKIE } from '../../../../utils/LANGUAGECOOKIE.js';
 import { formatAbsoluteDateTime, isExpiringSoon, resolveTokenStatus } from './joinTokenDisplay.js';
 import { JoinTokenNoExpiryChip } from './JoinTokenChips.jsx';
-import './JoinTokenQrPanel.css';
+import './joinTokenQr.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const TITLE__TEXTLABEL = { polish: 'Kod QR do grupy', english: 'Group QR code' };
