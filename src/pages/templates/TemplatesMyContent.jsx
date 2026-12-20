@@ -39,6 +39,7 @@ import {
 
 import CreateGroupFromTemplateModal from './CreateGroupFromTemplateModal.jsx';
 import CreateTemplateModal from './CreateTemplateModal.jsx';
+import ExportTemplatesModal from './ExportTemplatesModal.jsx';
 import ImportTemplatesModal from './ImportTemplatesModal.jsx';
 
 import TemplateDetailsModal from './TemplateDetailsModal.jsx';
@@ -78,7 +79,7 @@ const DELETE_SUCCESS__TEXTLABEL = {
 };
 
 const CREATE_GROUP_LABEL__TEXTLABEL = {
-  polish: 'Utwórz grupę ze szablonu',
+  polish: 'Utwórz grupę z szablonu',
   english: 'Create group from template'
 };
 
@@ -158,11 +159,6 @@ const EXPORT_JSON_BUTTON__TEXTLABEL = {
   english: 'Export JSON'
 };
 
-const EXPORTING_JSON_BUTTON__TEXTLABEL = {
-  polish: 'Eksportowanie…',
-  english: 'Exporting…'
-};
-
 const IMPORT_JSON_BUTTON__TEXTLABEL = {
   polish: 'Importuj JSON',
   english: 'Import JSON'
@@ -204,6 +200,8 @@ export default function TemplatesMyContent() {
 
   const {
 
+    allTemplates,
+
     templates,
 
     totalTemplates,
@@ -234,9 +232,9 @@ export default function TemplatesMyContent() {
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
-  const [isExporting, setIsExporting] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const [createGroupTemplate, setCreateGroupTemplate] = useState(null);
 
@@ -308,25 +306,9 @@ export default function TemplatesMyContent() {
 
   }, [activeModal, closeModal, refetch, showError, showSuccess, LANGUAGE]);
 
-  const handleExportAll = useCallback(async () => {
-    setIsExporting(true);
-    const result = await exportGroupTemplatesJson({ scope: 'my' });
-    setIsExporting(false);
-
-    if (!result.ok || !result.payload) {
-      showError(result.error || EXPORT_ERROR__TEXTLABEL[LANGUAGE]);
-      return;
-    }
-
-    const count = Array.isArray(result.payload.templates) ? result.payload.templates.length : 0;
-    if (count === 0) {
-      showError(EXPORT_EMPTY__TEXTLABEL[LANGUAGE]);
-      return;
-    }
-
-    triggerJsonFileDownload(result.payload, buildTemplateExportFilename({ scope: 'my' }));
+  const handleExported = useCallback((count) => {
     showSuccess(EXPORT_SUCCESS__TEXTLABEL[LANGUAGE](count));
-  }, [showError, showSuccess, LANGUAGE]);
+  }, [showSuccess, LANGUAGE]);
 
   const handleExportSingle = useCallback(async (template) => {
     if (!template?.id) {
@@ -402,11 +384,11 @@ export default function TemplatesMyContent() {
           <Button
             type="button"
             variant="secondary"
-            onClick={handleExportAll}
-            disabled={isLoading || isExporting || totalTemplates === 0}
+            onClick={() => setIsExportOpen(true)}
+            disabled={isLoading || allTemplates.length === 0}
           >
 
-            {isExporting ? EXPORTING_JSON_BUTTON__TEXTLABEL[LANGUAGE] : EXPORT_JSON_BUTTON__TEXTLABEL[LANGUAGE]}
+            {EXPORT_JSON_BUTTON__TEXTLABEL[LANGUAGE]}
 
           </Button>
 
@@ -526,6 +508,14 @@ export default function TemplatesMyContent() {
 
         onCreated={refetch}
 
+      />
+
+      <ExportTemplatesModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        templates={allTemplates}
+        scope="my"
+        onExported={handleExported}
       />
 
       <ImportTemplatesModal

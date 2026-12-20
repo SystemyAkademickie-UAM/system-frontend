@@ -166,6 +166,7 @@ const [detailsById, setDetailsById] = useState(() => new Map());
 
 // === ZWRACANY STAN I INTERFEJS ===
   return {
+    allTemplates: templates,
     templates: paginatedTemplates,
     totalTemplates: sortedTemplates.length,
     page,

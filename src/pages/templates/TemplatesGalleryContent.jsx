@@ -15,15 +15,11 @@ import {
 } from '../../components/ui/index.js';
 import TemplateListingCard from '../../components/ui/TemplateListingCard/TemplateListingCard.jsx';
 import CreateGroupFromTemplateModal from './CreateGroupFromTemplateModal.jsx';
+import ExportTemplatesModal from './ExportTemplatesModal.jsx';
 import ImportTemplatesModal from './ImportTemplatesModal.jsx';
 import {
-  exportGroupTemplatesJson,
   updateGroupTemplate,
 } from '../../services/groupTemplates.api.js';
-import {
-  buildTemplateExportFilename,
-  triggerJsonFileDownload,
-} from '../../utils/templates/templateJsonFile.js';
 import { resolveTemplateCreatorDisplay } from './templateCreatorDisplay.js';
 import { useTemplatesPage } from './useTemplatesPage.js';
 import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
@@ -112,11 +108,6 @@ const EXPORT_JSON_BUTTON__TEXTLABEL = {
   english: 'Export JSON'
 };
 
-const EXPORTING_JSON_BUTTON__TEXTLABEL = {
-  polish: 'Eksportowanie…',
-  english: 'Exporting…'
-};
-
 const IMPORT_JSON_BUTTON__TEXTLABEL = {
   polish: 'Importuj JSON',
   english: 'Import JSON'
@@ -125,16 +116,6 @@ const IMPORT_JSON_BUTTON__TEXTLABEL = {
 const EXPORT_SUCCESS__TEXTLABEL = {
   polish: (count) => `Wyeksportowano szablony (${count}) do pliku JSON.`,
   english: (count) => `Exported templates (${count}) to JSON file.`
-};
-
-const EXPORT_EMPTY__TEXTLABEL = {
-  polish: 'Brak szablonów do wyeksportowania.',
-  english: 'No templates available to export.'
-};
-
-const EXPORT_ERROR__TEXTLABEL = {
-  polish: 'Nie udało się wyeksportować szablonów do JSON.',
-  english: 'Failed to export templates to JSON.'
 };
 
 const IMPORT_SUCCESS__TEXTLABEL = {
@@ -153,6 +134,7 @@ export default function TemplatesGalleryContent() {
   const [listFilter, setListFilter] = useState('all');
   const favoritesOnly = listFilter === 'favorites';
   const {
+    allTemplates,
     templates,
     totalTemplates,
     page,
@@ -169,16 +151,16 @@ export default function TemplatesGalleryContent() {
   const { showSuccess, showError } = useToast();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
 
   const creatorLabelsById = useMemo(() => {
     const labels = new Map();
-    templates.forEach((template) => {
+    allTemplates.forEach((template) => {
       labels.set(template.id, resolveTemplateCreatorDisplay(template));
     });
     return labels;
-  }, [templates]);
+  }, [allTemplates]);
 
   const handleToggleFavorite = useCallback(async (templateId) => {
     const template = templates.find((item) => item.id === templateId);
@@ -214,31 +196,12 @@ export default function TemplatesGalleryContent() {
     await refetch();
   }, [refetch, showError, showSuccess, LANGUAGE]);
 
-  const handleExportGallery = useCallback(async () => {
-    setIsExporting(true);
-    const result = await exportGroupTemplatesJson({
-      scope: 'public',
-      favoritesOnly,
-    });
-    setIsExporting(false);
-
-    if (!result.ok || !result.payload) {
-      showError(result.error || EXPORT_ERROR__TEXTLABEL[LANGUAGE]);
-      return;
-    }
-
-    const count = Array.isArray(result.payload.templates) ? result.payload.templates.length : 0;
-    if (count === 0) {
-      showError(EXPORT_EMPTY__TEXTLABEL[LANGUAGE]);
-      return;
-    }
-
-    triggerJsonFileDownload(
-      result.payload,
-      buildTemplateExportFilename({ scope: 'public', favoritesOnly }),
-    );
-    showSuccess(EXPORT_SUCCESS__TEXTLABEL[LANGUAGE](count));
-  }, [favoritesOnly, showError, showSuccess, LANGUAGE]);
+  const handleExported = useCallback(
+    (count) => {
+      showSuccess(EXPORT_SUCCESS__TEXTLABEL[LANGUAGE](count));
+    },
+    [showSuccess, LANGUAGE],
+  );
 
   const handleImported = useCallback(
     async (importResult) => {
@@ -270,10 +233,10 @@ export default function TemplatesGalleryContent() {
             type="button"
             variant="secondary"
             size="md"
-            onClick={handleExportGallery}
-            disabled={isLoading || isExporting || totalTemplates === 0}
+            onClick={() => setIsExportOpen(true)}
+            disabled={isLoading || allTemplates.length === 0}
           >
-            {isExporting ? EXPORTING_JSON_BUTTON__TEXTLABEL[LANGUAGE] : EXPORT_JSON_BUTTON__TEXTLABEL[LANGUAGE]}
+            {EXPORT_JSON_BUTTON__TEXTLABEL[LANGUAGE]}
           </Button>
           <Button
             type="button"
@@ -345,6 +308,16 @@ export default function TemplatesGalleryContent() {
         isOpen={Boolean(selectedTemplate)}
         template={selectedTemplate}
         onClose={() => setSelectedTemplate(null)}
+      />
+
+      <ExportTemplatesModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        templates={allTemplates}
+        scope="public"
+        favoritesOnly={favoritesOnly}
+        getSubtitle={(template) => creatorLabelsById.get(template.id)}
+        onExported={handleExported}
       />
 
       <ImportTemplatesModal
