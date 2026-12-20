@@ -1,0 +1,203 @@
+/**
+ * @file StageTemplateModal.css
+ * @description Style okna pobierania i wgrywania szablonu CSV etapu.
+ */
+
+.stage-template-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stage-template-modal__error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-input-error-border);
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-input-error);
+  font-size: 13px;
+}
+
+.stage-template-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-separator-one);
+  background: var(--color-bg-elevated);
+}
+
+.stage-template-modal__heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.stage-template-modal__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.stage-template-modal__desc code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 12px;
+}
+
+.stage-template-modal__upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage-template-modal__file-input {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.stage-template-modal__file-name {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.stage-template-modal__loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.stage-template-modal__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage-template-modal__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.stage-template-modal__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--color-separator-one);
+  background: var(--color-bg-surface);
+}
+
+.stage-template-modal__stat-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.stage-template-modal__stat-value {
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+
+.stage-template-modal__diff-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-separator-one);
+  background: var(--color-bg-surface);
+}
+
+.stage-template-modal__diff-box--added {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.stage-template-modal__diff-box--warn {
+  border-color: rgba(212, 160, 23, 0.45);
+}
+
+.stage-template-modal__diff-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.stage-template-modal__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stage-template-modal__preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-template-modal__table-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--color-separator-one);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+}
+
+.stage-template-modal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.stage-template-modal__table th,
+.stage-template-modal__table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-separator);
+  color: var(--color-text-primary);
+}
+
+.stage-template-modal__table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.stage-template-modal__table tr:last-child td {
+  border-bottom: none;
+}
+
+.stage-template-modal__new-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.stage-template-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}

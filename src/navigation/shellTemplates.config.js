@@ -364,6 +364,16 @@ const SUBNAVIGATIONTEMPLATESSUBTITLE__TEXTLABEL = {
   english: 'Templates Navigation',
 };
 
+const SUBNAVIGATIONRANKINGRACES__TEXTLABEL = {
+  polish: 'Wyścigi',
+  english: 'Races',
+};
+
+const SUBNAVIGATIONRANKINGHISTORY__TEXTLABEL = {
+  polish: 'Historia',
+  english: 'History',
+};
+
 const SUBNAVIGATIONINFORMATION__TEXTLABEL = {
   polish: 'Twoje informacje',
   english: 'Your Information',
@@ -407,6 +417,11 @@ const SUBNAVIGATIONINVENTORY__TEXTLABEL = {
 const SUBNAVIGATIONPURCHASEHISTORY__TEXTLABEL = {
   polish: 'Historia zakupów',
   english: 'Purchase History',
+};
+
+const SUBNAVIGATIONUSERHISTORY__TEXTLABEL = {
+  polish: 'Historia',
+  english: 'History',
 };
 
 const SUBNAVIGATIONMEMBERSLIST__TEXTLABEL = {
@@ -493,9 +508,12 @@ export const HREF_BUILDERS = {
     ctx.groupId && ctx.studentId ? paths.groupStudentProfileEqPath(ctx.groupId, ctx.studentId) : null,
   GROUP_STUDENT_PROFILE_PURCHASES: (ctx) =>
     ctx.groupId && ctx.studentId ? paths.groupStudentProfilePurchasesPath(ctx.groupId, ctx.studentId) : null,
+  GROUP_STUDENT_PROFILE_HISTORY: (ctx) =>
+    ctx.groupId && ctx.studentId ? paths.groupStudentProfileHistoryPath(ctx.groupId, ctx.studentId) : null,
   GROUP_PROFILE_LOG: (ctx) => (ctx.groupId ? paths.groupProfileActivityPath(ctx.groupId) : null),
   GROUP_PROFILE_EQ: (ctx) => (ctx.groupId ? paths.groupProfileEqPath(ctx.groupId) : null),
   GROUP_PROFILE_PURCHASES: (ctx) => (ctx.groupId ? paths.groupProfilePurchasesPath(ctx.groupId) : null),
+  GROUP_PROFILE_HISTORY: (ctx) => (ctx.groupId ? paths.groupProfileHistoryPath(ctx.groupId) : null),
 
   GROUP_MEMBERS: (ctx) => (ctx.groupId ? paths.groupMembersPath(ctx.groupId) : null),
   GROUP_MEMBERS_LOG: (ctx) => (ctx.groupId ? paths.groupMembersLogPath(ctx.groupId) : null),
@@ -521,6 +539,7 @@ export const HREF_BUILDERS = {
   GROUP_SHOP_ADD: (ctx) => (ctx.groupId ? paths.groupShopAddPath(ctx.groupId) : null),
 
   GROUP_RANKING: (ctx) => (ctx.groupId ? paths.groupRankingPath(ctx.groupId) : null),
+  GROUP_RANKING_HISTORY: (ctx) => (ctx.groupId ? paths.groupRankingHistoryPath(ctx.groupId) : null),
   GROUP_RANKING_GROUP: (ctx) => (ctx.groupId ? paths.groupRankingGroupPath(ctx.groupId) : null),
   GROUP_RANKING_ACTIVITIES: (ctx) => (ctx.groupId ? paths.groupRankingActivitiesPath(ctx.groupId) : null),
 
@@ -704,13 +723,11 @@ const studentView = {
     {
       id: 'ranking',
       enabled: true,
-      kind: 'unavailable',
+      kind: 'navlink',
       label: RANKINGUNAVAILABLE__TEXTLABEL[LANGUAGE],
       iconId: 'nav/ranking',
       hrefKey: 'GROUP_RANKING',
       requiresGroup: true,
-      clickable: false,
-      hint: RANKINGHINT__TEXTLABEL[LANGUAGE],
     },
   ],
   footerItems: [
@@ -946,14 +963,11 @@ primaryNavItems: [
     {
       id: 'ranking',
       enabled: true,
-      kind: 'unavailable',
+      kind: 'navlink',
       label: NAVIGATIONRANKING__TEXTLABEL[LANGUAGE],
       iconId: 'nav/ranking',
       hrefKey: 'GROUP_RANKING',
       requiresGroup: true,
-      clickable: false,
-
-      hint: RANKINGHINT__TEXTLABEL[LANGUAGE],
     },
   ],
   footerItems: [
@@ -1155,12 +1169,14 @@ export const SUB_NAV_CONFIG = {
     { id: 'badges', label: SUBNAVIGATIONEARNEDBADGES__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_PROFILE_LOG', end: true },
     { id: 'eq', label: SUBNAVIGATIONINVENTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_PROFILE_EQ', end: true },
     { id: 'purchases', label: SUBNAVIGATIONPURCHASEHISTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_PROFILE_PURCHASES', end: true },
+    { id: 'history', label: SUBNAVIGATIONUSERHISTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_PROFILE_HISTORY', end: true },
   ],
 
   'group-student-profile': [
     { id: 'badges', label: SUBNAVIGATIONEARNEDBADGES__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_STUDENT_PROFILE_BADGES', end: true },
     { id: 'eq', label: SUBNAVIGATIONINVENTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_STUDENT_PROFILE_EQ', end: true },
     { id: 'purchases', label: SUBNAVIGATIONPURCHASEHISTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_STUDENT_PROFILE_PURCHASES', end: true },
+    { id: 'history', label: SUBNAVIGATIONUSERHISTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_STUDENT_PROFILE_HISTORY', end: true },
   ],
 
   'group-members': [
@@ -1188,9 +1204,8 @@ export const SUB_NAV_CONFIG = {
   ],
 
   'group-ranking': [
-    { id: 'info', label: SUBNAVIGATIONINFORMATION__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_RANKING', end: true },
-    { id: 'group', label: SUBNAVIGATIONGROUPRANKING__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_RANKING_GROUP' },
-    { id: 'activities', label: SUBNAVIGATIONACTIVITYRANKING__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_RANKING_ACTIVITIES' },
+    { id: 'races', label: SUBNAVIGATIONRANKINGRACES__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_RANKING', end: true },
+    { id: 'history', label: SUBNAVIGATIONRANKINGHISTORY__TEXTLABEL[LANGUAGE], hrefKey: 'GROUP_RANKING_HISTORY', end: true },
   ],
 
   'app-templates': [

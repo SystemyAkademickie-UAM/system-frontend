@@ -57,6 +57,57 @@ function mapBacklogItem(raw) {
 }
 
 /**
+ * Pobiera paginowaną, chronologiczną historię zdarzeń pojedynczego studenta.
+ * Gdy `studentAccountId` jest podane, korzysta z endpointu prowadzącego; w przeciwnym razie pobiera historię zalogowanego studenta.
+ *
+ * @param {string | number} groupId
+ * @param {{ studentAccountId?: number | string | null, page?: number, limit?: number, category?: string }} [options]
+ */
+export async function fetchStudentHistory(
+  groupId,
+  { studentAccountId = null, page = 1, limit = 15, category = 'all' } = {},
+) {
+  const qs = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    category: String(category || 'all'),
+  }).toString();
+
+  const path = studentAccountId != null && String(studentAccountId).trim() !== ''
+    ? `/groups/${encodeURIComponent(String(groupId))}/backlog/students/${encodeURIComponent(String(studentAccountId))}/history?${qs}`
+    : `/groups/${encodeURIComponent(String(groupId))}/backlog/me/history?${qs}`;
+
+  const result = await getJson(path, { includeBrowserId: true });
+  if (!result.ok || !result.data || typeof result.data !== 'object') {
+    return {
+      ok: false,
+      items: [],
+      total: 0,
+      page: 1,
+      limit,
+      totalPages: 1,
+      category,
+      error: extractApiError(result.data) || 'Nie udało się pobrać historii użytkownika.',
+    };
+  }
+
+  const payload = /** @type {Record<string, unknown>} */ (result.data);
+  const items = Array.isArray(payload.items)
+    ? payload.items.map(mapBacklogItem).filter((item) => item !== null)
+    : [];
+
+  return {
+    ok: true,
+    items,
+    total: Number(payload.total ?? items.length),
+    page: Number(payload.page ?? page),
+    limit: Number(payload.limit ?? limit),
+    totalPages: Math.max(1, Number(payload.totalPages ?? 1)),
+    category: typeof payload.category === 'string' ? payload.category : category,
+  };
+}
+
+/**
  * @param {string | number} groupId
  * @param {{ take?: number, skip?: number, studentView?: boolean }} [options]
  */

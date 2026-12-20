@@ -6,7 +6,7 @@
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Button, CharacterLimitedField, LoadingSpinner, SearchBar } from '../../../components/ui/index.js';
+import { Button, CharacterLimitedField, LoadingSpinner, SearchBar, useToast } from '../../../components/ui/index.js';
 import { STAGE_NAME_MAX_LENGTH } from '../../../constants/fieldLimits.js';
 import { SVG_ICONS } from '../../../constants/svgIcons.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
@@ -19,6 +19,7 @@ import StageFormModal from './modals/StageFormModal.jsx';
 import StageDeleteModal from './modals/StageDeleteModal.jsx';
 import { buildStageCloneName } from '../../../utils/stages/stageCloneName.js';
 import StageCloneModal from './modals/StageCloneModal.jsx';
+import StageTemplateModal from './modals/StageTemplateModal.jsx';
 import './shared/activitiesShared.css';
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
@@ -55,6 +56,7 @@ export default function ActivitiesContent() {
     stages,
     isLoading,
     error,
+    refetch,
     toggleStageExpanded,
     createStage,
     updateStage,
@@ -67,6 +69,7 @@ export default function ActivitiesContent() {
     toggleActivityVisibility,
   } = useGroupActivities();
   const { groupId } = useParams();
+  const { showSuccess } = useToast();
 
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,6 +80,10 @@ export default function ActivitiesContent() {
   const ADDACTIVITY__TEXTLABEL = {
     polish: 'Dodaj aktywność',
     english: 'Add Activity',
+  };
+  const TEMPLATE__TEXTLABEL = {
+    polish: 'Szablon',
+    english: 'Template',
   };
   const EDITSTAGE__TEXTLABEL = {
     polish: 'Edytuj etap',
@@ -247,6 +254,13 @@ const NOSEARCHRESULTS__TEXTLABEL = {
 
   const stageRowActions = useMemo(() => ({
     inlineActions: [
+      {
+        id: 'template',
+        label: TEMPLATE__TEXTLABEL[LANGUAGE],
+        iconFile: SVG_ICONS.nav.documents,
+        ariaLabel: TEMPLATE__TEXTLABEL[LANGUAGE],
+        onSelect: (stage) => openModal('stageTemplate', { stage }),
+      },
       {
         id: 'addActivity',
         label: ADDACTIVITY__TEXTLABEL[LANGUAGE],
@@ -457,6 +471,23 @@ const modalActivity = activeModal?.activity ?? null;
         onClose={closeModal}
         onConfirm={handleStageCloneConfirm}
         isLoading={modalLoading}
+      />
+
+      <StageTemplateModal
+        isOpen={activeModal?.type === 'stageTemplate'}
+        groupId={groupId}
+        stage={modalStage}
+        onClose={closeModal}
+        onApplied={async (summary) => {
+          const createdCount = summary?.createdActivities?.length ?? 0;
+          const grantedCount = summary?.grantedCompletions ?? 0;
+          showSuccess(
+            createdCount > 0
+              ? `Utworzono aktywności: ${createdCount}, zaliczono: ${grantedCount}.`
+              : `Zaliczono aktywności: ${grantedCount}.`,
+          );
+          await refetch?.();
+        }}
       />
 
       <ActivityFormModal

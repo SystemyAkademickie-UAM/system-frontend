@@ -101,12 +101,20 @@ export const GROUP_BREADCRUMB_RULES = [
     segments: [{ label: 'Osoby korzystające z systemu', path: groupMembersPath }, { label: 'Historia zakupów' }],
   },
   {
+    pattern: /^\/groups\/[^/]+\/student-profile\/[^/]+\/history\/?$/u,
+    segments: [{ label: 'Osoby korzystające z systemu', path: groupMembersPath }, { label: 'Historia' }],
+  },
+  {
     pattern: /^\/groups\/[^/]+\/student-profile\/[^/]+\/?$/u,
     segments: [{ label: 'Osoby korzystające z systemu', path: groupMembersPath }, { label: 'Profil' }],
   },
   {
     pattern: /^\/groups\/[^/]+\/profile\/eq\/?$/u,
     segments: [{ label: 'Ekwipunek' }],
+  },
+  {
+    pattern: /^\/groups\/[^/]+\/profile\/history\/?$/u,
+    segments: [{ label: 'Historia' }],
   },
   {
     pattern: /^\/groups\/[^/]+\/profile\/activity\/?$/u,
@@ -181,6 +189,10 @@ export const GROUP_BREADCRUMB_RULES = [
     segments: [{ label: 'Sklep' }],
   },
   {
+    pattern: /^\/groups\/[^/]+\/ranking\/history\/?$/u,
+    segments: [{ label: 'Historia' }],
+  },
+  {
     pattern: /^\/groups\/[^/]+\/ranking\/group\/?$/u,
     segments: [{ label: 'Ranking grupy' }],
   },
@@ -203,6 +215,7 @@ export const SIDEBAR_LABEL_BY_HREF_KEY = {
   GROUP_PROFILE_LOG: 'Zdobyte odznaki',
   GROUP_SHOP: 'Sklep',
   GROUP_RANKING: 'Ranking',
+  GROUP_RANKING_HISTORY: 'Historia',
   GROUP_MEMBERS: 'Osoby korzystające z systemu',
   GROUP_ACTIVITIES: 'Aktywności',
   GROUP_STUDENT_FEED: 'Wpisy',
