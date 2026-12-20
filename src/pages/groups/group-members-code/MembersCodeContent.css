@@ -49,11 +49,11 @@
 }
 
 .members-code-page .data-table {
-  min-width: 880px;
+  min-width: 720px;
 }
 
 .members-code-page col.data-table__col--actions {
-  width: 12.75rem !important;
+  width: 11.5rem !important;
 }
 
 .members-code-page .members-code-table__th--status,
@@ -76,18 +76,18 @@
 }
 
 .members-code-page .members-code-table__col--status {
-  width: 156px;
-  min-width: 156px;
+  width: 136px;
+  min-width: 120px;
 }
 
 .members-code-page .members-code-table__col--expires {
-  width: 224px;
-  min-width: 224px;
+  width: 196px;
+  min-width: 170px;
 }
 
 .members-code-page .members-code-table__col--uses {
-  width: 104px;
-  min-width: 104px;
+  width: 96px;
+  min-width: 84px;
 }
 
 .members-code-page .data-table__th,
@@ -99,7 +99,7 @@
 }
 
 .members-code-page .data-table__cell--actions {
-  padding: 0.75rem 0 0.75rem 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 0.75rem;
   text-align: right;
 }
 

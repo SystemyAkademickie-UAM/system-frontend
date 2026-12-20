@@ -5,8 +5,8 @@
 
 /* === UKŁAD KONTENERA I STRUKTURA GŁÓWNA === */
 .admin-backup {
-  width: 80%;
-  max-width: 80%;
+  width: 100%;
+  max-width: 1120px;
   margin: 0;
   padding: 1.5rem clamp(1rem, 3vw, 2.5rem);
   text-align: left;
@@ -82,13 +82,15 @@
 }
 
 .admin-backup__overview-card {
-  background: var(--color-bg-surface, #1a1a2a);
-  border: 1px solid var(--color-separator, rgba(255, 255, 255, 0.08));
-  border-radius: 12px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-hairline, var(--color-separator));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
   text-align: left;
+  min-width: 0;
 }
 
 .admin-backup__overview-card-label {

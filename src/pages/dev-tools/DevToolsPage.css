@@ -37,10 +37,31 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.25rem 1.5rem;
-  background-color: var(--color-bg-surface, #1a1a2a);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-md, 8px);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.12);
   flex-wrap: wrap;
+}
+
+.dev-tools-context-card select,
+.dev-tools-context-card input {
+  padding: 0.48rem 0.75rem;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-control, 10px);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color var(--dur-fast, 160ms) ease, box-shadow var(--dur-fast, 160ms) ease;
+}
+
+.dev-tools-context-card select:focus,
+.dev-tools-context-card input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
 .dev-tools-context-card__info {
@@ -82,9 +103,10 @@
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.5rem;
-  background-color: var(--color-bg-surface, #1a1a2a);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-md, 8px);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 .dev-role-section__header {
@@ -112,11 +134,11 @@
 .dev-role-section__badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill, 9999px);
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .dev-role-section__badge--super {
@@ -162,16 +184,21 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.15rem;
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius-sm, 6px);
-  transition: all 0.15s ease;
+  padding: 1.2rem;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.07));
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition:
+    transform var(--dur-fast, 160ms) var(--ease-apple-spring, ease),
+    border-color var(--dur-fast, 160ms) ease,
+    box-shadow var(--dur-fast, 160ms) ease;
 }
 
 .dev-tool-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  background-color: rgba(255, 255, 255, 0.04);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-hairline));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.18);
 }
 
 .dev-tool-card__info {

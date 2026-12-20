@@ -489,7 +489,7 @@ export default function SuperadminLogsContent() {
 
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               onClick={handleCopyLogs}
               disabled={!rawLogText || isLoading}
             >

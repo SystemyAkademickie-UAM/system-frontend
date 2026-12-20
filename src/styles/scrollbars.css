@@ -13,7 +13,7 @@
 .data-table-mobile__list,
 .data-table__scroll-wrap {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-nav-scrollbar-thumb) var(--color-nav-scrollbar-track);
+  scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 28%, transparent) transparent;
 }
 
 .maq-scroll::-webkit-scrollbar,
@@ -38,8 +38,7 @@
 .shop-item-form-modal .shop-item-form__layout::-webkit-scrollbar-track,
 .data-table-mobile__list::-webkit-scrollbar-track,
 .data-table__scroll-wrap::-webkit-scrollbar-track {
-  background: var(--color-nav-scrollbar-track);
-  border-radius: 999px;
+  background: transparent;
 }
 
 .maq-scroll::-webkit-scrollbar-thumb,
@@ -52,7 +51,7 @@
 .shop-item-form-modal .shop-item-form__layout::-webkit-scrollbar-thumb,
 .data-table-mobile__list::-webkit-scrollbar-thumb,
 .data-table__scroll-wrap::-webkit-scrollbar-thumb {
-  background: var(--color-nav-scrollbar-thumb);
+  background: color-mix(in srgb, var(--color-text-secondary) 26%, transparent);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -66,6 +65,6 @@
 .shop-item-form-modal .shop-item-form__layout::-webkit-scrollbar-thumb:hover,
 .data-table-mobile__list::-webkit-scrollbar-thumb:hover,
 .data-table__scroll-wrap::-webkit-scrollbar-thumb:hover {
-  background: var(--color-nav-scrollbar-thumb-hover);
+  background: color-mix(in srgb, var(--color-text-secondary) 46%, transparent);
   background-clip: padding-box;
 }

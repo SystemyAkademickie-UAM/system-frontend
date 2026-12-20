@@ -23,7 +23,117 @@ body {
   color: var(--color-text-primary);
   background: var(--color-bg-app);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Apple HIG: tabular numerals for aligned metrics, IDs, dates, and tables */
+table td,
+table th,
+.super-bar-stat-badge,
+.kpi-card__value,
+.maq-kpi-value,
+[data-tabular-nums] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2026 typographic balance & smooth page entrance choreography */
+h1,
+h2,
+.groups-list-hero__title,
+.maq-section-page__title {
+  text-wrap: balance;
+}
+
+.groups-list-hero__description,
+.maq-modal__subtitle {
+  text-wrap: pretty;
+}
+
+@keyframes hig-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-shell__content > * {
+  animation: hig-rise-in 320ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* Specular sheen sweep on primary tactile pills */
+.maq-btn--primary,
+.sidebar-cta__btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.maq-btn--primary::after,
+.sidebar-cta__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 48%,
+    transparent 76%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  pointer-events: none;
+}
+
+.maq-btn--primary:hover:not(:disabled)::after,
+.sidebar-cta__btn:hover::after {
+  transform: translateX(120%);
+}
+
+/* Subtle accessibility fallbacks matching Apple system preferences */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="light"],
+  [data-app-role="admin"],
+  [data-app-role="superadmin"] {
+    --glass-sidebar-bg: var(--color-nav-primary);
+    --glass-superbar-bg: var(--color-nav-primary);
+    --glass-popover-bg: var(--color-bg-elevated);
+    --glass-sheet-bg: var(--color-bg-surface);
+    --canvas-atmosphere: var(--color-bg-app);
+  }
+
+  .app-shell__main-column::before {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-hairline: rgba(255, 255, 255, 0.3);
+    --color-divider: rgba(255, 255, 255, 0.3);
+    --glass-border: rgba(255, 255, 255, 0.38);
+  }
+
+  [data-theme="light"] {
+    --color-hairline: rgba(0, 0, 0, 0.28);
+    --color-divider: rgba(0, 0, 0, 0.28);
+    --glass-border: rgba(0, 0, 0, 0.32);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .visually-hidden {

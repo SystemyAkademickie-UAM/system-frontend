@@ -3,20 +3,18 @@
  * @description Style interfejsu użytkownika i układ dla modułu TexturedSurface.
  */
 
-/* === UKŁAD KONTENERA I STRUKTURA GŁÓWNA === */
+/* === UKŁAD KONTENERA I STRUKTURA GŁÓWNA (Apple HIG Elevated Card) === */
 .maq-textured-surface {
-  --texture-radius: 20px;
-  --texture-displacement: 35;
-  --texture-frame-inset: 7px;
-  --texture-noise-frequency: 0.045;
-  --texture-frame-color: var(--color-bg-app);
+  --texture-radius: 18px;
+  --texture-frame-inset: 0px;
+  --texture-frame-color: transparent;
   --texture-surface-color: var(--color-bg-surface);
 
   box-sizing: border-box;
   position: relative;
   width: 100%;
   padding: var(--texture-frame-inset);
-  background: var(--texture-frame-color);
+  background: transparent;
 }
 
 /* === ELEMENTY WEWNĘTRZNE I TREŚĆ === */
@@ -26,11 +24,7 @@
 }
 
 .maq-textured-surface__defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
+  display: none;
 }
 
 .maq-textured-surface__panel {
@@ -40,6 +34,7 @@
   min-height: 100%;
   border-radius: var(--texture-radius);
   isolation: isolate;
+  overflow: hidden;
 }
 
 /* === WARIANTY WIZUALNE I STANY INTERAKCJI === */
@@ -48,7 +43,17 @@
   inset: 0;
   border-radius: inherit;
   background: var(--texture-surface-color);
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.09));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 22px rgba(0, 0, 0, 0.14);
   pointer-events: none;
+}
+
+[data-theme="light"] .maq-textured-surface__panel-bg {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 4px 18px rgba(18, 24, 20, 0.06);
 }
 
 .maq-textured-surface__panel-content {

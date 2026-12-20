@@ -12,19 +12,25 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-radius: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.09));
   background: var(--color-bg-surface);
   overflow: hidden;
   text-decoration: none;
   color: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.14);
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transform var(--dur-fast, 160ms) var(--ease-apple-spring, ease),
+    box-shadow var(--dur-panel, 260ms) ease,
+    border-color var(--dur-fast, 160ms) ease;
 }
 
 .group-card__link:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(-4px) scale(1.008);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-hairline));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 40px rgba(0, 0, 0, 0.28);
 }
 
 .group-card__link:focus-visible {
@@ -116,13 +122,15 @@
 
 .group-card__label {
   margin: 0;
-  min-height: 1rem;
-  font-size: var(--font-size-body);
+  min-height: 1.9rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 1;
+  line-height: 1.25;
   color: var(--color-accent);
+  display: flex;
+  align-items: flex-end;
 }
 
 .group-card__value {
@@ -149,34 +157,39 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-elevated);
-  color: var(--color-text-primary);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 20, 28, 0.56);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  color: #ffffff;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  transition: background 0.15s ease, border-color 0.15s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(0, 0, 0, 0.28);
+  transition: background var(--dur-fast, 160ms) ease, transform 120ms ease;
 }
 
 .group-card__menu-trigger:hover {
-  background: var(--color-bg-surface);
-  border-color: var(--color-accent);
+  background: rgba(20, 20, 28, 0.78);
+  transform: scale(1.06);
 }
 
 .group-card__menu-dropdown {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   right: 0;
-  min-width: 190px;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  padding: 4px;
+  min-width: 196px;
+  background: var(--glass-popover-bg, var(--color-bg-elevated));
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: 14px;
+  box-shadow: var(--glass-specular-top), var(--glass-shadow-popover, 0 16px 40px rgba(0, 0, 0, 0.45));
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   z-index: 10;
+  animation: hig-popover-in 160ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .group-card__menu-item {

@@ -6,7 +6,7 @@
 /* === UKŁAD KONTENERA I STRUKTURA GŁÓWNA === */
 .maq-toast-viewport {
   position: fixed;
-  top: calc(var(--shell-superbar-height, 63px) + 12px);
+  top: calc(var(--shell-superbar-height, 64px) + var(--shell-float-inset, 10px) + 12px);
   right: 16px;
   z-index: var(--z-index-toast);
   display: flex;
@@ -22,17 +22,17 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: var(--color-bg-elevated);
+  border-radius: 16px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  background: var(--glass-popover-bg, var(--color-bg-elevated));
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
   font-family: var(--font-family-message);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--glass-specular-top), var(--glass-shadow-popover, 0 12px 32px rgba(0, 0, 0, 0.45));
   pointer-events: auto;
   transform: translateX(120%);
   opacity: 0;
-  animation: maq-toast-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: maq-toast-slide-in 0.36s var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
 }
 
 .maq-toast--exit {

@@ -37,7 +37,7 @@
 
 .settings-page__field {
   width: 100%;
-  max-width: min(44rem, 80%);
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -57,7 +57,7 @@
 
 .settings-page__avatar-picker.maq-avatar-picker {
   width: 100%;
-  max-width: min(52rem, 80%);
+  max-width: 100%;
   align-self: flex-start;
 }
 
@@ -154,7 +154,11 @@
   right: 1.5rem;
   bottom: 1.5rem;
   z-index: 90;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-pill, 9999px) !important;
+  padding-inline: 1.35rem !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 12px 32px color-mix(in srgb, var(--color-accent) 32%, rgba(0, 0, 0, 0.35));
 }
 
 /* === WARIANTY WIZUALNE I STANY INTERAKCJI === */
@@ -184,33 +188,39 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-divider, rgba(255, 255, 255, 0.08));
-  border-radius: 10px;
-  background: var(--color-bg-elevated, rgb(41, 40, 57));
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.09));
+  border-radius: 14px;
+  background: var(--color-bg-surface);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color var(--dur-fast, 160ms) ease,
+    background var(--dur-fast, 160ms) ease,
+    box-shadow var(--dur-fast, 160ms) ease,
+    transform var(--dur-fast, 160ms) var(--ease-apple-spring, ease);
 }
 
 .settings-page__theme-radio-option:hover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-hairline));
+  transform: translateY(-1px);
 }
 
 .settings-page__theme-radio-option--selected {
-  border-color: var(--color-accent, #42f37d);
-  background: rgba(66, 243, 125, 0.04);
+  border-color: color-mix(in srgb, var(--color-accent) 75%, transparent);
+  background: var(--color-accent-muted);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 16px color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .settings-page__theme-radio-input {
   margin: 0;
-  accent-color: var(--color-accent, #42f37d);
+  accent-color: var(--color-accent);
   cursor: pointer;
 }
 
 .settings-page__theme-radio-label {
-  font-size: 14px;
+  font-size: 0.92rem;
   font-weight: 600;
-  color: var(--color-text-primary, rgb(227, 224, 247));
+  color: var(--color-text-primary);
 }
 
 /* === RESPONSYWNOŚĆ I WIDOK MOBILNY === */

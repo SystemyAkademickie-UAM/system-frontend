@@ -413,34 +413,36 @@ const [extraLifeItemId, setExtraLifeItemId] = useState(null);
                 </CharacterLimitedField>
               </div>
 
-              <div className="group-settings-form__field group-settings-form__field--value">
-                <label className="group-settings-form__label" htmlFor="group-lives-limit">
-                  {LIVESLIMITLABEL__TEXTLABEL[LANGUAGE]}
-                  <InfoTooltip text={LIVESLIMITTOOLTIP__TEXTLABEL[LANGUAGE]} />
-                </label>
-                <input
-                  id="group-lives-limit"
-                  className="group-settings-form__input group-settings-form__input--compact"
-                  inputMode="numeric"
-                  value={livesLimit}
-                  onChange={(event) => setLivesLimit(sanitizeWholeNumberInput(event.target.value))}
-                  disabled={isSaving || !livesEnabled}
-                />
-              </div>
+              <div className="group-settings-form__grid">
+                <div className="group-settings-form__field group-settings-form__field--value">
+                  <label className="group-settings-form__label" htmlFor="group-lives-limit">
+                    {LIVESLIMITLABEL__TEXTLABEL[LANGUAGE]}
+                    <InfoTooltip text={LIVESLIMITTOOLTIP__TEXTLABEL[LANGUAGE]} />
+                  </label>
+                  <input
+                    id="group-lives-limit"
+                    className="group-settings-form__input group-settings-form__input--compact"
+                    inputMode="numeric"
+                    value={livesLimit}
+                    onChange={(event) => setLivesLimit(sanitizeWholeNumberInput(event.target.value))}
+                    disabled={isSaving || !livesEnabled}
+                  />
+                </div>
 
-              <div className="group-settings-form__field group-settings-form__field--value">
-                <label className="group-settings-form__label" htmlFor="group-lives-start">
-                  {LIVESSTARTLABEL__TEXTLABEL[LANGUAGE]}
-                  <InfoTooltip text={LIVESSTARTTOOLTIP__TEXTLABEL[LANGUAGE]} />
-                </label>
-                <input
-                  id="group-lives-start"
-                  className="group-settings-form__input group-settings-form__input--compact"
-                  inputMode="numeric"
-                  value={livesStart}
-                  onChange={(event) => setLivesStart(sanitizeWholeNumberInput(event.target.value))}
-                  disabled={isSaving || !livesEnabled}
-                />
+                <div className="group-settings-form__field group-settings-form__field--value">
+                  <label className="group-settings-form__label" htmlFor="group-lives-start">
+                    {LIVESSTARTLABEL__TEXTLABEL[LANGUAGE]}
+                    <InfoTooltip text={LIVESSTARTTOOLTIP__TEXTLABEL[LANGUAGE]} />
+                  </label>
+                  <input
+                    id="group-lives-start"
+                    className="group-settings-form__input group-settings-form__input--compact"
+                    inputMode="numeric"
+                    value={livesStart}
+                    onChange={(event) => setLivesStart(sanitizeWholeNumberInput(event.target.value))}
+                    disabled={isSaving || !livesEnabled}
+                  />
+                </div>
               </div>
 
               <div className="group-settings-form__field">

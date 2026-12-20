@@ -11,7 +11,7 @@
   flex-direction: column;
   overflow: hidden;
   color: var(--color-text-primary);
-  background: var(--color-bg-app);
+  background: var(--canvas-atmosphere, var(--color-bg-app));
   font-family: var(--font-family-app);
 }
 
@@ -43,6 +43,7 @@
 
 /* === ELEMENTY WEWNĘTRZNE I TREŚĆ === */
 .app-shell__main-column {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -57,16 +58,40 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  padding-top: calc(var(--shell-superbar-height) + var(--shell-float-inset, 10px) + 6px);
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
   outline: none;
+  background: transparent;
 }
 
 /* === WARIANTY WIZUALNE I STANY INTERAKCJI === */
 .app-shell__content {
   min-height: 100%;
-  background: var(--color-bg-app);
+  background: transparent;
+}
+
+/* Soft scroll-edge blur guard right beneath floating SuperBar */
+.app-shell__main-column::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--shell-superbar-height) + var(--shell-float-inset, 10px) + 20px);
+  z-index: calc(var(--z-index-shell-header, 10) - 1);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg-app) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg-app) 40%, transparent) 55%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
 }
 
 /* === RESPONSYWNOŚĆ I WIDOK MOBILNY === */
@@ -78,7 +103,7 @@
     width: min(var(--shell-sidebar-width), 88vw);
     height: 100vh;
     transform: translateX(-105%);
-    transition: transform 0.2s ease;
+    transition: transform var(--dur-panel, 260ms) var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .app-shell__sidebar-wrap--open {
@@ -93,7 +118,9 @@
     border: 0;
     padding: 0;
     margin: 0;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(8, 8, 14, 0.48);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     cursor: pointer;
   }
 
@@ -106,17 +133,18 @@
 @media (min-width: 900px) {
   .app-shell__sidebar-wrap {
     position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 3;
+    top: var(--shell-float-inset, 10px);
+    left: var(--shell-float-inset, 10px);
+    bottom: var(--shell-float-inset, 10px);
+    z-index: calc(var(--z-index-shell-header, 10) + 2);
     width: var(--shell-sidebar-width);
-    height: 100vh;
-    max-height: 100vh;
+    height: calc(100vh - (var(--shell-float-inset, 10px) * 2));
+    max-height: calc(100vh - (var(--shell-float-inset, 10px) * 2));
   }
 
   .app-shell__main-column {
-    margin-left: var(--shell-sidebar-width);
-    width: calc(100% - var(--shell-sidebar-width));
+    margin-left: calc(var(--shell-sidebar-width) + var(--shell-float-inset, 10px));
+    width: calc(100% - var(--shell-sidebar-width) - var(--shell-float-inset, 10px));
   }
 }
 
@@ -125,7 +153,11 @@
 }
 
 .app-shell--compact .super-bar {
-  padding-left: 0.5625rem;
+  padding-left: 1rem;
+}
+
+.app-shell--compact .app-shell__main {
+  padding-top: calc(var(--shell-superbar-height) + var(--shell-float-inset, 10px) + 6px);
 }
 
 @media (min-width: 900px) {

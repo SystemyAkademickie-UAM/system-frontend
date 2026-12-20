@@ -27,11 +27,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding: 1rem 1.25rem;
+  padding: 1.1rem 1.25rem;
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-base, 8px);
+  border: 1px solid var(--color-hairline, var(--color-divider));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
   text-align: left;
+  min-width: 0;
 }
 
 .superadmin-logs__kpi-label {
@@ -44,6 +46,8 @@
   font-family: var(--font-family-app);
   font-size: 22px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
   display: flex;
   align-items: baseline;
@@ -66,8 +70,9 @@
   gap: 1rem;
   padding: 1rem 1.25rem;
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-base, 8px);
+  border: 1px solid var(--color-hairline, var(--color-divider));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
 .superadmin-logs__date-picker {
@@ -95,27 +100,28 @@
 .superadmin-logs__view-toggle {
   display: inline-flex;
   background-color: var(--color-bg-elevated);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-base, 8px);
-  padding: 2px;
+  border: 1px solid var(--color-hairline, var(--color-divider));
+  border-radius: var(--radius-pill, 9999px);
+  padding: 3px;
 }
 
 .superadmin-logs__toggle-btn {
   font-family: var(--font-family-app);
   font-size: 14px;
   font-weight: 600;
-  padding: 0.4rem 0.85rem;
+  padding: 0.4rem 0.9rem;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-pill, 9999px);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--dur-fast, 160ms) ease, color var(--dur-fast, 160ms) ease, box-shadow var(--dur-fast, 160ms) ease;
 }
 
 .superadmin-logs__toggle-btn.is-active {
   background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
 }
 
 .superadmin-logs__toggle-btn:hover:not(.is-active) {
@@ -126,8 +132,9 @@
 .superadmin-logs__filters-card {
   padding: 1.25rem;
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-base, 8px);
+  border: 1px solid var(--color-hairline, var(--color-divider));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
 .superadmin-logs__filters-grid {
@@ -197,8 +204,9 @@
   gap: 1rem;
   width: 100%;
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--border-radius-base, 8px);
+  border: 1px solid var(--color-hairline, var(--color-divider));
+  border-radius: var(--radius-card, 16px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   overflow-x: auto;
 }
 

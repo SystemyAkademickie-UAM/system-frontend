@@ -27,39 +27,84 @@
 }
 
 :root {
-  --color-bg-svg: #1A1A2A;
-  --color-bg-icon: #282834;
-  --color-bg-avatar: rgba(13, 13, 24, 0.65);
-  --color-separator: rgba(255, 255, 255, 0.06);
-  --color-separator-one: rgba(255, 255, 255, 0.08);
-  --color-bg-app: #282834;
-  --color-bg-surface: #1a1a2a;
-  --color-bg-elevated: #292839;
+  --color-bg-svg: #191922;
+  --color-bg-icon: #2b2b3a;
+  --color-bg-avatar: rgba(13, 13, 24, 0.72);
+  --color-separator: rgba(255, 255, 255, 0.08);
+  --color-separator-one: rgba(255, 255, 255, 0.12);
+  --color-hairline: rgba(255, 255, 255, 0.09);
+  --color-row-stripe: rgba(255, 255, 255, 0.022);
+  --color-hover-subtle: rgba(255, 255, 255, 0.055);
+  /* Harmonized Apple Dark Mode elevation ladder (canvas < surface < elevated) */
+  --color-bg-app: #191922;
+  --color-bg-surface: #22222e;
+  --color-bg-elevated: #2c2c3b;
 
-  --color-divider: #1c1c26;
-  --color-divider: color-mix(in srgb, var(--color-bg-app) 68%, black);
+  --color-divider: rgba(255, 255, 255, 0.09);
 
-  --color-nav-primary: #28452e;
-  --color-nav-scrollbar-track: color-mix(in srgb, var(--color-nav-primary) 80%, #000);
-  --color-nav-scrollbar-thumb: color-mix(in srgb, var(--color-nav-primary) 58%, #000);
-  --color-nav-scrollbar-thumb-hover: color-mix(in srgb, var(--color-nav-primary) 48%, #000);
+  /* Brand navigation tones preserved & tuned for Liquid Glass translucency */
+  --color-nav-primary: #213a28;
+  --color-nav-scrollbar-track: transparent;
+  --color-nav-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --color-nav-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
   --color-nav-cta: #1ecc38;
-  --color-nav-link: #d1fae5;
-  --color-asset-icon: #ffffff;
-  --color-nav-icon-on-primary: var(--color-asset-icon);
-  --color-nav-user-name: #ecfdf5;
-  --color-nav-user-role: rgba(209, 250, 229, 0.7);
+  --color-nav-link: #d8f5e3;
+  --color-asset-icon: rgba(255, 255, 255, 0.86);
+  --color-nav-icon-on-primary: rgba(255, 255, 255, 0.92);
+  --color-nav-user-name: #f0fdf4;
+  --color-nav-user-role: rgba(216, 245, 227, 0.72);
   --color-nav-logo-bg: #d1fae5;
-  --color-nav-stat-bg: #292839;
-  --color-nav-sub-active-bg: #292839;
+  --color-nav-stat-bg: rgba(255, 255, 255, 0.1);
+  --color-nav-sub-active-bg: rgba(30, 204, 56, 0.16);
 
-  --color-text-primary: #d9d9d9;
-  --color-text-secondary: #BBCBB9;
+  /* Apple Liquid Glass 2026 tokens (functional chrome layer ONLY) */
+  --glass-sidebar-bg: linear-gradient(
+    180deg,
+    rgba(36, 66, 44, 0.72) 0%,
+    rgba(22, 40, 28, 0.76) 100%
+  );
+  --glass-superbar-bg: linear-gradient(
+    180deg,
+    rgba(38, 68, 46, 0.68) 0%,
+    rgba(24, 44, 30, 0.62) 100%
+  );
+  --glass-popover-bg: rgba(34, 34, 46, 0.78);
+  --glass-sheet-bg: rgba(28, 28, 39, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-subtle: rgba(255, 255, 255, 0.1);
+  --glass-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --glass-specular-side: inset 1px 0 0 rgba(255, 255, 255, 0.14), inset -1px 0 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow-popover:
+    0 20px 52px rgba(0, 0, 0, 0.52),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+  --glass-shadow-sheet:
+    0 32px 80px rgba(0, 0, 0, 0.6),
+    0 10px 24px rgba(0, 0, 0, 0.34);
+
+  /* Atmospheric horizon backdrop so Liquid Glass has subtle luminance to refract */
+  --canvas-atmosphere:
+    radial-gradient(ellipse 80% 45% at 18% -10%, rgba(30, 204, 56, 0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 40% at 88% -8%, rgba(56, 189, 130, 0.07) 0%, transparent 60%),
+    linear-gradient(180deg, #1b1c27 0%, #15151e 100%);
+  --shell-float-inset: 10px;
+  --shell-sidebar-radius: 22px;
+  --shell-superbar-radius: 18px;
+
+  /* Motion & concentric radii */
+  --ease-apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-panel: 260ms;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-pill: 9999px;
+
+  --color-text-primary: rgba(255, 255, 255, 0.92);
+  --color-text-secondary: #bccabb;
   --colour-text-other: #e3e0f7;
   --color-accent: #1ecc38;
   --color-accent-on: #002a10;
   --color-accent-pressed: #17b82f;
-  --color-accent-muted: rgba(30, 204, 56, 0.25);
+  --color-accent-muted: rgba(30, 204, 56, 0.2);
 
   --color-notification-item-used: #d4a017;
   --color-notification-item-used-bright: #f0c940;
@@ -145,10 +190,10 @@
   --color-overlay-actions-bg: rgba(41, 40, 57, 0.8);
   --color-overlay-actions-border: rgba(255, 255, 255, 0.05);
 
-  --color-modal-backdrop: rgba(0, 0, 0, 0.55);
-  --color-modal-surface: var(--color-bg-surface);
-  --color-modal-border: rgba(255, 255, 255, 0.08);
-  --modal-border-radius: 16px;
+  --color-modal-backdrop: rgba(8, 8, 14, 0.56);
+  --color-modal-surface: var(--glass-sheet-bg);
+  --color-modal-border: var(--glass-border);
+  --modal-border-radius: 20px;
   --modal-max-width-sm: 420px;
   --modal-max-width-md: 640px;
   --modal-max-width-lg: 800px;
@@ -177,14 +222,14 @@
   --texture-frame-color: var(--color-bg-app);
   --texture-surface-color: var(--color-bg-surface);
 
-  --shadow-nav-sidebar: 10px 0 30px rgba(0, 0, 0, 0.3);
-  --shadow-superbar: 0 4px 4px rgba(0, 0, 0, 0.25);
-  --shadow-stat-badge: 0 4px 4px rgba(0, 0, 0, 0.25);
+  --shadow-nav-sidebar: 12px 0 36px rgba(0, 0, 0, 0.28);
+  --shadow-superbar: 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-stat-badge: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.22);
 
-  --shell-sidebar-scrollbar-width: 10px;
-  --shell-sidebar-width: calc(224px + var(--shell-sidebar-scrollbar-width));
-  --shell-page-scrollbar-width: 15px;
-  --shell-superbar-height: 63px;
+  --shell-sidebar-scrollbar-width: 8px;
+  --shell-sidebar-width: calc(236px + var(--shell-sidebar-scrollbar-width));
+  --shell-page-scrollbar-width: 10px;
+  --shell-superbar-height: 64px;
   --z-index-shell-header: 10;
   --z-index-modal: 1000;
   --z-index-page-overlay: 1100;
@@ -241,34 +286,66 @@
 
 /* === WARIANTY WIZUALNE I STANY INTERAKCJI === */
 [data-theme="light"] {
-  --color-bg-svg: #E5E5D5;
-  --color-bg-icon: #D7D7CB;
-  --color-bg-avatar: rgba(242, 242, 231, 1);
-  --color-separator: rgba(0, 0, 0, 0.06);
-  --color-separator-one: rgba(0, 0, 0, 0.08);
-  --color-bg-app: #ffffff;
-  --color-bg-surface: #e8e6dc;
-  --color-bg-elevated: #f2f1eb;
+  --color-bg-svg: #f0efe8;
+  --color-bg-icon: #e4e3da;
+  --color-bg-avatar: rgba(242, 242, 231, 0.96);
+  --color-separator: rgba(0, 0, 0, 0.07);
+  --color-separator-one: rgba(0, 0, 0, 0.1);
+  --color-hairline: rgba(0, 0, 0, 0.08);
+  --color-row-stripe: rgba(0, 0, 0, 0.022);
+  --color-hover-subtle: rgba(0, 0, 0, 0.04);
+  /* Harmonized Apple Light Mode elevation ladder (canvas < white surface) */
+  --color-bg-app: #f3f3ec;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #f8f8f3;
 
-  --color-divider: #dad8cc;
+  --color-divider: rgba(0, 0, 0, 0.09);
 
-  --color-nav-primary: #2b5f39;
-  --color-nav-scrollbar-track: color-mix(in srgb, var(--color-nav-primary) 80%, #000);
-  --color-nav-scrollbar-thumb: color-mix(in srgb, var(--color-nav-primary) 58%, #000);
-  --color-nav-scrollbar-thumb-hover: color-mix(in srgb, var(--color-nav-primary) 48%, #000);
-  --color-nav-cta: #15803d;
-  --color-nav-link: #d1fae5;
+  --color-nav-primary: #275835;
+  --color-nav-scrollbar-track: transparent;
+  --color-nav-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --color-nav-scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+  --color-nav-cta: #18a544;
+  --color-nav-link: #dcfce7;
   --color-asset-icon: var(--color-text-secondary);
   --color-nav-icon-on-primary: #ffffff;
-  --color-nav-user-name: #ecfdf5;
-  --color-nav-user-role: rgba(209, 250, 229, 0.75);
+  --color-nav-user-name: #f0fdf4;
+  --color-nav-user-role: rgba(220, 252, 231, 0.78);
   --color-nav-logo-bg: #d1fae5;
-  --color-nav-stat-bg: #1e4528;
-  --color-nav-sub-active-bg: #2b5f39;
+  --color-nav-stat-bg: rgba(255, 255, 255, 0.14);
+  --color-nav-sub-active-bg: rgba(22, 163, 74, 0.14);
 
-  --color-text-primary: #1a201c;
-  --color-text-secondary: #566158;
-  --color-text-muted: #566158;
+  /* Light Mode Liquid Glass 2026 tokens */
+  --glass-sidebar-bg: linear-gradient(
+    180deg,
+    rgba(36, 86, 51, 0.86) 0%,
+    rgba(24, 62, 36, 0.9) 100%
+  );
+  --glass-superbar-bg: linear-gradient(
+    180deg,
+    rgba(36, 86, 51, 0.84) 0%,
+    rgba(28, 70, 40, 0.78) 100%
+  );
+  --glass-popover-bg: rgba(255, 255, 255, 0.86);
+  --glass-sheet-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass-border-subtle: rgba(0, 0, 0, 0.07);
+  --glass-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-specular-side: inset 1px 0 0 rgba(255, 255, 255, 0.22), inset -1px 0 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow-popover:
+    0 18px 44px rgba(18, 24, 20, 0.16),
+    0 2px 8px rgba(18, 24, 20, 0.08);
+  --glass-shadow-sheet:
+    0 32px 72px rgba(18, 24, 20, 0.22),
+    0 6px 18px rgba(18, 24, 20, 0.1);
+  --canvas-atmosphere:
+    radial-gradient(ellipse 80% 45% at 15% -12%, rgba(22, 163, 74, 0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 38% at 88% -10%, rgba(16, 185, 129, 0.06) 0%, transparent 60%),
+    linear-gradient(180deg, #f6f6f0 0%, #eeede4 100%);
+
+  --color-text-primary: rgba(18, 26, 20, 0.9);
+  --color-text-secondary: #515d54;
+  --color-text-muted: #5b675e;
   --colour-text-other: #1C1F08;
   --color-accent: #16a34a;
   --color-accent-on: #ffffff;
@@ -359,10 +436,10 @@
   --color-overlay-actions-bg: rgba(255, 255, 255, 0.94);
   --color-overlay-actions-border: rgba(0, 0, 0, 0.08);
 
-  --color-modal-backdrop: rgba(18, 24, 20, 0.45);
-  --color-modal-surface: #ffffff;
-  --color-modal-border: #dad8cc;
-  --modal-border-radius: 16px;
+  --color-modal-backdrop: rgba(18, 24, 20, 0.36);
+  --color-modal-surface: var(--glass-sheet-bg);
+  --color-modal-border: var(--glass-border);
+  --modal-border-radius: 20px;
   --modal-max-width-sm: 420px;
   --modal-max-width-md: 640px;
   --modal-max-width-lg: 800px;
@@ -391,14 +468,14 @@
   --texture-frame-color: var(--color-bg-app);
   --texture-surface-color: var(--color-bg-surface);
 
-  --shadow-nav-sidebar: 6px 0 24px rgba(0, 0, 0, 0.08);
-  --shadow-superbar: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-stat-badge: 0 2px 4px rgba(0, 0, 0, 0.6);
+  --shadow-nav-sidebar: 8px 0 28px rgba(18, 24, 20, 0.12);
+  --shadow-superbar: 0 6px 20px rgba(18, 24, 20, 0.1);
+  --shadow-stat-badge: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.16);
 
-  --shell-sidebar-scrollbar-width: 10px;
-  --shell-sidebar-width: calc(224px + var(--shell-sidebar-scrollbar-width));
-  --shell-page-scrollbar-width: 15px;
-  --shell-superbar-height: 63px;
+  --shell-sidebar-scrollbar-width: 8px;
+  --shell-sidebar-width: calc(236px + var(--shell-sidebar-scrollbar-width));
+  --shell-page-scrollbar-width: 10px;
+  --shell-superbar-height: 64px;
   --z-index-shell-header: 10;
   --z-index-modal: 1000;
   --z-index-page-overlay: 1100;
@@ -450,15 +527,30 @@
 .app-shell[data-app-role="superadmin"],
 [data-app-role="admin"],
 [data-app-role="superadmin"] {
-  --color-nav-primary: #3d2325;
-  --color-nav-scrollbar-track: color-mix(in srgb, var(--color-nav-primary) 80%, #000);
-  --color-nav-scrollbar-thumb: color-mix(in srgb, var(--color-nav-primary) 58%, #000);
-  --color-nav-scrollbar-thumb-hover: color-mix(in srgb, var(--color-nav-primary) 48%, #000);
+  --color-nav-primary: #361e20;
+  --glass-sidebar-bg: linear-gradient(
+    180deg,
+    rgba(68, 34, 38, 0.76) 0%,
+    rgba(42, 21, 24, 0.8) 100%
+  );
+  --glass-superbar-bg: linear-gradient(
+    180deg,
+    rgba(68, 34, 38, 0.72) 0%,
+    rgba(44, 23, 26, 0.66) 100%
+  );
+  --canvas-atmosphere:
+    radial-gradient(ellipse 80% 45% at 18% -10%, rgba(200, 65, 65, 0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 40% at 88% -8%, rgba(168, 52, 74, 0.08) 0%, transparent 60%),
+    linear-gradient(180deg, #1d1a24 0%, #15141c 100%);
+  --color-nav-scrollbar-track: transparent;
+  --color-nav-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --color-nav-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
   --color-nav-cta: #c84141;
-  --color-nav-link: #fae5e5;
-  --color-nav-user-name: #fdf5f5;
-  --color-nav-user-role: rgba(250, 209, 209, 0.7);
+  --color-nav-link: #fce7e7;
+  --color-nav-user-name: #fff5f5;
+  --color-nav-user-role: rgba(252, 214, 214, 0.74);
   --color-nav-logo-bg: #fae5e5;
+  --color-nav-sub-active-bg: rgba(200, 65, 65, 0.18);
   --color-accent: #c84141;
   --color-accent-2: #c8414140;
   --color-accent-on: #ffffff;
@@ -474,17 +566,31 @@
 [data-theme="light"] .app-shell[data-app-role="superadmin"],
 [data-theme="light"][data-app-role="admin"],
 [data-theme="light"][data-app-role="superadmin"] {
-  --color-nav-primary: #5f2b2b;
-  --color-nav-scrollbar-track: color-mix(in srgb, var(--color-nav-primary) 80%, #000);
-  --color-nav-scrollbar-thumb: color-mix(in srgb, var(--color-nav-primary) 58%, #000);
-  --color-nav-scrollbar-thumb-hover: color-mix(in srgb, var(--color-nav-primary) 48%, #000);
-  --color-nav-cta: #b32626;
-  --color-nav-link: #fae5e5;
-  --color-nav-user-name: #fdf5f5;
-  --color-nav-user-role: rgba(250, 209, 209, 0.75);
+  --color-nav-primary: #592727;
+  --glass-sidebar-bg: linear-gradient(
+    180deg,
+    rgba(96, 39, 39, 0.88) 0%,
+    rgba(68, 26, 26, 0.92) 100%
+  );
+  --glass-superbar-bg: linear-gradient(
+    180deg,
+    rgba(96, 39, 39, 0.86) 0%,
+    rgba(72, 28, 28, 0.8) 100%
+  );
+  --canvas-atmosphere:
+    radial-gradient(ellipse 80% 45% at 15% -12%, rgba(185, 43, 43, 0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 38% at 88% -10%, rgba(153, 27, 27, 0.05) 0%, transparent 60%),
+    linear-gradient(180deg, #f6f4f0 0%, #eeebe6 100%);
+  --color-nav-scrollbar-track: transparent;
+  --color-nav-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --color-nav-scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+  --color-nav-cta: #b92b2b;
+  --color-nav-link: #fce7e7;
+  --color-nav-user-name: #fff5f5;
+  --color-nav-user-role: rgba(252, 214, 214, 0.78);
   --color-nav-logo-bg: #fae5e5;
-  --color-nav-stat-bg: #451e1e;
-  --color-nav-sub-active-bg: #5f2b2b;
+  --color-nav-stat-bg: rgba(255, 255, 255, 0.14);
+  --color-nav-sub-active-bg: rgba(179, 38, 38, 0.14);
   --color-accent: #b32626;
   --color-accent-2: #b3262640;
   --color-accent-on: #ffffff;
