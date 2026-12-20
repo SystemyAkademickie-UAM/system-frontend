@@ -14,7 +14,6 @@ import {
   GroupAccessGuard,
   GroupOwnerGuard,
   HomeRedirect,
-  RankingDisabledRedirect,
   RouteGuard,
 } from '../components/guards/index.js';
 import { APP_ROLE } from '../navigation/shellTemplates.config.js';
@@ -97,6 +96,7 @@ const ProfileHomePage = withLazy(() => import('../pages/groups/group-profile/Pro
 const ProfileLogPage = withLazy(() => import('../pages/groups/group-profile-log/ProfileLogContent.jsx'));
 const ProfileEqPage = withLazy(() => import('../pages/groups/group-profile-eq/ProfileEqContent.jsx'));
 const ProfilePurchasesPage = withLazy(() => import('../pages/groups/group-profile-purchases/ProfilePurchasesContent.jsx'));
+const ProfileHistoryPage = withLazy(() => import('../pages/groups/group-profile-history/ProfileHistoryContent.jsx'));
 
 const MembersHomePage = withLazy(() => import('../pages/groups/group-members/MembersHomeContent.jsx'));
 const MembersLogPage = withLazy(() => import('../pages/groups/group-members-log/MembersLogContent.jsx'));
@@ -118,6 +118,8 @@ const GroupSettingsCurrencyPage = withLazy(() => import('../pages/groups/group-s
 const GroupSettingsHealthPage = withLazy(() => import('../pages/groups/group-settings-health/GroupSettingsHealthContent.jsx'));
 
 const ShopHomePage = withLazy(() => import('../pages/groups/group-shop/GroupShopContent.jsx'));
+const RankingHomePage = withLazy(() => import('../pages/groups/group-ranking/RankingHomeContent.jsx'));
+const RankingHistoryPage = withLazy(() => import('../pages/groups/group-ranking/RankingHistoryContent.jsx'));
 
 // === EKSPORTY I REJESTRACJA ===
 const ShopAddPage = withLazy(() => import('../pages/groups/group-shop-add/GroupShopAddContent.jsx'));
@@ -223,6 +225,7 @@ const appRouteTree = [
                       { path: 'student-profile/:studentId', element: <ProfileHomePage /> },
                       { path: 'student-profile/:studentId/eq', element: <ProfileEqPage /> },
                       { path: 'student-profile/:studentId/purchases', element: <ProfilePurchasesPage /> },
+                      { path: 'student-profile/:studentId/history', element: <ProfileHistoryPage /> },
                       // Student perspective routes:
                       { path: 'posts', element: <GroupMainPostsPage /> },
                       { path: 'users', element: <GroupMainMembersPage /> },
@@ -233,9 +236,12 @@ const appRouteTree = [
                       { path: 'profile/activity', element: <ProfileHomePage /> },
                       { path: 'profile/eq', element: <ProfileEqPage /> },
                       { path: 'profile/purchases', element: <ProfilePurchasesPage /> },
+                      { path: 'profile/history', element: <ProfileHistoryPage /> },
                       // Shared routes:
                       { path: 'shop', element: <ShopHomePage /> },
                       { path: 'shop/add', element: <ShopAddPage /> },
+                      { path: 'ranking', element: <RankingHomePage /> },
+                      { path: 'ranking/history', element: <RankingHistoryPage /> },
                       { path: '*', element: <Navigate to="home" replace /> },
                     ],
                   },
@@ -273,6 +279,7 @@ const appRouteTree = [
                               { path: 'activity', element: <Navigate to="." replace /> },
                               { path: 'eq', element: <ProfileEqPage /> },
                               { path: 'purchases', element: <ProfilePurchasesPage /> },
+                              { path: 'history', element: <ProfileHistoryPage /> },
                             ],
                           },
                           {
@@ -331,6 +338,7 @@ const appRouteTree = [
                           { path: 'activity', element: <ProfileHomePage /> },
                           { path: 'eq', element: <ProfileEqPage /> },
                           { path: 'purchases', element: <ProfilePurchasesPage /> },
+                          { path: 'history', element: <ProfileHistoryPage /> },
                         ],
                       },
                       {
@@ -341,8 +349,13 @@ const appRouteTree = [
                         ],
                       },
                       {
-                        path: 'ranking/*',
-                        element: withGuard(<RankingDisabledRedirect />),
+                        path: 'ranking',
+                        element: withGuard(<GroupBannerLayout />),
+                        children: [
+                          { index: true, element: <RankingHomePage /> },
+                          { path: 'history', element: <RankingHistoryPage /> },
+                          { path: '*', element: <Navigate to="." replace /> },
+                        ],
                       },
                     ],
                   },

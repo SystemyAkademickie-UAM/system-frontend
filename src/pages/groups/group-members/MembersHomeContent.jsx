@@ -29,6 +29,7 @@ import MemberTotalEarnedModal from './modals/MemberTotalEarnedModal.jsx';
 import MemberDeleteModal from './modals/MemberDeleteModal.jsx';
 import MemberProgressModal from './modals/MemberProgressModal.jsx';
 import MemberRankModal from './modals/MemberRankModal.jsx';
+import MemberHistoryModal from './modals/MemberHistoryModal.jsx';
 import GroupSettingsHealthContentWindow from '../group-settings-health/GroupSettingsHealthContentWindow.jsx';
 
 import './MembersHomeContent.css';
@@ -60,6 +61,8 @@ const ROW_CURRENCY_LABEL__TEXTLABEL = { polish: 'Zarządzaj walutą', english: '
 const ROW_CURRENCY_DESC__TEXTLABEL = { polish: 'Dodaj lub odejmij ręcznie walutę uczestnikowi.', english: 'Add or subtract participant currency manually.' };
 const ROW_TOTAL_EARNED_LABEL__TEXTLABEL = { polish: 'Edytuj zgromadzoną walutę', english: 'Edit total earned currency' };
 const ROW_TOTAL_EARNED_DESC__TEXTLABEL = { polish: 'Zmień tylko zgromadzoną walutę uczestnika.', english: 'Change only participant total earned currency.' };
+const ROW_HISTORY_LABEL__TEXTLABEL = { polish: 'Historia użytkownika', english: 'User history' };
+const ROW_HISTORY_DESC__TEXTLABEL = { polish: 'Podgląd rang, odznak, aktywności, zakupów i wyników w rankingach.', english: 'View ranks, badges, activities, purchases, and ranking results.' };
 const SEARCH_PLACEHOLDER__TEXTLABEL = { polish: 'Szukaj członka grupy…', english: 'Search group member…' };
 const SEARCH_ARIA_LABEL__TEXTLABEL = { polish: 'Szukaj członka grupy', english: 'Search group member' };
 const LOADING_MESSAGE__TEXTLABEL = { polish: 'Ładowanie członków grupy…', english: 'Loading group members…' };
@@ -447,6 +450,12 @@ const [isManageOpen, setIsManageOpen] = useState(false);
         description: ROW_TOTAL_EARNED_DESC__TEXTLABEL[LANGUAGE],
         onSelect: (member) => openModal('totalEarned', member),
       },
+      {
+        id: 'history',
+        label: ROW_HISTORY_LABEL__TEXTLABEL[LANGUAGE],
+        description: ROW_HISTORY_DESC__TEXTLABEL[LANGUAGE],
+        onSelect: (member) => openModal('history', member),
+      },
     ],
   }), [openModal, LANGUAGE]);
 
@@ -569,6 +578,12 @@ const [isManageOpen, setIsManageOpen] = useState(false);
         onClose={closeModal}
         onConfirm={handleRankConfirm}
         isLoading={modalLoading}
+      />
+      <MemberHistoryModal
+        isOpen={activeModal?.type === 'history'}
+        member={modalMember}
+        groupId={groupId}
+        onClose={closeModal}
       />
       <MemberDeleteModal
         isOpen={activeModal?.type === 'delete'}

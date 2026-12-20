@@ -1,0 +1,250 @@
+/**
+ * @file StudentHistoryPanel.css
+ * @description Style chronologicznej historii zdarzeń studenta.
+ */
+
+.student-history-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.student-history-content__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-history-content__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.student-history-content__subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.student-history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.student-history-panel__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.student-history-panel__filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.student-history-panel__chip {
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--color-separator-one);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.student-history-panel__chip:hover {
+  color: var(--color-text-primary);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-separator-one));
+}
+
+.student-history-panel__chip--active {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-elevated));
+}
+
+.student-history-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-history-panel__count {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.student-history-panel__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-separator-one);
+  border-radius: 10px;
+}
+
+.student-history-panel__state--error {
+  color: var(--color-input-error);
+}
+
+.student-history-panel__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-separator-one);
+  border-radius: 10px;
+  background: var(--color-bg-surface);
+}
+
+.student-history-panel--compact .student-history-panel__table-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.student-history-panel__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.student-history-panel__th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-separator-one);
+  white-space: nowrap;
+}
+
+.student-history-panel__th--date {
+  width: 145px;
+}
+
+.student-history-panel__th--type {
+  width: 165px;
+}
+
+.student-history-panel__td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-separator);
+  color: var(--color-text-primary);
+  vertical-align: top;
+}
+
+.student-history-panel__row:last-child .student-history-panel__td {
+  border-bottom: none;
+}
+
+.student-history-panel__td--date {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.student-history-panel__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--color-separator-one);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.student-history-panel__tag--rank {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.student-history-panel__tag--badge {
+  color: #f0c940;
+  border-color: rgba(212, 160, 23, 0.45);
+  background: rgba(212, 160, 23, 0.12);
+}
+
+.student-history-panel__tag--ranking {
+  color: #f0c940;
+  border-color: rgba(212, 160, 23, 0.45);
+  background: rgba(212, 160, 23, 0.12);
+}
+
+.student-history-panel__tag--danger {
+  color: var(--color-input-error);
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.student-history-panel__tag--shop {
+  color: #e09f6d;
+  border-color: rgba(196, 130, 82, 0.4);
+  background: rgba(196, 130, 82, 0.12);
+}
+
+.student-history-panel__tag--activity {
+  color: var(--color-text-primary);
+  border-color: var(--color-separator-one);
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="light"] .student-history-panel__tag--badge,
+[data-theme="light"] .student-history-panel__tag--ranking {
+  color: #8a6400;
+}
+
+[data-theme="light"] .student-history-panel__tag--shop {
+  color: #8c4a1d;
+}
+
+.student-history-panel__event {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.student-history-panel__event-title {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.student-history-panel__event-details {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.student-history-panel__pagination {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .student-history-panel__th--date,
+  .student-history-panel__th--type {
+    width: auto;
+  }
+
+  .student-history-panel__td--date {
+    white-space: normal;
+  }
+}

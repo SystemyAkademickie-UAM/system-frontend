@@ -110,6 +110,13 @@ export function groupStudentProfilePurchasesPath(groupId, studentId) {
   return `/groups/${groupId}/student-profile/${studentId}/purchases`;
 }
 
+export function groupStudentProfileHistoryPath(groupId, studentId) {
+  if (typeof window !== 'undefined' && window.location?.pathname?.includes(`/groups/${groupId}/admin`)) {
+    return `/groups/${groupId}/admin/student-profile/${studentId}/history`;
+  }
+  return `/groups/${groupId}/student-profile/${studentId}/history`;
+}
+
 /** Wpisy studenta — `/groups/:groupId/posts`. */
 export function groupStudentPostsPath(groupId) {
   return `/groups/${groupId}/posts`;
@@ -154,6 +161,11 @@ export function groupProfileEqPath(groupId) {
 /** Historia zakupów profilu — `/groups/:groupId/profile/purchases`. */
 export function groupProfilePurchasesPath(groupId) {
   return `/groups/${groupId}/profile/purchases`;
+}
+
+/** Historia aktywności użytkownika — `/groups/:groupId/profile/history`. */
+export function groupProfileHistoryPath(groupId) {
+  return `/groups/${groupId}/profile/history`;
 }
 
 /** Użytkownicy grupy — `/groups/:groupId/members`. */
@@ -241,6 +253,11 @@ export function groupShopAddPath(groupId) {
 /** Ranking — `/groups/:groupId/ranking`. */
 export function groupRankingPath(groupId) {
   return `/groups/${groupId}/ranking`;
+}
+
+/** Historia rankingów — `/groups/:groupId/ranking/history`. */
+export function groupRankingHistoryPath(groupId) {
+  return `/groups/${groupId}/ranking/history`;
 }
 
 /** Ranking grupy — `/groups/:groupId/ranking/group`. */

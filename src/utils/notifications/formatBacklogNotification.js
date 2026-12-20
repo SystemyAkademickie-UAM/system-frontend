@@ -11,6 +11,7 @@ import {
   groupMainPath,
   groupMembersPath,
   groupPostsPath,
+  groupRankingPath,
   groupRewardsPath,
   groupShopItemsPath,
   groupShopPath,
@@ -123,6 +124,50 @@ const TYPE_LABELS = {
     polish: 'Zmiana żyć',
     english: 'Life change',
   },
+  RANKING_CREATED: {
+    polish: 'Nowy wyścig',
+    english: 'New race',
+  },
+  RANKING_UPCOMING: {
+    polish: 'Nadchodzący wyścig',
+    english: 'Upcoming race',
+  },
+  RANKING_STARTED: {
+    polish: 'Start wyścigu',
+    english: 'Race started',
+  },
+  RANKING_ENDING_SOON: {
+    polish: 'Wyścig wkrótce się kończy',
+    english: 'Race ending soon',
+  },
+  RANKING_PODIUM_REACHED: {
+    polish: 'Miejsce na podium',
+    english: 'Podium reached',
+  },
+  RANKING_FINISHED: {
+    polish: 'Koniec wyścigu',
+    english: 'Race finished',
+  },
+  RANKING_REWARD_GRANTED: {
+    polish: 'Nagroda za wyścig',
+    english: 'Race reward',
+  },
+  RANKING_CANCELLED: {
+    polish: 'Wyścig odwołany',
+    english: 'Race cancelled',
+  },
+  RANKING_LECTURER_STARTED: {
+    polish: 'Start wyścigu',
+    english: 'Race started',
+  },
+  RANKING_LECTURER_PODIUM_REACHED: {
+    polish: 'Podium wyścigu',
+    english: 'Race podium',
+  },
+  RANKING_LECTURER_FINISHED: {
+    polish: 'Koniec wyścigu',
+    english: 'Race finished',
+  },
   OTHER: {
     polish: 'Powiadomienie',
     english: 'Notification',
@@ -141,6 +186,7 @@ const LECTURER_STUDENT_EVENT_TYPES = new Set([
   'RANK_UP',
   'LIVES_CHANGED',
   'CURRENCY_ADDED',
+  'RANKING_LECTURER_PODIUM_REACHED',
 ]);
 
 /** Powiadomienia wyróżniane dla prowadzącego (np. złoty akcent w dzienniku i dzwonku). */
@@ -637,6 +683,7 @@ function collectPayloadDetails(payload, { excludeInMessage = [], skipPointsLabel
   const rankName = readString(payload.rankName);
   const stageName = readString(payload.stageName);
   const postTitle = readString(payload.postTitle);
+  const raceTitle = readString(payload.raceTitle);
   const activityName = readString(payload.activityName);
   const storyDescription = readString(payload.storyDescription);
   const educationalDescription = readString(payload.educationalDescription);
@@ -646,6 +693,7 @@ function collectPayloadDetails(payload, { excludeInMessage = [], skipPointsLabel
   pushUnique(rankName);
   pushUnique(stageName);
   pushUnique(postTitle);
+  pushUnique(raceTitle);
   pushUnique(activityName);
   pushUnique(storyDescription);
   pushUnique(educationalDescription);
@@ -705,6 +753,7 @@ function buildFallbackTitle(type, payload, isStudentView, studentLabel, language
   const rankName = readString(payload.rankName);
   const stageName = readString(payload.stageName);
   const postTitle = readString(payload.postTitle);
+  const raceTitle = readString(payload.raceTitle);
   const activityName = readString(payload.activityName);
   const price = resolvePrice(payload);
   const points = readNumber(payload.points ?? payload.currencyAmount ?? payload.amount);
@@ -764,6 +813,13 @@ const isExtraLife = payload.isExtraLife === true;
         return livesLabel
           ? `${studentLabel}: ${livesLabel}`
           : `${studentLabel}: ${LIVESCHANGED__TEXTLABEL[language]}`;
+      case 'RANKING_LECTURER_PODIUM_REACHED': {
+        const place = readNumber(payload.place);
+        if (raceTitle && place != null) {
+          return `${studentLabel}: ${place}. miejsce w wyścigu "${raceTitle}"`;
+        }
+        return readString(payload.message);
+      }
       case 'CURRENCY_ADDED':
         if (isTotalEarnedPayload(payload)) {
           if (totalEarnedDelta != null) {
@@ -878,6 +934,17 @@ const isExtraLife = payload.isExtraLife === true;
       return readString(payload.message);
     case 'LIVES_SYSTEM_CHANGED':
       return readString(payload.message);
+    case 'RANKING_CREATED':
+    case 'RANKING_UPCOMING':
+    case 'RANKING_STARTED':
+    case 'RANKING_ENDING_SOON':
+    case 'RANKING_PODIUM_REACHED':
+    case 'RANKING_FINISHED':
+    case 'RANKING_REWARD_GRANTED':
+    case 'RANKING_CANCELLED':
+    case 'RANKING_LECTURER_STARTED':
+    case 'RANKING_LECTURER_FINISHED':
+      return readString(payload.message) ?? (raceTitle ? `${TYPE_LABELS[type][language]}: ${raceTitle}` : TYPE_LABELS[type][language]);
     default:
       return null;
   }
@@ -1008,6 +1075,16 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
       case 'CURRENCY_ADDED':
         href = groupMainPath(groupId);
         break;
+      case 'RANKING_CREATED':
+      case 'RANKING_UPCOMING':
+      case 'RANKING_STARTED':
+      case 'RANKING_ENDING_SOON':
+      case 'RANKING_PODIUM_REACHED':
+      case 'RANKING_FINISHED':
+      case 'RANKING_REWARD_GRANTED':
+      case 'RANKING_CANCELLED':
+        href = groupRankingPath(groupId);
+        break;
       default:
         href = `${groupMainPath(groupId)}#group-notifications`;
     }
@@ -1074,6 +1151,11 @@ export function formatBacklogNotification(groupId, item, isStudentView = false, 
         break;
       case 'LIVES_SYSTEM_CHANGED':
         href = groupMainPath(groupId);
+        break;
+      case 'RANKING_LECTURER_STARTED':
+      case 'RANKING_LECTURER_PODIUM_REACHED':
+      case 'RANKING_LECTURER_FINISHED':
+        href = groupRankingPath(groupId);
         break;
       default:
         href = `${groupMainPath(groupId)}#group-notifications`;
