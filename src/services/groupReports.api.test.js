@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { downloadReport, parseAttachmentFilename } from './groupReports.api.js';
+import { downloadReport, fetchReportPdfBlob, parseAttachmentFilename } from './groupReports.api.js';
 
 const GROUP_ID = 100007;
 const STATUS_FORBIDDEN = 403;
@@ -156,6 +156,20 @@ describe('downloadReport', () => {
     expect(anchor.download).toBe('raport-etap-wprowadzenie-efef-2026-12-14.csv');
   });
 
+  it('falls back to a .zip name for the group report CSV', async () => {
+    fetchMock.mockImplementation(async () => fileResponse(null));
+
+    const result = await downloadReport({
+      groupId: GROUP_ID,
+      type: 'gamification',
+      format: 'csv',
+      lang: 'pl',
+      nameHints: { groupName: 'efef', generatedAt: '2026-12-13T23:30:00Z' },
+    });
+
+    expect(result.filename).toBe('raport-grupa-efef-2026-12-14.zip');
+  });
+
   it('falls back to the group id when the group name is unknown', async () => {
     fetchMock.mockImplementation(async () => fileResponse(null));
 
@@ -192,5 +206,39 @@ describe('downloadReport', () => {
     fetchMock.mockImplementation(async () => new Response('', { status: STATUS_FORBIDDEN }));
 
     await expect(downloadReport({ groupId: GROUP_ID, type: 'shop', format: 'csv', lang: 'pl' })).rejects.toThrow(/Brak uprawnień/);
+  });
+});
+
+describe('fetchReportPdfBlob', () => {
+  let fetchMock;
+
+  beforeEach(() => {
+    fetchMock = vi.fn().mockImplementation(async () => new Response('%PDF-1.4', {
+      status: 200,
+      headers: {
+        'content-type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="raport-grupa-efef-2026-12-14.pdf"',
+      },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns a PDF blob and the attachment file name', async () => {
+    const result = await fetchReportPdfBlob({ groupId: GROUP_ID, type: 'gamification', lang: 'pl' });
+    expect(result.filename).toBe('raport-grupa-efef-2026-12-14.pdf');
+    expect(result.blob.type).toBe('application/pdf');
+    const url = lastRequestUrl(fetchMock);
+    expect(url.searchParams.get('format')).toBe('pdf');
+    expect(url.searchParams.get('lang')).toBe('pl');
+  });
+
+  it('throws the described error on failure', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ message: 'Forbidden resource' }, STATUS_FORBIDDEN));
+    await expect(fetchReportPdfBlob({ groupId: GROUP_ID, type: 'shop', lang: 'en' }))
+      .rejects.toThrow('Forbidden resource');
   });
 });

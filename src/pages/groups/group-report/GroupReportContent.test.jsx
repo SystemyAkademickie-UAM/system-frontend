@@ -17,9 +17,14 @@ vi.mock('../../../services/groupReports.api.js', async (importOriginal) => ({
   downloadReport: vi.fn(),
 }));
 
+vi.mock('../../../services/groupStatistics.api.js', () => ({
+  fetchGroupStatistics: vi.fn(),
+}));
+
 import { ToastProvider } from '../../../components/ui/Toast/Toast.jsx';
 import { fetchGamificationReport, fetchShopReport } from '../../../services/groupGamificationReport.api.js';
 import { downloadReport } from '../../../services/groupReports.api.js';
+import { fetchGroupStatistics } from '../../../services/groupStatistics.api.js';
 import GroupReportContent from './GroupReportContent.jsx';
 import {
   buildGamificationReportFixture,
@@ -48,6 +53,19 @@ describe('GroupReportContent', () => {
     vi.clearAllMocks();
     fetchGamificationReport.mockResolvedValue({ ok: true, status: 200, report: buildGamificationReportFixture() });
     fetchShopReport.mockResolvedValue({ ok: true, status: 200, report: buildShopReportFixture() });
+    fetchGroupStatistics.mockResolvedValue({
+      ok: true,
+      status: 200,
+      stats: {
+        members: { enrolledStudents: 3, activeLast7Days: 1, activeLast30Days: 3, postsPublished: 0 },
+        currency: { totalEarned: 9, totalCurrentBalance: 3, totalSpent: 0 },
+        badges: { totalEarned: 2, byTier: [] },
+        shop: { totalPurchased: 1 },
+        activities: { stageBreakdown: [] },
+        ranks: { distribution: [] },
+        lives: { averageLives: 2, studentsWithZeroLives: 0 },
+      },
+    });
     window.localStorage.clear();
     document.title = ORIGINAL_TITLE;
     downloadReport.mockResolvedValue({ filename: 'raport-grupa-grupa-testowa-2026-12-10.pdf' });
@@ -271,16 +289,13 @@ describe('GroupReportContent', () => {
     expect(container.textContent).toContain('Łukasz Żółć');
   });
 
-  const formatSelectOf = (label) => container.querySelector(`select[aria-label="Format pliku: ${label}"]`);
-  const downloadButtonOf = (label) => container.querySelector(`button[aria-label="Pobierz: ${label}"]`);
-
-  async function choose(select, value) {
-    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-    await act(async () => {
-      setter.call(select, value);
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-  }
+  const downloadButtonOf = (label) => container.querySelector(
+    `button[aria-label="Pobierz: ${label}"], button[aria-label="Download: ${label}"]`,
+  );
+  const formatDialog = () => [...document.body.querySelectorAll('[role="dialog"]')]
+    .find((element) => /Pobierz raport|Download report/.test(element.textContent));
+  const formatChoice = (name) => [...(formatDialog()?.querySelectorAll('button') ?? [])]
+    .find((button) => (button.getAttribute('aria-label') ?? '').startsWith(name));
 
   it('downloads the whole group from the header and passes the filters only for PDF', async () => {
     await renderPage();
@@ -289,8 +304,9 @@ describe('GroupReportContent', () => {
     await setValue(selectByLabel('Etap'), '1');
     await click(container.querySelector('#group-report-only-incomplete'));
 
-    expect(formatSelectOf('Raport grupy').value).toBe('pdf');
     await click(downloadButtonOf('Raport grupy'));
+    expect(formatDialog()).not.toBeNull();
+    await click(formatChoice('PDF, 1 plik'));
     expect(downloadReport).toHaveBeenLastCalledWith({
       groupId: GROUP_ID,
       type: 'gamification',
@@ -302,8 +318,8 @@ describe('GroupReportContent', () => {
     expect(document.body.textContent).toContain('Pobrano plik');
     expect(document.body.textContent).toContain('raport-grupa-grupa-testowa-2026-12-10.pdf');
 
-    await choose(formatSelectOf('Raport grupy'), 'csv');
     await click(downloadButtonOf('Raport grupy'));
+    await click(formatChoice('CSV, ZIP · 4 pliki'));
     expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({ format: 'csv', params: {} }));
   });
 
@@ -312,6 +328,7 @@ describe('GroupReportContent', () => {
     await click(findButton('Sklep'));
 
     await click(downloadButtonOf('Raport sklepu'));
+    await click(formatChoice('PDF, 1 plik'));
     expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({
       type: 'shop',
       format: 'pdf',
@@ -324,8 +341,9 @@ describe('GroupReportContent', () => {
       report: buildShopReportFixture({ purchases: buildShopPurchaseLogFixture() }),
     });
     await click(container.querySelector('#group-report-shop-log'));
-    await choose(formatSelectOf('Raport sklepu'), 'json');
     await click(downloadButtonOf('Raport sklepu'));
+    await click(formatChoice('Inne, JSON, XML'));
+    await click(formatChoice('JSON, 1 plik'));
     expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({
       type: 'shop',
       format: 'json',
@@ -406,6 +424,16 @@ describe('GroupReportContent', () => {
     );
   });
 
+  it('opens the English format modal from Pobierz', async () => {
+    document.cookie = 'CURRENTLANGUAGE=english';
+    await renderPage();
+    await click(downloadButtonOf('Group report'));
+    expect(formatDialog().textContent).toContain('Download report');
+    expect(formatChoice('PDF, 1 file')).toBeDefined();
+    expect(formatChoice('CSV, ZIP · 4 files')).toBeDefined();
+    expect(formatChoice('Other, JSON, XML')).toBeDefined();
+  });
+
   it('keeps the loaded data when a refresh fails', async () => {
     await renderPage();
     fetchGamificationReport.mockResolvedValue({ ok: false, status: 500, report: null, error: 'Błąd serwera podczas generowania raportu.' });
@@ -441,7 +469,7 @@ describe('GroupReportContent', () => {
       await click(findButton('Drukuj / zapisz jako PDF'));
 
       expect(window.print).toHaveBeenCalledTimes(1);
-      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Sklep']);
+      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Macierz zaliczeń', 'Sklep', 'Statystyki grupy']);
       expect(printView().querySelector('h1').textContent).toBe('Raport grupy: Grupa testowa');
       expect(printView().textContent).toContain('Filtry: szukana fraza: „ZOLC”');
       expect(printView().textContent).toContain('Uczestnicy: 1 z 3');
@@ -457,7 +485,7 @@ describe('GroupReportContent', () => {
       await click(findButton('Aktywności'));
       await click(findButton('Drukuj / zapisz jako PDF'));
 
-      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Sklep']);
+      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Macierz zaliczeń', 'Sklep', 'Statystyki grupy']);
       expect(printView().textContent).toContain('Filtry: brak (wszyscy uczestnicy)');
       expect(participantRows()).toHaveLength(3);
     });
@@ -496,7 +524,7 @@ describe('GroupReportContent', () => {
       await renderPage();
       await click(findButton('Drukuj / zapisz jako PDF'));
 
-      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Sklep']);
+      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Macierz zaliczeń', 'Sklep', 'Statystyki grupy']);
       expect(printView().querySelector('[data-testid="print-shop-notice"]').textContent).toContain('Raport sklepu nie został wczytany');
     });
 
@@ -545,6 +573,7 @@ describe('GroupReportContent', () => {
       expect(document.title).toBe('report-group-grupa-testowa-2026-12-10');
       expect(printView().querySelector('h1').textContent).toBe('Group report: Grupa testowa');
       expect(printView().textContent).toContain('Filters: none (all participants)');
+      expect(printView().textContent).toContain('Group statistics');
     });
 
     it('prints automatically once for ?print=1 after the shop report settled, and drops the flag', async () => {
@@ -554,7 +583,7 @@ describe('GroupReportContent', () => {
       });
 
       expect(window.print).toHaveBeenCalledTimes(1);
-      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Sklep']);
+      expect(printHeadings()).toEqual(['Uczestnicy', 'Aktywności', 'Macierz zaliczeń', 'Sklep', 'Statystyki grupy']);
 
       await dispatchPrintEvent('afterprint');
       await act(async () => {

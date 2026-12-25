@@ -30,6 +30,13 @@ export const SVG_ICONS = {
     conceal: 'actions/hide.svg',
     download: 'actions/download.svg',
   },
+  reports: {
+    pdf: 'reports/pdf.svg',
+    csv: 'reports/csv.svg',
+    other: 'reports/other.svg',
+    json: 'reports/json.svg',
+    xml: 'reports/xml.svg',
+  },
 
 controls: {
     close: 'controls/close.svg',

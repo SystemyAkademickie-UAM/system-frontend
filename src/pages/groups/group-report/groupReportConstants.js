@@ -17,3 +17,6 @@ export const HTTP_FORBIDDEN_STATUS = 403;
 export const PRINTING_ROOT_CLASS = 'is-printing-group-report';
 
 export const PRINT_MAX_FRACTION_DIGITS = 1;
+
+/** Activity columns in one print-matrix block. Matches the PDF. */
+export const PRINT_MATRIX_COLUMN_LIMIT = 14;
