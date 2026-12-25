@@ -17,6 +17,7 @@ export const REPORT_FORMAT = Object.freeze({
 });
 
 const ZIP_EXTENSION = 'zip';
+const PDF_CONTENT_TYPE = 'application/pdf';
 
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const DOWNLOAD_QUERY_FLAG = '1';
@@ -126,10 +127,33 @@ export async function downloadReport({ groupId, type, format, lang, params = {},
   }
 
   const blob = await response.blob();
+  const filename = resolveReportFilename({
+    contentDisposition: response.headers.get('Content-Disposition'),
+    groupId,
+    type,
+    format,
+    lang,
+    params,
+    nameHints,
+  });
+
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
+
+  return { filename };
+}
+
+function resolveReportFilename({ contentDisposition, groupId, type, format, lang, params, nameHints }) {
   const fallbackExtension = type === REPORT_TYPE.gamification && format === REPORT_FORMAT.csv
     ? ZIP_EXTENSION
     : format;
-  const filename = parseAttachmentFilename(response.headers.get('Content-Disposition'))
+  return parseAttachmentFilename(contentDisposition)
     ?? buildReportFilename({
       lang,
       type,
@@ -145,15 +169,46 @@ export async function downloadReport({ groupId, type, format, lang, params = {},
         participantId: params.accountId,
       },
     });
+}
 
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = objectUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(objectUrl);
+/**
+ * Same URL as `downloadReport`, but returns the PDF blob for in-page printing.
+ *
+ * @param {{
+ *   groupId: string | number,
+ *   type: 'gamification' | 'shop' | 'completions' | 'stage' | 'participant',
+ *   lang: 'pl' | 'en',
+ *   params?: { stageId?: number | string, accountId?: number | string, detail?: boolean, rankId?: string, onlyIncomplete?: boolean, q?: string },
+ *   nameHints?: { groupName?: string, generatedAt?: string | Date, stageName?: string, nickname?: string, surname?: string },
+ * }} request
+ * @returns {Promise<{ blob: Blob, filename: string }>}
+ */
+export async function fetchReportPdfBlob({ groupId, type, lang, params = {}, nameHints = {} }) {
+  const url = buildReportRequestUrl({
+    groupId,
+    type,
+    format: REPORT_FORMAT.pdf,
+    lang,
+    params,
+  });
+  const response = await fetch(buildFullUrl(url), { method: 'GET', credentials: 'include' });
 
-  return { filename };
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+
+  const rawBlob = await response.blob();
+  const blob = rawBlob.type === PDF_CONTENT_TYPE
+    ? rawBlob
+    : new Blob([rawBlob], { type: PDF_CONTENT_TYPE });
+  const filename = resolveReportFilename({
+    contentDisposition: response.headers.get('Content-Disposition'),
+    groupId,
+    type,
+    format: REPORT_FORMAT.pdf,
+    lang,
+    params,
+    nameHints,
+  });
+  return { blob, filename };
 }

@@ -19,7 +19,7 @@ export const REPORT_PRINT_QUERY_VALUE = '1';
 export const REPORT_SHOP_TAB_QUERY_VALUE = 'shop';
 
 /**
- * `canPrint`: the group report can open the print view. Other types are download-only.
+ * Every hub row can print the backend PDF.
  */
 export const REPORT_CATALOG = [
   {
@@ -42,7 +42,7 @@ export const REPORT_CATALOG = [
     },
     param: null,
     defaultFormat: REPORT_FORMAT.pdf,
-    canPrint: false,
+    canPrint: true,
   },
   {
     id: REPORT_TYPE.completions,
@@ -53,7 +53,7 @@ export const REPORT_CATALOG = [
     },
     param: null,
     defaultFormat: REPORT_FORMAT.pdf,
-    canPrint: false,
+    canPrint: true,
   },
   {
     id: REPORT_TYPE.stage,
@@ -64,7 +64,7 @@ export const REPORT_CATALOG = [
     },
     param: REPORT_PARAM.stage,
     defaultFormat: REPORT_FORMAT.pdf,
-    canPrint: false,
+    canPrint: true,
   },
   {
     id: REPORT_TYPE.participant,
@@ -75,6 +75,6 @@ export const REPORT_CATALOG = [
     },
     param: REPORT_PARAM.participant,
     defaultFormat: REPORT_FORMAT.pdf,
-    canPrint: false,
+    canPrint: true,
   },
 ];

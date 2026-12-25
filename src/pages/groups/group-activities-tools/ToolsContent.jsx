@@ -5,22 +5,19 @@
 
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getApiBaseUrl } from '../../../constants/api.constants.js';
 import { getOrCreateBrowserId } from '../../../auth/browserIdStorage.js';
 import { Button, Divider, useToast } from '../../../components/ui/index.js';
 import { SHOW_ACTIVITIES_SUMMARY_CREATOR } from '../../../constants/featureFlags.js';
-import { groupAdminReportPath, groupReportPath } from '../../../routes/pathRegistry.js';
+import { fetchReportPdfBlob } from '../../../services/groupReports.api.js';
+import { printReportPdfBlob } from '../../../services/printReportPdf.js';
 import { fetchGroupStudents } from '../../../services/students.api.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
+import { toReportLang } from '../../../utils/reportFilename.js';
 import ReportDownloadControl from '../group-report/ReportDownloadControl.jsx';
 import ReportSelectModal from './modals/ReportSelectModal.jsx';
-import {
-  REPORT_CATALOG,
-  REPORT_PARAM,
-  REPORT_PRINT_QUERY_KEY,
-  REPORT_PRINT_QUERY_VALUE,
-} from './reportCatalog.js';
+import { REPORT_CATALOG, REPORT_PARAM } from './reportCatalog.js';
 import { formatReportParticipantLabel } from './reportParticipantLabel.js';
 import '../group-settings/GroupSettingsForm.css';
 import './ToolsContent.css';
@@ -44,6 +41,16 @@ const REPORTSTITLE__TEXTLABEL = {
 const PRINTREPORT__TEXTLABEL = {
   polish: 'Drukuj',
   english: 'Print',
+};
+
+const PRINTPREPARING__TEXTLABEL = {
+  polish: 'Przygotowywanie wydruku…',
+  english: 'Preparing print…',
+};
+
+const PRINTFALLBACKDOWNLOAD__TEXTLABEL = {
+  polish: 'Nie udało się otworzyć okna drukowania. Plik PDF został pobrany.',
+  english: 'The print dialog could not be opened. The PDF file was downloaded.',
 };
 
 const SUMMARYCREATORTITLE__TEXTLABEL = {
@@ -130,14 +137,14 @@ const response = await fetch(`${base}/stages`, {
 // === GŁÓWNY KOMPONENT WIDOKU ===
 export default function ToolsContent() {
   const { groupId } = useParams();
-  const location = useLocation();
-  const { showError } = useToast();
+  const { showError, showInfo } = useToast();
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [errorMessage, setErrorMessage] = useState('');
   const [stages, setStages] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [activeModal, setActiveModal] = useState(null);
+  const [printingType, setPrintingType] = useState(null);
   const selectionResolverRef = useRef(null);
 
   const loadPageData = useCallback(async () => {
@@ -221,10 +228,37 @@ export default function ToolsContent() {
 
   const handleModalClose = useCallback(() => settleSelection(null), [settleSelection]);
 
-// === RENDEROWANIE WIDOKU ===
-  const isAdminPerspective = location.pathname.includes(`/groups/${groupId}/admin/`);
-  const groupReportLink = isAdminPerspective ? groupAdminReportPath(groupId) : groupReportPath(groupId);
+  const handlePrint = useCallback(async (report) => {
+    if (printingType !== null) {
+      return;
+    }
+    const selection = report.param ? await requestSelection(report.param) : { params: {}, nameHints: {} };
+    if (!selection) {
+      return;
+    }
+    setPrintingType(report.id);
+    try {
+      const { blob, filename } = await fetchReportPdfBlob({
+        groupId,
+        type: report.id,
+        lang: toReportLang(LANGUAGE),
+        params: selection.params ?? {},
+        nameHints: selection.nameHints ?? {},
+      });
+      const printResult = await printReportPdfBlob(blob, filename);
+      if (printResult === 'download') {
+        showInfo(PRINTFALLBACKDOWNLOAD__TEXTLABEL[LANGUAGE]);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setErrorMessage(message);
+      showError(message);
+    } finally {
+      setPrintingType(null);
+    }
+  }, [LANGUAGE, groupId, printingType, requestSelection, showError, showInfo]);
 
+// === RENDEROWANIE WIDOKU ===
   return (
     <div className="activities-tools-page__body">
       {errorMessage ? (
@@ -252,12 +286,17 @@ export default function ToolsContent() {
                 >
                   {report.canPrint ? (
                     <Button
-                      to={`${groupReportLink}?${REPORT_PRINT_QUERY_KEY}=${REPORT_PRINT_QUERY_VALUE}`}
+                      type="button"
                       variant="secondary"
                       size="md"
+                      disabled={printingType === report.id || (report.param !== null && isLoadingData)}
+                      aria-busy={printingType === report.id || undefined}
                       aria-label={`${PRINTREPORT__TEXTLABEL[LANGUAGE]}: ${report.label[LANGUAGE]}`}
+                      onClick={() => handlePrint(report)}
                     >
-                      {PRINTREPORT__TEXTLABEL[LANGUAGE]}
+                      {printingType === report.id
+                        ? PRINTPREPARING__TEXTLABEL[LANGUAGE]
+                        : PRINTREPORT__TEXTLABEL[LANGUAGE]}
                     </Button>
                   ) : null}
                 </ReportDownloadControl>
