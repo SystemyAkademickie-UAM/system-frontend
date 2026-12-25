@@ -59,12 +59,12 @@ describe('ReportFormatModal', () => {
     });
   }
 
-  it('opens three format buttons with gamification CSV as a ZIP of 5 files', async () => {
+  it('opens three format buttons with gamification CSV as a ZIP of 4 files', async () => {
     await renderControl();
     await click(downloadButton());
 
     expect(choice('PDF, 1 plik')).toBeDefined();
-    expect(choice('CSV, ZIP · 5 plików')).toBeDefined();
+    expect(choice('CSV, ZIP · 4 pliki')).toBeDefined();
     expect(choice('Inne, JSON, XML')).toBeDefined();
   });
 
@@ -111,7 +111,7 @@ describe('ReportFormatModal', () => {
     expect(dialog()).toBeNull();
 
     await click(downloadButton());
-    await click(choice('CSV, ZIP · 5 plików'));
+    await click(choice('CSV, ZIP · 4 pliki'));
     expect(downloadReport).toHaveBeenCalledWith(expect.objectContaining({ format: 'csv', lang: 'pl' }));
 
     await click(downloadButton());

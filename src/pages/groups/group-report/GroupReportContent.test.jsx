@@ -319,7 +319,7 @@ describe('GroupReportContent', () => {
     expect(document.body.textContent).toContain('raport-grupa-grupa-testowa-2026-12-10.pdf');
 
     await click(downloadButtonOf('Raport grupy'));
-    await click(formatChoice('CSV, ZIP · 5 plików'));
+    await click(formatChoice('CSV, ZIP · 4 pliki'));
     expect(downloadReport).toHaveBeenLastCalledWith(expect.objectContaining({ format: 'csv', params: {} }));
   });
 
@@ -430,7 +430,7 @@ describe('GroupReportContent', () => {
     await click(downloadButtonOf('Group report'));
     expect(formatDialog().textContent).toContain('Download report');
     expect(formatChoice('PDF, 1 file')).toBeDefined();
-    expect(formatChoice('CSV, ZIP · 5 files')).toBeDefined();
+    expect(formatChoice('CSV, ZIP · 4 files')).toBeDefined();
     expect(formatChoice('Other, JSON, XML')).toBeDefined();
   });
 

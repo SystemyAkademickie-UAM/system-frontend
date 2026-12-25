@@ -6,6 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../services/groupReports.api.js', async (importOriginal) => ({
   ...(await importOriginal()),
   downloadReport: vi.fn(),
+  fetchReportPdfBlob: vi.fn(),
+}));
+
+vi.mock('../../../services/printReportPdf.js', () => ({
+  printReportPdfBlob: vi.fn(),
 }));
 
 vi.mock('../../../services/students.api.js', () => ({
@@ -13,7 +18,8 @@ vi.mock('../../../services/students.api.js', () => ({
 }));
 
 import { ToastProvider } from '../../../components/ui/Toast/Toast.jsx';
-import { downloadReport } from '../../../services/groupReports.api.js';
+import { downloadReport, fetchReportPdfBlob } from '../../../services/groupReports.api.js';
+import { printReportPdfBlob } from '../../../services/printReportPdf.js';
 import { fetchGroupStudents } from '../../../services/students.api.js';
 import ToolsContent from './ToolsContent.jsx';
 
@@ -39,6 +45,11 @@ describe('ToolsContent reports hub', () => {
     vi.clearAllMocks();
     fetchGroupStudents.mockResolvedValue(PARTICIPANTS);
     downloadReport.mockResolvedValue({ filename: 'raport-grupa-efef-2026-12-14.pdf' });
+    fetchReportPdfBlob.mockResolvedValue({
+      blob: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+      filename: 'raport-grupa-efef-2026-12-14.pdf',
+    });
+    printReportPdfBlob.mockResolvedValue('printed');
     vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(JSON.stringify({ stages: STAGES }), {
       status: 200,
       headers: { 'content-type': 'application/json' },
@@ -77,6 +88,7 @@ describe('ToolsContent reports hub', () => {
   const controlLabels = (row) => [...row.querySelectorAll('button, a')]
     .map((element) => element.tagName.toLowerCase() + ':' + (element.getAttribute('aria-label') ?? '').split(':')[0]);
   const downloadButton = (type) => rowOf(type).querySelector('button[aria-label^="Pobierz:"], button[aria-label^="Download:"]');
+  const printButton = (type) => rowOf(type).querySelector('button[aria-label^="Drukuj:"], button[aria-label^="Print:"]');
   const formatDialog = () => [...document.body.querySelectorAll('[role="dialog"]')]
     .find((element) => /Pobierz raport|Download report/.test(element.textContent));
   const formatChoice = (name) => [...(formatDialog()?.querySelectorAll('button') ?? [])]
@@ -117,23 +129,74 @@ describe('ToolsContent reports hub', () => {
     expect(container.textContent).not.toContain('Open');
   });
 
-  it('keeps Print only on the group report', async () => {
+  it('puts a Print button on every report row and never links to the old print page', async () => {
     await renderTools();
 
-    const actions = (type) => [...rowOf(type).querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')]);
-    expect(actions('gamification')).toEqual([
-      ['Drukuj', `/groups/${GROUP_ID}/activities/tools/report?print=1`],
-    ]);
-    ['shop', 'completions', 'stage', 'participant'].forEach((type) => expect(actions(type)).toEqual([]));
-    expect(controlLabels(rowOf('completions'))).toEqual(['button:Pobierz']);
+    REPORT_TYPES.forEach((type) => {
+      expect(printButton(type)).toBeDefined();
+      expect(printButton(type).tagName).toBe('BUTTON');
+      expect(printButton(type).getAttribute('href')).toBeNull();
+    });
+    expect(container.querySelector('a[href*="tools/report"]')).toBeNull();
+    expect(controlLabels(rowOf('completions'))).toEqual(['button:Pobierz', 'button:Drukuj']);
   });
 
-  it('renders the same list in the admin perspective with admin print links', async () => {
+  it('renders the same list in the admin perspective with Print buttons', async () => {
     await renderTools(`/groups/${GROUP_ID}/admin/activities/tools`, '/groups/:groupId/admin/activities/tools');
 
     expect([...container.querySelectorAll('[data-report-type]')].map((row) => row.dataset.reportType)).toEqual(REPORT_TYPES);
-    expect(rowOf('gamification').querySelector('a').getAttribute('href')).toBe(`/groups/${GROUP_ID}/admin/activities/tools/report?print=1`);
+    expect(printButton('gamification')).toBeDefined();
+    expect(container.querySelector('a[href*="tools/report"]')).toBeNull();
     expect(container.querySelectorAll('select')).toHaveLength(0);
+  });
+
+  it('fetches the group PDF in the UI language and prints it on the hub page', async () => {
+    await renderTools();
+    const pathBefore = window.location.pathname;
+
+    await click(printButton('gamification'));
+
+    expect(fetchReportPdfBlob).toHaveBeenCalledWith(expect.objectContaining({
+      groupId: GROUP_ID,
+      type: 'gamification',
+      lang: 'pl',
+      params: {},
+    }));
+    expect(printReportPdfBlob).toHaveBeenCalledTimes(1);
+    expect(window.location.pathname).toBe(pathBefore);
+  });
+
+  it('opens the stage picker before printing and prints nothing on cancel', async () => {
+    await renderTools();
+
+    await click(printButton('stage'));
+    expect(fetchReportPdfBlob).not.toHaveBeenCalled();
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog.textContent).toContain('Wybierz etap');
+    await click(dialog.querySelector('button[aria-label="Zamknij"]'));
+    expect(fetchReportPdfBlob).not.toHaveBeenCalled();
+    expect(printReportPdfBlob).not.toHaveBeenCalled();
+
+    await click(printButton('stage'));
+    const picker = document.body.querySelector('[role="dialog"]');
+    await click([...picker.querySelectorAll('[role="radio"]')].find((option) => option.textContent === 'Projekt'));
+    await click([...picker.querySelectorAll('button')].find((button) => button.textContent === 'Wybierz'));
+    expect(fetchReportPdfBlob).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'stage',
+      params: { stageId: 12 },
+    }));
+    expect(printReportPdfBlob).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the backend message when the print PDF request fails', async () => {
+    fetchReportPdfBlob.mockRejectedValue(new Error('Brak uprawnień do raportu tej grupy.'));
+    await renderTools();
+
+    await click(printButton('shop'));
+
+    expect(document.body.textContent).toContain('Brak uprawnień do raportu tej grupy.');
+    expect(printReportPdfBlob).not.toHaveBeenCalled();
+    expect(printButton('shop').disabled).toBe(false);
   });
 
   it('opens the format modal from Pobierz and downloads with language and success toast', async () => {
@@ -163,7 +226,7 @@ describe('ToolsContent reports hub', () => {
     expect(container.querySelector('h2').textContent).toBe('Reports');
     await click(downloadButton('gamification'));
     expect(formatDialog().textContent).toContain('Download report');
-    expect(formatChoice('CSV, ZIP · 5 files')).toBeDefined();
+    expect(formatChoice('CSV, ZIP · 4 files')).toBeDefined();
     await click(formatChoice('PDF, 1 file'));
     expect(downloadReport).toHaveBeenCalledWith(expect.objectContaining({ type: 'gamification', lang: 'en', format: 'pdf' }));
   });
