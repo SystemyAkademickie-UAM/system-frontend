@@ -7,8 +7,10 @@
 import { useState } from 'react';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import GroupReportPrintActivities from './GroupReportPrintActivities.jsx';
+import GroupReportPrintMatrix from './GroupReportPrintMatrix.jsx';
 import GroupReportPrintParticipants from './GroupReportPrintParticipants.jsx';
 import GroupReportPrintShop from './GroupReportPrintShop.jsx';
+import GroupReportPrintStatistics from './GroupReportPrintStatistics.jsx';
 import { PRINT_MAX_FRACTION_DIGITS } from './groupReportConstants.js';
 import { NO_RANK_FILTER_VALUE, formatReportDateTime, reportLocale } from './groupReportModel.js';
 import './GroupReportPrint.css';
@@ -66,9 +68,20 @@ function describeFilters({ filters, ranks, stages }, language) {
  *   stages: Array<{ id: number, name: string }>,
  *   shop: { report: object | null, isLoading: boolean, error: string },
  *   showPurchaseLog: boolean,
+ *   statistics: { stats: object | null, error: string },
  * }} props `students` are the already filtered participants
  */
-export default function GroupReportPrintView({ report, kpis, students, filters, ranks, stages, shop, showPurchaseLog }) {
+export default function GroupReportPrintView({
+  report,
+  kpis,
+  students,
+  filters,
+  ranks,
+  stages,
+  shop,
+  showPurchaseLog,
+  statistics,
+}) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const numberFormat = new Intl.NumberFormat(reportLocale(LANGUAGE), { maximumFractionDigits: PRINT_MAX_FRACTION_DIGITS });
   const format = (value) => numberFormat.format(value);
@@ -121,7 +134,9 @@ export default function GroupReportPrintView({ report, kpis, students, filters, 
 
       <GroupReportPrintParticipants students={students} group={group} currencyName={currencyName} />
       <GroupReportPrintActivities report={report} students={students} stageId={filters.stageId} />
+      <GroupReportPrintMatrix report={report} students={students} stageId={filters.stageId} />
       <GroupReportPrintShop shop={shop} showPurchaseLog={showPurchaseLog} currencyName={currencyName} />
+      <GroupReportPrintStatistics statistics={statistics} />
 
       <footer className="group-report-print__footer">
         {group.name} · {generatedLabel}

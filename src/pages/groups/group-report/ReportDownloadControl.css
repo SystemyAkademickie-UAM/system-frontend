@@ -1,6 +1,6 @@
 /**
  * @file ReportDownloadControl.css
- * @description Układ wspólnej kontrolki pobierania raportu (format + przycisk + akcje dodatkowe).
+ * @description Układ przycisku Pobierz i dodatkowych akcji (Drukuj).
  */
 
 .report-download-control {
@@ -8,27 +8,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-
-.report-download-control__select {
-  min-inline-size: 5.5rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--color-separator-one);
-  border-radius: 8px;
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-.report-download-control__select:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.report-download-control__select:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .report-download-control__spinner {

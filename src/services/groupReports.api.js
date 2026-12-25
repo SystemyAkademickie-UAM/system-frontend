@@ -16,6 +16,8 @@ export const REPORT_FORMAT = Object.freeze({
   pdf: 'pdf',
 });
 
+const ZIP_EXTENSION = 'zip';
+
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 const DOWNLOAD_QUERY_FLAG = '1';
 
@@ -124,6 +126,9 @@ export async function downloadReport({ groupId, type, format, lang, params = {},
   }
 
   const blob = await response.blob();
+  const fallbackExtension = type === REPORT_TYPE.gamification && format === REPORT_FORMAT.csv
+    ? ZIP_EXTENSION
+    : format;
   const filename = parseAttachmentFilename(response.headers.get('Content-Disposition'))
     ?? buildReportFilename({
       lang,
@@ -131,7 +136,7 @@ export async function downloadReport({ groupId, type, format, lang, params = {},
       groupName: nameHints.groupName ?? '',
       groupId,
       generatedAt: nameHints.generatedAt ?? new Date(),
-      extension: format,
+      extension: fallbackExtension,
       extra: {
         stageName: nameHints.stageName,
         stageId: params.stageId,

@@ -20,7 +20,6 @@ import {
   REPORT_PARAM,
   REPORT_PRINT_QUERY_KEY,
   REPORT_PRINT_QUERY_VALUE,
-  REPORT_TAB_QUERY_KEY,
 } from './reportCatalog.js';
 import { formatReportParticipantLabel } from './reportParticipantLabel.js';
 import '../group-settings/GroupSettingsForm.css';
@@ -40,11 +39,6 @@ const NOPARTICIPANTS__TEXTLABEL = {
 const REPORTSTITLE__TEXTLABEL = {
   polish: 'Raporty',
   english: 'Reports',
-};
-
-const OPENREPORT__TEXTLABEL = {
-  polish: 'Otwórz',
-  english: 'Open',
 };
 
 const PRINTREPORT__TEXTLABEL = {
@@ -253,20 +247,9 @@ export default function ToolsContent() {
                   groupId={groupId}
                   type={report.id}
                   reportLabel={report.label[LANGUAGE]}
-                  defaultFormat={report.defaultFormat}
                   disabled={report.param !== null && isLoadingData}
                   ensureSelection={report.param ? () => requestSelection(report.param) : undefined}
                 >
-                  {report.canOpen ? (
-                    <Button
-                      to={report.openTab ? `${groupReportLink}?${REPORT_TAB_QUERY_KEY}=${report.openTab}` : groupReportLink}
-                      variant="secondary"
-                      size="md"
-                      aria-label={`${OPENREPORT__TEXTLABEL[LANGUAGE]}: ${report.label[LANGUAGE]}`}
-                    >
-                      {OPENREPORT__TEXTLABEL[LANGUAGE]}
-                    </Button>
-                  ) : null}
                   {report.canPrint ? (
                     <Button
                       to={`${groupReportLink}?${REPORT_PRINT_QUERY_KEY}=${REPORT_PRINT_QUERY_VALUE}`}

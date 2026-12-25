@@ -18,30 +18,19 @@ export const REPORT_PRINT_QUERY_KEY = 'print';
 export const REPORT_PRINT_QUERY_VALUE = '1';
 export const REPORT_SHOP_TAB_QUERY_VALUE = 'shop';
 
-/** Order of the format select (PDF is preselected through `defaultFormat`). */
-export const REPORT_FORMAT_OPTIONS = [
-  { value: REPORT_FORMAT.csv, label: 'CSV' },
-  { value: REPORT_FORMAT.json, label: 'JSON' },
-  { value: REPORT_FORMAT.xml, label: 'XML' },
-  { value: REPORT_FORMAT.pdf, label: 'PDF' },
-];
-
 /**
- * `canOpen` / `canPrint`: gamification and shop have an on-screen viewer; the other types are download-only.
- * `openTab`: query value for the viewer's tab (`?tab=…`), `null` opens the default tab.
+ * `canPrint`: the group report can open the print view. Other types are download-only.
  */
 export const REPORT_CATALOG = [
   {
     id: REPORT_TYPE.gamification,
     label: { polish: 'Raport grupy', english: 'Group report' },
     hint: {
-      polish: 'Uczestnicy, rangi, waluta, życia, aktywności, odznaki, przedmioty i sklep w jednym raporcie.',
-      english: 'Participants, ranks, currency, lives, activities, badges, items and the shop in one report.',
+      polish: 'Uczestnicy, rangi, waluta, życia, aktywności, odznaki, przedmioty, sklep i statystyki w jednym raporcie.',
+      english: 'Participants, ranks, currency, lives, activities, badges, items, shop and statistics in one report.',
     },
     param: null,
     defaultFormat: REPORT_FORMAT.pdf,
-    canOpen: true,
-    openTab: null,
     canPrint: true,
   },
   {
@@ -53,8 +42,6 @@ export const REPORT_CATALOG = [
     },
     param: null,
     defaultFormat: REPORT_FORMAT.pdf,
-    canOpen: true,
-    openTab: REPORT_SHOP_TAB_QUERY_VALUE,
     canPrint: false,
   },
   {
@@ -66,8 +53,6 @@ export const REPORT_CATALOG = [
     },
     param: null,
     defaultFormat: REPORT_FORMAT.pdf,
-    canOpen: false,
-    openTab: null,
     canPrint: false,
   },
   {
@@ -79,8 +64,6 @@ export const REPORT_CATALOG = [
     },
     param: REPORT_PARAM.stage,
     defaultFormat: REPORT_FORMAT.pdf,
-    canOpen: false,
-    openTab: null,
     canPrint: false,
   },
   {
@@ -92,8 +75,6 @@ export const REPORT_CATALOG = [
     },
     param: REPORT_PARAM.participant,
     defaultFormat: REPORT_FORMAT.pdf,
-    canOpen: false,
-    openTab: null,
     canPrint: false,
   },
 ];

@@ -156,6 +156,20 @@ describe('downloadReport', () => {
     expect(anchor.download).toBe('raport-etap-wprowadzenie-efef-2026-12-14.csv');
   });
 
+  it('falls back to a .zip name for the group report CSV', async () => {
+    fetchMock.mockImplementation(async () => fileResponse(null));
+
+    const result = await downloadReport({
+      groupId: GROUP_ID,
+      type: 'gamification',
+      format: 'csv',
+      lang: 'pl',
+      nameHints: { groupName: 'efef', generatedAt: '2026-12-13T23:30:00Z' },
+    });
+
+    expect(result.filename).toBe('raport-grupa-efef-2026-12-14.zip');
+  });
+
   it('falls back to the group id when the group name is unknown', async () => {
     fetchMock.mockImplementation(async () => fileResponse(null));
 

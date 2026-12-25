@@ -15,7 +15,6 @@ vi.mock('../../../services/students.api.js', () => ({
 import { ToastProvider } from '../../../components/ui/Toast/Toast.jsx';
 import { downloadReport } from '../../../services/groupReports.api.js';
 import { fetchGroupStudents } from '../../../services/students.api.js';
-import { REPORT_FORMAT_STORAGE_KEY } from '../group-report/reportFormatStorage.js';
 import ToolsContent from './ToolsContent.jsx';
 
 const GROUP_ID = '100001';
@@ -75,22 +74,17 @@ describe('ToolsContent reports hub', () => {
   }
 
   const rowOf = (type) => container.querySelector(`[data-report-type="${type}"]`);
-  const controlLabels = (row) => [...row.querySelectorAll('select, button, a')]
+  const controlLabels = (row) => [...row.querySelectorAll('button, a')]
     .map((element) => element.tagName.toLowerCase() + ':' + (element.getAttribute('aria-label') ?? '').split(':')[0]);
-  const formatSelect = (type) => rowOf(type).querySelector('select');
   const downloadButton = (type) => rowOf(type).querySelector('button[aria-label^="Pobierz:"], button[aria-label^="Download:"]');
+  const formatDialog = () => [...document.body.querySelectorAll('[role="dialog"]')]
+    .find((element) => /Pobierz raport|Download report/.test(element.textContent));
+  const formatChoice = (name) => [...(formatDialog()?.querySelectorAll('button') ?? [])]
+    .find((button) => (button.getAttribute('aria-label') ?? '').startsWith(name));
 
   async function click(element) {
     await act(async () => {
       element.click();
-    });
-  }
-
-  async function choose(select, value) {
-    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-    await act(async () => {
-      setter.call(select, value);
-      select.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
 
@@ -112,44 +106,43 @@ describe('ToolsContent reports hub', () => {
     expect(container.textContent).not.toContain('Eksporty obejmują całą grupę');
   });
 
-  it('gives every report the same format select (PDF preselected) and Download button', async () => {
+  it('gives every report a Download button and no format select or Open', async () => {
     await renderTools();
 
     REPORT_TYPES.forEach((type) => {
-      const select = formatSelect(type);
-      expect([...select.options].map((option) => option.value)).toEqual(['csv', 'json', 'xml', 'pdf']);
-      expect(select.value).toBe('pdf');
       expect(downloadButton(type)).toBeDefined();
+      expect(rowOf(type).querySelector('select')).toBeNull();
     });
+    expect(container.textContent).not.toContain('Otwórz');
+    expect(container.textContent).not.toContain('Open');
   });
 
-  it('adds Open and Print only where a viewer exists, with the shop opening on its tab', async () => {
+  it('keeps Print only on the group report', async () => {
     await renderTools();
 
     const actions = (type) => [...rowOf(type).querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')]);
     expect(actions('gamification')).toEqual([
-      ['Otwórz', `/groups/${GROUP_ID}/activities/tools/report`],
       ['Drukuj', `/groups/${GROUP_ID}/activities/tools/report?print=1`],
     ]);
-    expect(actions('shop')).toEqual([['Otwórz', `/groups/${GROUP_ID}/activities/tools/report?tab=shop`]]);
-    ['completions', 'stage', 'participant'].forEach((type) => expect(actions(type)).toEqual([]));
-    expect(controlLabels(rowOf('completions'))).toEqual(['select:Format pliku', 'button:Pobierz']);
+    ['shop', 'completions', 'stage', 'participant'].forEach((type) => expect(actions(type)).toEqual([]));
+    expect(controlLabels(rowOf('completions'))).toEqual(['button:Pobierz']);
   });
 
-  it('renders the same list in the admin perspective with admin links', async () => {
+  it('renders the same list in the admin perspective with admin print links', async () => {
     await renderTools(`/groups/${GROUP_ID}/admin/activities/tools`, '/groups/:groupId/admin/activities/tools');
 
     expect([...container.querySelectorAll('[data-report-type]')].map((row) => row.dataset.reportType)).toEqual(REPORT_TYPES);
-    expect(rowOf('gamification').querySelector('a').getAttribute('href')).toBe(`/groups/${GROUP_ID}/admin/activities/tools/report`);
-    expect(container.querySelectorAll('select')).toHaveLength(REPORT_TYPES.length);
+    expect(rowOf('gamification').querySelector('a').getAttribute('href')).toBe(`/groups/${GROUP_ID}/admin/activities/tools/report?print=1`);
+    expect(container.querySelectorAll('select')).toHaveLength(0);
   });
 
-  it('downloads a whole-group report with the chosen format, language and success toast with the file name', async () => {
+  it('opens the format modal from Pobierz and downloads with language and success toast', async () => {
     await renderTools();
-
-    await choose(formatSelect('completions'), 'xml');
     downloadReport.mockResolvedValue({ filename: 'raport-zaliczenia-efef-2026-12-14.xml' });
     await click(downloadButton('completions'));
+    expect(formatDialog()).not.toBeNull();
+    await click(formatChoice('Inne, JSON, XML'));
+    await click(formatChoice('XML, 1 plik'));
 
     expect(downloadReport).toHaveBeenCalledTimes(1);
     expect(downloadReport).toHaveBeenCalledWith(expect.objectContaining({
@@ -163,40 +156,30 @@ describe('ToolsContent reports hub', () => {
     expect(document.body.textContent).toContain('raport-zaliczenia-efef-2026-12-14.xml');
   });
 
-  it('sends lang=en and English labels when the UI language is English', async () => {
+  it('sends lang=en and English modal labels when the UI language is English', async () => {
     document.cookie = 'CURRENTLANGUAGE=english';
     await renderTools();
 
     expect(container.querySelector('h2').textContent).toBe('Reports');
     await click(downloadButton('gamification'));
+    expect(formatDialog().textContent).toContain('Download report');
+    expect(formatChoice('CSV, ZIP · 5 files')).toBeDefined();
+    await click(formatChoice('PDF, 1 file'));
     expect(downloadReport).toHaveBeenCalledWith(expect.objectContaining({ type: 'gamification', lang: 'en', format: 'pdf' }));
   });
 
-  it('remembers the last format choice across mounts', async () => {
-    await renderTools();
-    await choose(formatSelect('shop'), 'json');
-    expect(window.localStorage.getItem(REPORT_FORMAT_STORAGE_KEY)).toBe('json');
-
-    act(() => {
-      root.unmount();
-    });
-    root = createRoot(container);
-    await renderTools();
-
-    REPORT_TYPES.forEach((type) => expect(formatSelect(type).value).toBe('json'));
-  });
-
-  it('shows the server message in an error toast and re-enables the button', async () => {
+  it('shows the server message in the modal and allows retry', async () => {
     downloadReport.mockRejectedValue(new Error('Brak uprawnień do raportu tej grupy.'));
     await renderTools();
 
     await click(downloadButton('shop'));
+    await click(formatChoice('PDF, 1 plik'));
 
-    expect(document.body.textContent).toContain('Brak uprawnień do raportu tej grupy.');
-    expect(downloadButton('shop').disabled).toBe(false);
+    expect(formatDialog().querySelector('[role="alert"]').textContent).toContain('Brak uprawnień do raportu tej grupy.');
+    expect(formatChoice('PDF, 1 plik').disabled).toBe(false);
   });
 
-  it('shows a spinner and disables only the clicked row while downloading', async () => {
+  it('disables format buttons in the modal while downloading', async () => {
     let finishDownload;
     downloadReport.mockReturnValue(new Promise((resolve) => {
       finishDownload = resolve;
@@ -204,20 +187,16 @@ describe('ToolsContent reports hub', () => {
     await renderTools();
 
     await click(downloadButton('shop'));
+    await click(formatChoice('PDF, 1 plik'));
 
-    const shopButton = downloadButton('shop');
-    expect(shopButton.textContent).toContain('Pobieranie');
-    expect(shopButton.disabled).toBe(true);
-    expect(shopButton.getAttribute('aria-busy')).toBe('true');
-    expect(shopButton.querySelector('.report-download-control__spinner')).not.toBeNull();
-    expect(formatSelect('shop').disabled).toBe(true);
+    expect(formatChoice('PDF').disabled).toBe(true);
+    expect(formatChoice('PDF').getAttribute('aria-busy')).toBe('true');
     expect(downloadButton('gamification').disabled).toBe(false);
-    expect(container.querySelectorAll('.report-download-control__spinner')).toHaveLength(1);
 
     await act(async () => {
       finishDownload({ filename: 'raport-sklep-efef-2026-12-14.pdf' });
     });
-    expect(downloadButton('shop').disabled).toBe(false);
+    expect(formatDialog()).toBeUndefined();
   });
 
   it('asks for a stage first and downloads the chosen one', async () => {
@@ -232,6 +211,9 @@ describe('ToolsContent reports hub', () => {
     await click([...dialog.querySelectorAll('[role="radio"]')].find((option) => option.textContent === 'Projekt'));
     await click([...dialog.querySelectorAll('button')].find((button) => button.textContent === 'Wybierz'));
 
+    expect(downloadReport).not.toHaveBeenCalled();
+    expect(formatDialog()).not.toBeNull();
+    await click(formatChoice('PDF, 1 plik'));
     expect(downloadReport).toHaveBeenCalledWith(expect.objectContaining({
       type: 'stage',
       params: { stageId: 12 },
@@ -250,6 +232,8 @@ describe('ToolsContent reports hub', () => {
     await click(dialog.querySelectorAll('[role="radio"]')[0]);
     await click([...dialog.querySelectorAll('button')].find((button) => button.textContent === 'Wybierz'));
 
+    expect(downloadReport).not.toHaveBeenCalled();
+    await click(formatChoice('PDF, 1 plik'));
     expect(downloadReport).toHaveBeenCalledWith(expect.objectContaining({
       type: 'participant',
       params: { accountId: 9 },
@@ -266,6 +250,7 @@ describe('ToolsContent reports hub', () => {
 
     expect(downloadReport).not.toHaveBeenCalled();
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(formatDialog()).toBeUndefined();
     expect(downloadButton('stage').disabled).toBe(false);
   });
 

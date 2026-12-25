@@ -9,6 +9,7 @@ import SectionPageLayout from '../../../components/layout/sectionPage/SectionPag
 import { Button, LoadingSpinner } from '../../../components/ui/index.js';
 import useGroupSubNav from '../../../navigation/useGroupSubNav.js';
 import { fetchGamificationReport } from '../../../services/groupGamificationReport.api.js';
+import { fetchGroupStatistics } from '../../../services/groupStatistics.api.js';
 import { REPORT_PRINT_QUERY_KEY, REPORT_PRINT_QUERY_VALUE, REPORT_TAB_QUERY_KEY } from '../group-activities-tools/reportCatalog.js';
 import { REPORT_TYPE, buildReportFilename, toReportLang } from '../../../utils/reportFilename.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
@@ -59,6 +60,7 @@ const TABSHOP__TEXTLABEL = { polish: 'Sklep', english: 'Shop' };
 
 const INITIAL_FILTERS = Object.freeze({ query: '', rankId: '', stageId: '', onlyIncomplete: false });
 const INITIAL_LOAD_STATE = Object.freeze({ report: null, isLoading: true, isRefreshing: false, error: '', httpStatus: 0 });
+const INITIAL_PRINT_STATS = Object.freeze({ stats: null, error: '', isLoading: true });
 const TAB_ORDER = [REPORT_TAB.students, REPORT_TAB.activities, REPORT_TAB.shop];
 const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
 const PRINT_TITLE_EXTENSION = 'pdf';
@@ -79,6 +81,7 @@ function GroupReportBody() {
   const [isPrintRequested, setIsPrintRequested] = useState(() => (
     searchParams.get(REPORT_PRINT_QUERY_KEY) === REPORT_PRINT_QUERY_VALUE
   ));
+  const [printStats, setPrintStats] = useState(INITIAL_PRINT_STATS);
 
   const { report } = loadState;
   const shop = useGroupShopReport(groupId, { enabled: report !== null, detail: showPurchaseLog });
@@ -94,6 +97,7 @@ function GroupReportBody() {
     : '';
   const { isPrinting, print } = useGroupReportPrint(printTitle);
   const isShopSettled = shop.report !== null || shop.error !== '';
+  const isStatsSettled = !printStats.isLoading;
 
   const loadReport = useCallback(async () => {
     setLoadState((previous) => ({
@@ -121,9 +125,35 @@ function GroupReportBody() {
     loadReport();
   }, [loadReport]);
 
-  // `?print=1` (hub → Print): print once the report and the shop report have settled, then drop the flag from the URL.
   useEffect(() => {
-    if (!isPrintRequested || !report || !isShopSettled) {
+    if (!report) {
+      return undefined;
+    }
+    let cancelled = false;
+    setPrintStats({ stats: null, error: '', isLoading: true });
+    fetchGroupStatistics(groupId).then((result) => {
+      if (cancelled) {
+        return;
+      }
+      if (result.ok) {
+        setPrintStats({ stats: result.stats, error: '', isLoading: false });
+        return;
+      }
+      setPrintStats({ stats: null, error: result.error || '', isLoading: false });
+    }).catch(() => {
+      if (cancelled) {
+        return;
+      }
+      setPrintStats({ stats: null, error: '', isLoading: false });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [groupId, report]);
+
+  // `?print=1` (hub → Print): print once the report, shop and statistics have settled, then drop the flag from the URL.
+  useEffect(() => {
+    if (!isPrintRequested || !report || !isShopSettled || !isStatsSettled) {
       return undefined;
     }
     const timer = setTimeout(() => {
@@ -136,7 +166,7 @@ function GroupReportBody() {
       print();
     }, 0);
     return () => clearTimeout(timer);
-  }, [isPrintRequested, report, isShopSettled, print, setSearchParams]);
+  }, [isPrintRequested, report, isShopSettled, isStatsSettled, print, setSearchParams]);
 
   const kpis = useMemo(() => buildKpis(report), [report]);
   const ranks = useMemo(() => listRanks(report), [report]);
@@ -161,6 +191,14 @@ function GroupReportBody() {
   const handleRefresh = () => {
     loadReport();
     shop.load();
+  };
+
+  const handlePrint = () => {
+    if (!isShopSettled || !isStatsSettled) {
+      setIsPrintRequested(true);
+      return;
+    }
+    print();
   };
 
   const handleTabKeyDown = (event) => {
@@ -224,7 +262,7 @@ function GroupReportBody() {
               nameHints={{ groupName: report.group.name }}
             />
             <div className="group-report__print">
-              <Button type="button" variant="secondary" size="md" onClick={print}>
+              <Button type="button" variant="secondary" size="md" onClick={handlePrint}>
                 {PRINT__TEXTLABEL[LANGUAGE]}
               </Button>
               <span className="group-report__print-hint">{PRINTHINT__TEXTLABEL[LANGUAGE]}</span>
@@ -331,6 +369,7 @@ function GroupReportBody() {
           stages={stages}
           shop={shop}
           showPurchaseLog={showPurchaseLog}
+          statistics={printStats}
         />
       ) : null}
     </>
