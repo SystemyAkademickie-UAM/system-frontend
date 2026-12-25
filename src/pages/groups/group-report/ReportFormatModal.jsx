@@ -19,7 +19,7 @@ const JSON__TEXTLABEL = { polish: 'JSON', english: 'JSON' };
 const XML__TEXTLABEL = { polish: 'XML', english: 'XML' };
 const BACK__TEXTLABEL = { polish: 'Wstecz', english: 'Back' };
 const ONEFILE__TEXTLABEL = { polish: '1 plik', english: '1 file' };
-const ZIPFILES__TEXTLABEL = { polish: 'ZIP · 5 plików', english: 'ZIP · 5 files' };
+const ZIPFILES__TEXTLABEL = { polish: 'ZIP · 4 pliki', english: 'ZIP · 4 files' };
 const DOWNLOADING__TEXTLABEL = { polish: 'Pobieranie…', english: 'Downloading…' };
 
 const VIEW_PRIMARY = 'primary';
