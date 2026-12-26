@@ -272,9 +272,9 @@ describe('insertImage', () => {
 
 describe('insertSnippet', () => {
   it('inserts the snippet at the caret and places the caret after it', () => {
-    const result = insertSnippet('ab', 1, 1, '[plik](/api/groups/1/attachments/x)');
-    expect(result.text).toBe('a[plik](/api/groups/1/attachments/x)b');
-    expect(result.selStart).toBe(1 + '[plik](/api/groups/1/attachments/x)'.length);
+    const result = insertSnippet('ab', 1, 1, '[plik](/attachments/x)');
+    expect(result.text).toBe('a[plik](/attachments/x)b');
+    expect(result.selStart).toBe(1 + '[plik](/attachments/x)'.length);
     expect(result.selEnd).toBe(result.selStart);
   });
 

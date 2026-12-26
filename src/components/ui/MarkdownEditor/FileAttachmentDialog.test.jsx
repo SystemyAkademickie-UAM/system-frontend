@@ -28,7 +28,7 @@ import FileAttachmentDialog from './FileAttachmentDialog.jsx';
 
 const GROUP_ID = 12;
 const ATTACHMENT_ID = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
-const ATTACHMENT_PATH = `/api/groups/${GROUP_ID}/attachments/${ATTACHMENT_ID}`;
+const ATTACHMENT_PATH = `/attachments/${ATTACHMENT_ID}`;
 
 const LIST_PAYLOAD = {
   items: [
@@ -175,7 +175,7 @@ describe('FileAttachmentDialog', () => {
       buttonByText('Usuń plik').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(deleteGroupAttachment).toHaveBeenCalledWith(GROUP_ID, ATTACHMENT_ID);
+    expect(deleteGroupAttachment).toHaveBeenCalledWith(ATTACHMENT_ID);
     expect(listGroupAttachments).toHaveBeenCalledTimes(2);
     expect(dialog().textContent).not.toContain('notes.pdf');
   });

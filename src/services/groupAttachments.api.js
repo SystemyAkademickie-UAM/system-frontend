@@ -5,6 +5,8 @@
 
 import { getApiBaseUrl } from '../constants/api.constants.js';
 import {
+  GROUP_ATTACHMENT_API_PATH,
+  GROUP_ATTACHMENT_MARKDOWN_PATH_PREFIX,
   GROUP_ATTACHMENT_BACKEND_CODES,
   GROUP_ATTACHMENT_ERROR_CODE,
   GROUP_ATTACHMENT_PATH_PATTERN,
@@ -15,7 +17,7 @@ import {
 } from '../constants/groupAttachment.constants.js';
 import { getOrCreateBrowserId } from '../auth/browserIdStorage.js';
 
-const API_PATH_PREFIX = '/api';
+const GROUP_ID_QUERY = 'groupId';
 
 /**
  * Typed failure of a group attachment request. `code` is one of `GROUP_ATTACHMENT_ERROR_CODE`;
@@ -93,7 +95,7 @@ export function isGroupAttachmentPath(url) {
 }
 
 /**
- * Resolves `/api/groups/:groupId/attachments/:id` to the API origin.
+ * Resolves `/attachments/:id` to `${getApiBaseUrl()}/attachments/:id`.
  * @param {unknown} path
  * @returns {string | null}
  */
@@ -101,13 +103,22 @@ export function buildGroupAttachmentUrl(path) {
   if (!isGroupAttachmentPath(path)) {
     return null;
   }
-  const trimmed = String(path).trim();
+  return getGroupAttachmentDownloadUrl(
+    String(path).trim().slice(GROUP_ATTACHMENT_MARKDOWN_PATH_PREFIX.length),
+  );
+}
+
+/**
+ * @param {string} attachmentId
+ * @returns {string}
+ */
+export function getGroupAttachmentDownloadUrl(attachmentId) {
   const base = getApiBaseUrl();
+  const apiPath = `${GROUP_ATTACHMENT_API_PATH}/${attachmentId}`;
   if (!base) {
-    return trimmed;
+    return apiPath;
   }
-  const suffix = trimmed.startsWith(API_PATH_PREFIX) ? trimmed.slice(API_PATH_PREFIX.length) : trimmed;
-  return `${base}${suffix}`;
+  return `${base}${apiPath}`;
 }
 
 /**
@@ -115,7 +126,7 @@ export function buildGroupAttachmentUrl(path) {
  * @returns {Promise<{ items: object[], usedBytes: number, quotaBytes: number, fileCount: number, maxFileBytes: number }>}
  */
 export async function listGroupAttachments(groupId) {
-  return requestJson(`/groups/${groupId}/attachments`, { method: 'GET' });
+  return requestJson(`${GROUP_ATTACHMENT_API_PATH}?${GROUP_ID_QUERY}=${encodeURIComponent(groupId)}`, { method: 'GET' });
 }
 
 /**
@@ -126,19 +137,19 @@ export async function listGroupAttachments(groupId) {
 export async function uploadGroupAttachment(groupId, file) {
   const formData = new FormData();
   formData.append(GROUP_ATTACHMENT_UPLOAD_FIELD, file, file.name);
-  return requestJson(`/groups/${groupId}/attachments`, {
+  formData.append(GROUP_ID_QUERY, String(groupId));
+  return requestJson(GROUP_ATTACHMENT_API_PATH, {
     method: 'POST',
     body: formData,
   });
 }
 
 /**
- * @param {number | string} groupId
  * @param {string} attachmentId
  * @returns {Promise<{ releasedBytes: number, usedBytes: number }>}
  */
-export async function deleteGroupAttachment(groupId, attachmentId) {
-  return requestJson(`/groups/${groupId}/attachments/${attachmentId}`, { method: 'DELETE' });
+export async function deleteGroupAttachment(attachmentId) {
+  return requestJson(`${GROUP_ATTACHMENT_API_PATH}/${attachmentId}`, { method: 'DELETE' });
 }
 
 /**

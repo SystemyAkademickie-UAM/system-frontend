@@ -260,6 +260,7 @@ const [modalLoading, setModalLoading] = useState(false);
               titleClassName="posts-island__title"
               dividerClassName="posts-island__divider"
               textClassName="posts-island__text"
+              fillWidth
               onDoubleClick={() => openModal('edit', { post })}
               trailing={(
                 <div className="posts-island__meta">

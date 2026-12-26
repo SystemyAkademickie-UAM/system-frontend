@@ -37,8 +37,12 @@ export const GROUP_ATTACHMENT_FALLBACK_MAX_FILE_BYTES = FALLBACK_MAX_FILE_MEBIBY
 /** Used only when the list call has not returned `quotaBytes` yet. */
 export const GROUP_ATTACHMENT_FALLBACK_GROUP_QUOTA_BYTES = FALLBACK_GROUP_QUOTA_MEBIBYTES * BYTES_PER_MEGABYTE;
 
+export const GROUP_ATTACHMENT_MARKDOWN_PATH_PREFIX = '/attachments/';
+
 export const GROUP_ATTACHMENT_PATH_PATTERN =
-  /^\/api\/groups\/([1-9]\d*)\/attachments\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+  /^\/attachments\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+
+export const GROUP_ATTACHMENT_API_PATH = '/attachments';
 
 export const GROUP_ATTACHMENT_UPLOAD_FIELD = 'file';
 

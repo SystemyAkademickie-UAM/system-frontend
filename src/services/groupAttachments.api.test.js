@@ -11,6 +11,7 @@ import {
   deleteAdminGroupAttachment,
   deleteGroupAttachment,
   getAdminGroupStorageDetail,
+  getGroupAttachmentDownloadUrl,
   isGroupAttachmentPath,
   listAdminOrganizationGroupStorage,
   listGroupAttachments,
@@ -19,7 +20,7 @@ import {
 
 const GROUP_ID = 12;
 const ATTACHMENT_ID = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
-const ATTACHMENT_PATH = `/api/groups/${GROUP_ID}/attachments/${ATTACHMENT_ID}`;
+const ATTACHMENT_PATH = `/attachments/${ATTACHMENT_ID}`;
 const ORGANIZATION_ID = 1;
 
 const ATTACHMENT_DTO = {
@@ -62,15 +63,16 @@ describe('groupAttachments.api', () => {
 
   it('accepts only strict group attachment paths', () => {
     expect(isGroupAttachmentPath(ATTACHMENT_PATH)).toBe(true);
-    expect(isGroupAttachmentPath('/api/groups/12/attachments/not-a-uuid')).toBe(false);
+    expect(isGroupAttachmentPath('/attachments/not-a-uuid')).toBe(false);
     expect(isGroupAttachmentPath('/relative.png')).toBe(false);
-    expect(isGroupAttachmentPath('/api/groups/0/attachments/' + ATTACHMENT_ID)).toBe(false);
+    expect(isGroupAttachmentPath('/api/groups/12/attachments/' + ATTACHMENT_ID)).toBe(false);
     expect(isGroupAttachmentPath('https://evil.test' + ATTACHMENT_PATH)).toBe(false);
   });
 
   it('resolves a valid attachment path through the API base URL', () => {
     const resolved = buildGroupAttachmentUrl(ATTACHMENT_PATH);
-    expect(resolved.endsWith(`/groups/${GROUP_ID}/attachments/${ATTACHMENT_ID}`)).toBe(true);
+    expect(resolved.endsWith(`/attachments/${ATTACHMENT_ID}`)).toBe(true);
+    expect(getGroupAttachmentDownloadUrl(ATTACHMENT_ID).endsWith(`/attachments/${ATTACHMENT_ID}`)).toBe(true);
     expect(buildGroupAttachmentUrl('/relative.png')).toBeNull();
   });
 
@@ -79,11 +81,12 @@ describe('groupAttachments.api', () => {
 
     await expect(uploadGroupAttachment(GROUP_ID, file)).resolves.toEqual(ATTACHMENT_DTO);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url.endsWith(`/groups/${GROUP_ID}/attachments`)).toBe(true);
+    expect(url.endsWith('/attachments')).toBe(true);
     expect(init.method).toBe('POST');
     expect(init.credentials).toBe('include');
     expect(init.headers).toHaveProperty('X-Browser-ID');
     expect(init.body.get('file')).toBeInstanceOf(File);
+    expect(init.body.get('groupId')).toBe(String(GROUP_ID));
   });
 
   it.each([
@@ -138,19 +141,19 @@ describe('groupAttachments.api', () => {
     };
     fetchMock.mockResolvedValue(jsonResponse(payload));
     await expect(listGroupAttachments(GROUP_ID)).resolves.toEqual(payload);
-    expect(fetchMock.mock.calls[0][0].endsWith(`/groups/${GROUP_ID}/attachments`)).toBe(true);
+    expect(fetchMock.mock.calls[0][0].endsWith(`/attachments?groupId=${GROUP_ID}`)).toBe(true);
     expect(fetchMock.mock.calls[0][1].credentials).toBe('include');
     expect(fetchMock.mock.calls[0][1].headers).toHaveProperty('X-Browser-ID');
   });
 
   it('deletes a group attachment', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ releasedBytes: 1200, usedBytes: 0 }));
-    await expect(deleteGroupAttachment(GROUP_ID, ATTACHMENT_ID)).resolves.toEqual({
+    await expect(deleteGroupAttachment(ATTACHMENT_ID)).resolves.toEqual({
       releasedBytes: 1200,
       usedBytes: 0,
     });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url.endsWith(`/groups/${GROUP_ID}/attachments/${ATTACHMENT_ID}`)).toBe(true);
+    expect(url.endsWith(`/attachments/${ATTACHMENT_ID}`)).toBe(true);
     expect(init.method).toBe('DELETE');
   });
 

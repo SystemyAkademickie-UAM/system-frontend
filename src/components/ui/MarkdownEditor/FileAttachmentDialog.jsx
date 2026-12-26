@@ -173,7 +173,7 @@ export default function FileAttachmentDialog({ isOpen, groupId, onClose, onInser
     setIsDeleting(true);
     setError(null);
     try {
-      await deleteGroupAttachment(groupId, pendingDelete.id);
+      await deleteGroupAttachment(pendingDelete.id);
       setPendingDelete(null);
       await refreshList();
     } catch (caught) {

@@ -84,7 +84,8 @@ describe('MarkdownContent — hostile input', () => {
     ['http:', '![x](http://app.example.test/a.png)'],
     ['protocol-relative', '![x](//app.example.test/a.png)'],
     ['relative', '![x](/relative.png)'],
-    ['attachment path with a bad uuid', '![x](/api/groups/12/attachments/not-a-uuid)'],
+    ['attachment path with a bad uuid', '![x](/attachments/not-a-uuid)'],
+    ['legacy group attachment path', '![x](/api/groups/12/attachments/3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41)'],
     ['bad drive uuid', '![x](drive:not-a-uuid)'],
     ['drive without uuid v4', '![x](drive:3f2b8c1e-9d4a-1e6b-8a1f-0c5d7e9b2a41)'],
     ['blob:', '![x](blob:https://app.example.test/1)'],
@@ -123,7 +124,7 @@ describe('MarkdownContent — hostile input', () => {
   });
 
   it('keeps a valid group attachment link and still blocks arbitrary relative urls', () => {
-    render('[ok](/api/groups/12/attachments/3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41) [bad](/relative.png) [uuid](/api/groups/12/attachments/not-a-uuid)');
+    render('[ok](/attachments/3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41) [bad](/relative.png) [uuid](/attachments/not-a-uuid)');
     const links = Array.from(container.querySelectorAll('a'));
     expect(links).toHaveLength(1);
     expect(links[0].className).toContain('markdown-attachment-link');
