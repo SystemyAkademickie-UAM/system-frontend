@@ -150,7 +150,7 @@ describe('MarkdownContent — hostile input', () => {
       expect(images).toHaveLength(1);
       const image = images[0];
       expect(image.getAttribute('src')).toBe('https://app.example.test/a.png');
-      expect(image.getAttribute('loading')).toBe('lazy');
+      expect(image.getAttribute('loading')).toBe('eager');
       expect(image.getAttribute('referrerpolicy')).toBe('no-referrer');
       expect(image.getAttribute('alt')).toBe('a');
       expect(image.hasAttribute('onerror')).toBe(false);

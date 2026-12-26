@@ -470,7 +470,6 @@ const [posts, setPosts] = useState([]);
                 dividerClassName="group-main-posts__card-divider"
                 textClassName="group-main-posts__card-text"
                 titleTag="h2"
-                fillWidth
                 trailing={createdLabel ? (
                   <time className="group-main-posts__published-at" dateTime={post.createdAt}>
                     {createdLabel}

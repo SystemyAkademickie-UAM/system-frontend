@@ -32,7 +32,6 @@ export default function SmartPostCard({
   onDoubleClick = null,
   emptyTitle = 'Bez tytułu',
   emptyText = 'Brak treści.',
-  fillWidth = false,
 }) {
 
 const innerRef = useRef(null);
@@ -51,7 +50,7 @@ const innerRef = useRef(null);
   return (
     <TexturedSurface
       className={['smart-post-card', surfaceClassName].filter(Boolean).join(' ')}
-      style={fillWidth || !cardWidth ? { width: '100%', maxWidth: '100%' } : { width: `${cardWidth}px`, maxWidth: '100%' }}
+      style={cardWidth ? { width: `${cardWidth}px`, maxWidth: '100%' } : { maxWidth: '100%' }}
     >
       <article ref={innerRef} className={innerClassName} onDoubleClick={onDoubleClick}>
         <div className={['smart-post-card__body', bodyClassName].filter(Boolean).join(' ')}>
