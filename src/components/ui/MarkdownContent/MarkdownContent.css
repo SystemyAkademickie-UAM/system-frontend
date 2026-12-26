@@ -142,10 +142,16 @@
 /* === OBRAZY I PLACEHOLDER === */
 .markdown-image {
   display: block;
+  clear: both;
   width: 100%;
   max-width: 100%;
   margin: 0.25rem 0;
   box-sizing: border-box;
+}
+
+.markdown-content p:has(> .markdown-image),
+.markdown-content p:has(.markdown-attachment-link) {
+  clear: both;
 }
 
 .markdown-image__img {

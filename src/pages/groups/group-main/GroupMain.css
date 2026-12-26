@@ -47,7 +47,7 @@
 }
 
 .smart-post-card .group-main-posts__card {
-  flex-direction: column;
+  display: flow-root;
 }
 
 .group-main-posts__card-body {
