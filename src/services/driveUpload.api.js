@@ -76,7 +76,7 @@ export function findQuotaExceededError(status, body) {
 
 /**
  * Reads the organization's storage usage (lecturer or administrator, own organization).
- * @returns {Promise<{ quotaBytes: number, usedBytes: number, availableBytes: number, usagePercent: number, maxFileSizeBytes: number, entryImageMaxDimension: number }>}
+ * @returns {Promise<{ quotaBytes: number, usedBytes: number, availableBytes: number, usagePercent: number, maxFileSizeBytes: number, entryImageMaxFileBytes: number, entryImageMaxDimension: number }>}
  * @throws {DriveUploadError}
  */
 export async function getStorageUsage() {

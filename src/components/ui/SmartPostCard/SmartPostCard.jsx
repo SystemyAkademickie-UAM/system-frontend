@@ -52,24 +52,32 @@ const innerRef = useRef(null);
       className={['smart-post-card', surfaceClassName].filter(Boolean).join(' ')}
       style={cardWidth ? { width: `${cardWidth}px`, maxWidth: '100%' } : { maxWidth: '100%' }}
     >
-      <article ref={innerRef} className={innerClassName} onDoubleClick={onDoubleClick}>
+      <article
+        ref={innerRef}
+        className={['smart-post-card__inner', innerClassName].filter(Boolean).join(' ')}
+        onDoubleClick={onDoubleClick}
+      >
+        <div className="smart-post-card__header" data-smart-post-header>
+          <div className="smart-post-card__heading">
+            <TitleWithDivider
+              title={displayTitle}
+              className={titleClassName}
+              dividerClassName={dividerClassName}
+              as={titleTag}
+              titleDataAttr="data-smart-post-title"
+            />
+          </div>
+          {trailing ? (
+            <div className="smart-post-card__trailing" data-smart-post-trailing>
+              {trailing}
+            </div>
+          ) : null}
+        </div>
         <div className={['smart-post-card__body', bodyClassName].filter(Boolean).join(' ')}>
-          <TitleWithDivider
-            title={displayTitle}
-            className={titleClassName}
-            dividerClassName={dividerClassName}
-            as={titleTag}
-            titleDataAttr="data-smart-post-title"
-          />
           <div className={textClassName}>
             {hasText ? <MarkdownContent source={displayText} variant="card" /> : <p>{emptyText}</p>}
           </div>
         </div>
-        {trailing ? (
-          <div className="smart-post-card__trailing" data-smart-post-trailing>
-            {trailing}
-          </div>
-        ) : null}
       </article>
     </TexturedSurface>
   );

@@ -33,6 +33,7 @@ const usageAt = (usedMb, overrides = {}) => ({
   availableBytes: (100 - usedMb) * MB,
   usagePercent: usedMb,
   maxFileSizeBytes: 4 * MB,
+  entryImageMaxFileBytes: 10 * MB,
   entryImageMaxDimension: 1600,
   ...overrides,
 });
@@ -254,11 +255,19 @@ describe('ImageInsertDialog upload tab', () => {
       expect(uploadEntryImage).not.toHaveBeenCalled();
     });
 
-    it('rejects a file over maxFileSizeBytes and shows the limit', async () => {
+    it('accepts an image between the banner limit and the shared file limit', async () => {
       await openUploadTab();
-      await pickFile(imageFile('big.png', 'image/png', 5 * MB));
+      await pickFile(imageFile('wide.png', 'image/png', 5 * MB));
 
-      expect(errorText()).toContain('Plik jest za duży (limit: 4 MB)');
+      expect(errorText()).toBeNull();
+      expect(byText('Prześlij')).toBeDefined();
+    });
+
+    it('rejects a file over entryImageMaxFileBytes and shows the shared limit', async () => {
+      await openUploadTab();
+      await pickFile(imageFile('big.png', 'image/png', 11 * MB));
+
+      expect(errorText()).toContain('Plik jest za duży (limit: 10 MB)');
       expect(uploadEntryImage).not.toHaveBeenCalled();
       expect(byText('Wstaw').disabled).toBe(true);
     });
@@ -291,7 +300,7 @@ describe('ImageInsertDialog upload tab', () => {
       ['unsupported_image_type', {}, 'Ten typ pliku nie jest obsługiwany. Wybierz obraz PNG, JPEG, GIF lub WebP.'],
       ['image_dimensions_too_large', {}, 'Obraz ma zbyt wiele pikseli. Zmniejsz jego wymiary i spróbuj ponownie.'],
       ['image_too_many_frames', {}, 'Animacja ma zbyt wiele klatek. Skróć ją i spróbuj ponownie.'],
-      ['too_large', {}, 'Plik jest za duży (limit: 4 MB). Wybierz mniejszy obraz.'],
+      ['too_large', {}, 'Plik jest za duży (limit: 10 MB). Wybierz mniejszy obraz.'],
       ['forbidden', {}, 'Obrazy do wpisów mogą przesyłać tylko osoby prowadzące.'],
       ['network', {}, 'Nie udało się przesłać pliku. Sprawdź połączenie z internetem i spróbuj ponownie.'],
       ['unknown', {}, 'Nie udało się przesłać obrazu. Spróbuj ponownie.'],

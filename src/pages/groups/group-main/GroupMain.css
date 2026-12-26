@@ -46,6 +46,10 @@
   padding: 1rem 1.25rem;
 }
 
+.smart-post-card .group-main-posts__card {
+  flex-direction: column;
+}
+
 .group-main-posts__card-body {
   flex: 1 1 auto;
   width: 100%;

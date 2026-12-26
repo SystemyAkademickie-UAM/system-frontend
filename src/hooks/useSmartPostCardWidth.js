@@ -49,7 +49,8 @@ const [cardWidth, setCardWidth] = useState(null);
 
       const innerStyles = getComputedStyle(anchor);
       const paddingX = parseFloat(innerStyles.paddingLeft) + parseFloat(innerStyles.paddingRight);
-      const gap = parseFloat(innerStyles.gap) || 0;
+      const headerElement = anchor.querySelector('[data-smart-post-header]');
+      const gap = parseFloat(getComputedStyle(headerElement ?? anchor).gap) || 0;
       const trailingElement = anchor.querySelector('[data-smart-post-trailing]');
       const trailingWidth = trailingElement?.getBoundingClientRect().width ?? 0;
       const maxContentWidth = Math.max(

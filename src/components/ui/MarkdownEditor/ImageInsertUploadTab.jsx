@@ -112,7 +112,7 @@ export default function ImageInsertUploadTab({ language, draft, onDraftChange })
   const [isDragging, setIsDragging] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const fileInputRef = useRef(null);
-  const maxFileSizeBytes = usage?.maxFileSizeBytes ?? ENTRY_IMAGE_FALLBACK_MAX_FILE_BYTES;
+  const maxFileSizeBytes = usage?.entryImageMaxFileBytes ?? ENTRY_IMAGE_FALLBACK_MAX_FILE_BYTES;
 
   useEffect(() => {
     let cancelled = false;
