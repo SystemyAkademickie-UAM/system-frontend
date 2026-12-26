@@ -63,7 +63,7 @@ function MarkdownLink({ href, children }) {
     return (
       <a className="markdown-attachment-link" href={resolvedHref} target="_blank" rel="noopener noreferrer">
         <AttachmentIcon />
-        {children}
+        <span className="markdown-attachment-link__name">{children}</span>
       </a>
     );
   }
