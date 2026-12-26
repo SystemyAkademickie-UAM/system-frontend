@@ -15,10 +15,10 @@ import MarkdownEditor from './MarkdownEditor.jsx';
 
 const IMAGE_URL = 'https://app.example.test/a.png';
 
-function ControlledEditor({ initial = '', maxLength, onValue }) {
+function ControlledEditor({ initial = '', maxLength, onValue, groupId }) {
   const [value, setValue] = useState(initial);
   onValue?.(value);
-  return createElement(MarkdownEditor, { id: 'editor', value, onChange: setValue, maxLength });
+  return createElement(MarkdownEditor, { id: 'editor', value, onChange: setValue, maxLength, groupId });
 }
 
 describe('MarkdownEditor', () => {
@@ -84,6 +84,20 @@ describe('MarkdownEditor', () => {
       expect(button.getAttribute('aria-label')).toBeTruthy();
     }
     expect(tool('bold').getAttribute('aria-label')).toBe('Pogrubienie (Ctrl+B)');
+  });
+
+  it('omits the attach-file button when groupId is not passed', () => {
+    mount();
+    expect(tool('attach')).toBeNull();
+  });
+
+  it('shows the attach-file button next to the image button when groupId is passed', () => {
+    mount({ groupId: 12 });
+    const attach = tool('attach');
+    expect(attach).not.toBeNull();
+    expect(attach.getAttribute('aria-label')).toBe('Załącz plik');
+    const actions = Array.from(container.querySelectorAll('[role="toolbar"] button')).map((button) => button.getAttribute('data-action'));
+    expect(actions.indexOf('attach')).toBe(actions.indexOf('image') + 1);
   });
 
   it('uses monochrome svg icons instead of emoji for link, image and diagram', () => {

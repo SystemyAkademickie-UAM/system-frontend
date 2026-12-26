@@ -110,7 +110,7 @@ export const ROUTE_TABLE = [
     pageTitle: 'Zarządzanie przestrzenią dyskową',
     pageModule: 'pages/disk-space/DiskSpaceContent.jsx',
     contentModule: 'pages/disk-space/DiskSpaceContent.jsx',
-    roles: ['admin'],
+    roles: ['admin', 'superadmin'],
   },
   {
     id: 'app.documents',

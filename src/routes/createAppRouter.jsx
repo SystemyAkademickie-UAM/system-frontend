@@ -172,7 +172,7 @@ const appRouteTree = [
           { path: 'users', element: withGuard(<UserManagementPage />, { allowedRoles: [APP_ROLE.ADMIN, APP_ROLE.SUPERADMIN] }) },
           { path: 'userManagement', element: <Navigate to="/users" replace /> },
           { path: 'courseManagement', element: <Navigate to="/groups" replace /> },
-          { path: 'disk-space', element: withGuard(<DiskSpacePage />, { allowedRoles: [APP_ROLE.ADMIN] }) },
+          { path: 'disk-space', element: withGuard(<DiskSpacePage />, { allowedRoles: [APP_ROLE.ADMIN, APP_ROLE.SUPERADMIN] }) },
           { path: 'statistics', element: withGuard(<StatisticsPage />, { allowedRoles: [APP_ROLE.ADMIN, APP_ROLE.SUPERADMIN] }) },
 
           { path: 'organizations', element: withGuard(<OrganizationManagementPage />, { allowedRoles: [APP_ROLE.SUPERADMIN] }) },

@@ -6,6 +6,7 @@
 
 // === IMPORTY I STAŁE MODUŁU ===
 import { defaultSchema } from 'rehype-sanitize';
+import { isGroupAttachmentPath } from '../../../services/groupAttachments.api.js';
 
 const LINK_PROTOCOLS = ['http', 'https', 'mailto'];
 const IMAGE_PROTOCOLS = ['https', 'drive'];
@@ -53,6 +54,9 @@ export const markdownSchema = {
  */
 export function markdownUrlTransform(url, key) {
   const trimmed = String(url ?? '').trim();
+  if (isGroupAttachmentPath(trimmed)) {
+    return trimmed;
+  }
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(trimmed)?.[1]?.toLowerCase();
   if (!scheme) {
     return '';

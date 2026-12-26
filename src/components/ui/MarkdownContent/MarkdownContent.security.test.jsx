@@ -14,7 +14,7 @@ vi.mock('../../../utils/LANGUAGECOOKIE.js', () => ({
 import MarkdownContent from './MarkdownContent.jsx';
 
 const VALID_UUID = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
-const FORBIDDEN_SELECTOR = 'script, iframe, style, object, embed, form, input, svg:not(.markdown-image__icon), link, meta, base';
+const FORBIDDEN_SELECTOR = 'script, iframe, style, object, embed, form, input, svg:not(.markdown-image__icon):not(.markdown-attachment__icon), link, meta, base';
 
 describe('MarkdownContent — hostile input', () => {
   let container;
@@ -84,6 +84,7 @@ describe('MarkdownContent — hostile input', () => {
     ['http:', '![x](http://app.example.test/a.png)'],
     ['protocol-relative', '![x](//app.example.test/a.png)'],
     ['relative', '![x](/relative.png)'],
+    ['attachment path with a bad uuid', '![x](/api/groups/12/attachments/not-a-uuid)'],
     ['bad drive uuid', '![x](drive:not-a-uuid)'],
     ['drive without uuid v4', '![x](drive:3f2b8c1e-9d4a-1e6b-8a1f-0c5d7e9b2a41)'],
     ['blob:', '![x](blob:https://app.example.test/1)'],
@@ -119,6 +120,21 @@ describe('MarkdownContent — hostile input', () => {
   it('drops relative and fragment links', () => {
     render('[a](/internal) [b](#frag) [c](//app.example.test)');
     expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('keeps a valid group attachment link and still blocks arbitrary relative urls', () => {
+    render('[ok](/api/groups/12/attachments/3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41) [bad](/relative.png) [uuid](/api/groups/12/attachments/not-a-uuid)');
+    const links = Array.from(container.querySelectorAll('a'));
+    expect(links).toHaveLength(1);
+    expect(links[0].className).toContain('markdown-attachment-link');
+    expect(container.querySelector('img')).toBeNull();
+    expectNoLiveMarkup();
+  });
+
+  it('does not render raw svg from markdown', () => {
+    render('<svg onload="alert(1)"><circle /></svg>');
+    expect(container.querySelector('svg:not(.markdown-image__icon):not(.markdown-attachment__icon)')).toBeNull();
+    expectNoLiveMarkup();
   });
 
   it('does not render task-list checkboxes', () => {

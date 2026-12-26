@@ -6,6 +6,7 @@
 
 // === IMPORTY I STAŁE MODUŁU ===
 import { buildDriveBannerUrl } from '../../../constants/drive.constants.js';
+import { buildGroupAttachmentUrl, isGroupAttachmentPath } from '../../../services/groupAttachments.api.js';
 
 /** Minimum height (px) reserved for a loading or unavailable image, so the layout does not jump. */
 export const IMAGE_PLACEHOLDER_MIN_HEIGHT_PX = 96;
@@ -58,11 +59,16 @@ export function isDriveUuid(value) {
  * Resolves a markdown image source to a loadable URL.
  *
  * @param {unknown} src
- * @returns {{ kind: 'external' | 'drive', url: string } | null} `null` when the source is not allowed.
+ * @returns {{ kind: 'external' | 'drive' | 'attachment', url: string } | null} `null` when the source is not allowed.
  */
 export function resolveImageSrc(src) {
   if (typeof src !== 'string') {
     return null;
+  }
+
+  if (isGroupAttachmentPath(src)) {
+    const url = buildGroupAttachmentUrl(src);
+    return url ? { kind: 'attachment', url } : null;
   }
 
   if (src.startsWith(DRIVE_IMAGE_PREFIX)) {

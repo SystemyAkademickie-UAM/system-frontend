@@ -10,9 +10,10 @@ import CharacterCounter from '../CharacterCounter/CharacterCounter.jsx';
 import InfoTooltip from '../InfoTooltip/InfoTooltip.jsx';
 import MarkdownContent from '../MarkdownContent/MarkdownContent.jsx';
 import ImageInsertDialog from './ImageInsertDialog.jsx';
+import FileAttachmentDialog from './FileAttachmentDialog.jsx';
 import { POST_CONTENT_MAX_LENGTH } from '../../../constants/fieldLimits.js';
 import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
-import { applyFormat, continueListOnEnter, FORMAT_KIND, insertImage } from '../../../utils/markdownEditing.js';
+import { applyFormat, continueListOnEnter, FORMAT_KIND, insertImage, insertSnippet } from '../../../utils/markdownEditing.js';
 import '../../../pages/groups/group-rewards/shared/rewardsModals.css';
 import './MarkdownEditor.css';
 
@@ -35,6 +36,7 @@ const HELPEXAMPLES__TEXTLABEL = {
     '- lista punktowana / 1. numerowana',
     '[tekst](https://adres)',
     '![opis](https://adres/obraz.png)',
+    'Załącz plik — PDF, DOCX i inne pliki grupy',
     '```mermaid … ``` — diagram',
   ].join('\n'),
   english: [
@@ -43,11 +45,13 @@ const HELPEXAMPLES__TEXTLABEL = {
     '- bulleted list / 1. numbered',
     '[text](https://address)',
     '![description](https://address/image.png)',
+    'Attach file — PDF, DOCX and other group files',
     '```mermaid … ``` — diagram',
   ].join('\n'),
 };
 
 const IMAGE_ACTION = 'image';
+const ATTACH_ACTION = 'attach';
 const TOOLBAR_ICON_SIZE = 14;
 
 function ToolbarSvg({ children }) {
@@ -84,6 +88,11 @@ const TOOLBAR_ICONS = {
       <path d="M3 16l5-5 4 4 3-3 6 6" />
     </ToolbarSvg>
   ),
+  [ATTACH_ACTION]: (
+    <ToolbarSvg>
+      <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 0 1 4.95 4.95l-8.5 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78" />
+    </ToolbarSvg>
+  ),
   [FORMAT_KIND.diagram]: (
     <ToolbarSvg>
       <rect x="3" y="3" width="8" height="6" rx="1" />
@@ -107,6 +116,7 @@ const TOOLBAR_BUTTONS = [
   { action: FORMAT_KIND.codeBlock, glyph: '{ }', label: { polish: 'Blok kodu', english: 'Code block' } },
   { action: FORMAT_KIND.link, label: { polish: 'Link (Ctrl+K)', english: 'Link (Ctrl+K)' } },
   { action: IMAGE_ACTION, label: { polish: 'Obraz', english: 'Image' } },
+  { action: ATTACH_ACTION, label: { polish: 'Załącz plik', english: 'Attach file' } },
   { action: FORMAT_KIND.rule, glyph: '—', label: { polish: 'Linia pozioma', english: 'Horizontal rule' } },
   { action: FORMAT_KIND.diagram, label: { polish: 'Wstaw diagram', english: 'Insert diagram' } },
 ];
@@ -161,6 +171,7 @@ function applyNativeReplacement(textarea, editStart, editEnd, replacement) {
  * @param {number} [props.rows=8]
  * @param {string} [props.className]
  * @param {string} [props.textareaClassName]
+ * @param {number | string | null} [props.groupId]
  */
 export default function MarkdownEditor({
   value,
@@ -172,6 +183,7 @@ export default function MarkdownEditor({
   rows = 8,
   className = '',
   textareaClassName = 'rewards-modal__textarea',
+  groupId = null,
 }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const generatedId = useId();
@@ -180,6 +192,11 @@ export default function MarkdownEditor({
   const pendingSelectionRef = useRef(null);
   const [activeTab, setActiveTab] = useState(TAB.write);
   const [imageDialog, setImageDialog] = useState(null);
+  const [attachmentDialog, setAttachmentDialog] = useState(null);
+  const canAttachFiles = Boolean(groupId);
+  const toolbarButtons = canAttachFiles
+    ? TOOLBAR_BUTTONS
+    : TOOLBAR_BUTTONS.filter((button) => button.action !== ATTACH_ACTION);
 
   const text = value ?? '';
   const isOverLimit = text.length > maxLength;
@@ -214,6 +231,10 @@ export default function MarkdownEditor({
     const { start, end } = readSelection();
     if (action === IMAGE_ACTION) {
       setImageDialog({ start, end, selectedText: text.slice(start, end) });
+      return;
+    }
+    if (action === ATTACH_ACTION) {
+      setAttachmentDialog({ start, end });
       return;
     }
     commit(applyFormat(text, start, end, action, formatLabels));
@@ -251,6 +272,12 @@ export default function MarkdownEditor({
     commit(insertImage(text, start, end, image));
   };
 
+  const handleAttachmentInsert = (snippet) => {
+    const { start, end } = attachmentDialog;
+    setAttachmentDialog(null);
+    commit(insertSnippet(text, start, end, snippet));
+  };
+
   const handleTextChange = (event) => {
     pendingSelectionRef.current = null;
     onChange(event.target.value);
@@ -280,7 +307,7 @@ export default function MarkdownEditor({
         ))}
       </div>
       <div className="markdown-editor__toolbar" role="toolbar" aria-label={TOOLBAR__TEXTLABEL[LANGUAGE]}>
-        {TOOLBAR_BUTTONS.map((button) => (
+        {toolbarButtons.map((button) => (
           <button
             key={button.action}
             type="button"
@@ -330,6 +357,14 @@ export default function MarkdownEditor({
         onClose={() => setImageDialog(null)}
         onInsert={handleImageInsert}
       />
+      {canAttachFiles ? (
+        <FileAttachmentDialog
+          isOpen={attachmentDialog !== null}
+          groupId={groupId}
+          onClose={() => setAttachmentDialog(null)}
+          onInsert={handleAttachmentInsert}
+        />
+      ) : null}
     </div>
   );
 }
