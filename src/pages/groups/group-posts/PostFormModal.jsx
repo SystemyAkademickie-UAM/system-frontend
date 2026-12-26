@@ -175,6 +175,7 @@ export default function PostFormModal({
   onClose,
   onConfirm,
   isLoading = false,
+  groupId = null,
 }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -267,6 +268,7 @@ const datetimeRowClassName = [
           onChange={(value) => setForm((prev) => ({ ...prev, text: value }))}
           placeholder={TEXTPLACEHOLDER__TEXTLABEL[LANGUAGE]}
           className="rewards-modal__field"
+          groupId={groupId}
         />
         <div className="rewards-modal__field">
           <PostOptionCheckbox

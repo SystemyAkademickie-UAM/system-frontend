@@ -14,6 +14,14 @@ vi.mock('../../services/organizationAdmin.api.js', async (importOriginal) => ({
   deleteOrganizationStorageFile: vi.fn(),
 }));
 
+vi.mock('../../services/groupAttachments.api.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  listAdminOrganizationGroupStorage: vi.fn(),
+  getAdminGroupStorageDetail: vi.fn(),
+  deleteAdminGroupAttachment: vi.fn(),
+  cleanAdminGroupStorage: vi.fn(),
+}));
+
 import { ToastProvider } from '../../components/ui/Toast/Toast.jsx';
 import {
   StorageFileInUseError,
@@ -21,6 +29,12 @@ import {
   getOrganizationStorage,
   listManageableOrganizations,
 } from '../../services/organizationAdmin.api.js';
+import {
+  cleanAdminGroupStorage,
+  deleteAdminGroupAttachment,
+  getAdminGroupStorageDetail,
+  listAdminOrganizationGroupStorage,
+} from '../../services/groupAttachments.api.js';
 import DiskSpaceContent from './DiskSpaceContent.jsx';
 
 const FIRST_REF = '11111111-1111-4111-8111-111111111111';
@@ -86,6 +100,10 @@ describe('DiskSpaceContent', () => {
     listManageableOrganizations.mockResolvedValue([
       { id: 1, name: 'Wydział Matematyki i Informatyki UAM', loginMethod: 'saml' },
     ]);
+    listAdminOrganizationGroupStorage.mockResolvedValue({
+      organization: { quotaBytes: 104857600, usedBytes: 10485760 },
+      groups: [],
+    });
   });
 
   afterEach(() => {
@@ -169,7 +187,7 @@ describe('DiskSpaceContent', () => {
     const confirmPanel = () => container.querySelector('[data-testid="disk-space-confirm"]');
 
     const openDeleteConfirmForRow = async (rowIndex) => {
-      const row = container.querySelectorAll('tbody tr')[rowIndex];
+      const row = container.querySelectorAll('.disk-space-files-card tbody tr')[rowIndex];
       await click(row.querySelector('[aria-label="Więcej opcji"]'));
       await click(document.body.querySelector('[role="menuitem"]'));
     };
@@ -180,7 +198,7 @@ describe('DiskSpaceContent', () => {
 
     it('shows "used in N entries" and "group banner" badges from the DTO', async () => {
       await renderComponent();
-      const rows = container.querySelectorAll('tbody tr');
+      const rows = container.querySelectorAll('.disk-space-files-card tbody tr');
       // Newest first: the second file is the first row.
       expect(rows[1].textContent).toContain('Użyty w 3 wpisach');
       expect(rows[1].textContent).not.toContain('Baner grupy');
@@ -207,7 +225,7 @@ describe('DiskSpaceContent', () => {
       expect(deleteOrganizationStorageFile).toHaveBeenCalledTimes(1);
       expect(deleteOrganizationStorageFile).toHaveBeenCalledWith(1, FIRST_REF, { force: false });
       expect(getOrganizationStorage).toHaveBeenCalledTimes(2);
-      expect(container.querySelectorAll('tbody tr').length).toBe(1);
+      expect(container.querySelectorAll('.disk-space-files-card tbody tr').length).toBe(1);
       expect(confirmPanel()).toBeNull();
       expect(document.body.textContent).toContain('Zwolniono 2,4 MB; zajęte 40 z 100 MB');
     });
@@ -250,6 +268,109 @@ describe('DiskSpaceContent', () => {
       const toasts = document.body.querySelectorAll('.maq-toast');
       expect(toasts.length).toBe(1);
       expect(toasts[0].textContent).toContain('Usunięto 2 z 2 plików. Zwolniono 3 MB; zajęte 8 z 100 MB');
+    });
+  });
+
+  describe('group attachments storage', () => {
+    const GROUP_ID = 10;
+    const ATTACHMENT_ID = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
+    const GROUPS_STORAGE = {
+      organization: { quotaBytes: 104857600, usedBytes: 10485760 },
+      groups: [
+        {
+          groupId: GROUP_ID,
+          name: 'Algorytmy Zaawansowane',
+          lecturerName: 'Tomasz Lis',
+          attachmentBytes: 4096,
+          attachmentCount: 1,
+          groupQuotaBytes: 52428800,
+        },
+      ],
+    };
+    const GROUP_DETAIL = {
+      groupId: GROUP_ID,
+      name: 'Algorytmy Zaawansowane',
+      lecturerName: 'Tomasz Lis',
+      attachmentBytes: 4096,
+      attachmentCount: 1,
+      groupQuotaBytes: 52428800,
+      files: [
+        {
+          id: ATTACHMENT_ID,
+          originalFilename: 'notes.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 4096,
+          createdAt: '2026-12-01T10:00:00.000Z',
+          uploaderUserId: 7,
+          uploaderName: 'Tomasz Lis',
+        },
+      ],
+    };
+
+    const click = async (element) => {
+      await act(async () => {
+        element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+    };
+    const buttonByText = (scope, text) => Array.from(scope.querySelectorAll('button')).find((button) => button.textContent === text);
+
+    beforeEach(() => {
+      getOrganizationStorage.mockResolvedValue(MOCK_STORAGE);
+      listAdminOrganizationGroupStorage.mockResolvedValue(GROUPS_STORAGE);
+      getAdminGroupStorageDetail.mockResolvedValue(GROUP_DETAIL);
+    });
+
+    it('lists per-group attachment usage and expands the file list', async () => {
+      await renderComponent();
+      const section = container.querySelector('[data-testid="group-attachments-storage"]');
+      expect(section).not.toBeNull();
+      expect(section.textContent).toContain('Załączniki grup (pliki z wpisów)');
+      expect(section.textContent).toContain('Algorytmy Zaawansowane');
+      expect(section.textContent).toContain('Tomasz Lis');
+
+      await click(buttonByText(section, 'Pokaż pliki'));
+      expect(getAdminGroupStorageDetail).toHaveBeenCalledWith(1, GROUP_ID);
+      expect(section.textContent).toContain('notes.pdf');
+      expect(section.textContent).toContain('application/pdf');
+    });
+
+    it('deletes one group attachment and refreshes storage', async () => {
+      deleteAdminGroupAttachment.mockResolvedValue({ releasedBytes: 4096, usedBytes: 0 });
+      await renderComponent();
+      const section = container.querySelector('[data-testid="group-attachments-storage"]');
+      await click(buttonByText(section, 'Pokaż pliki'));
+      getAdminGroupStorageDetail.mockResolvedValue({ ...GROUP_DETAIL, files: [], attachmentCount: 0, attachmentBytes: 0 });
+      listAdminOrganizationGroupStorage.mockResolvedValue({
+        ...GROUPS_STORAGE,
+        groups: [{ ...GROUPS_STORAGE.groups[0], attachmentCount: 0, attachmentBytes: 0 }],
+      });
+
+      await click(buttonByText(section, 'Usuń'));
+      expect(section.textContent).toContain('Czy na pewno usunąć');
+      await click(buttonByText(section, 'Usuń plik'));
+
+      expect(deleteAdminGroupAttachment).toHaveBeenCalledWith(1, GROUP_ID, ATTACHMENT_ID);
+      expect(getOrganizationStorage.mock.calls.length).toBeGreaterThan(1);
+      expect(listAdminOrganizationGroupStorage.mock.calls.length).toBeGreaterThan(1);
+    });
+
+    it('bulk-cleans a group after confirmation and refreshes storage', async () => {
+      cleanAdminGroupStorage.mockResolvedValue({ deletedCount: 1, releasedBytes: 4096 });
+      await renderComponent();
+      const section = container.querySelector('[data-testid="group-attachments-storage"]');
+      listAdminOrganizationGroupStorage.mockResolvedValue({
+        ...GROUPS_STORAGE,
+        groups: [{ ...GROUPS_STORAGE.groups[0], attachmentCount: 0, attachmentBytes: 0 }],
+      });
+
+      await click(buttonByText(section, 'Wyczyść grupę'));
+      expect(section.textContent).toContain('Algorytmy Zaawansowane');
+      expect(section.textContent).toContain('Banery grup pozostaną nietknięte');
+      await click(buttonByText(section, 'Wyczyść'));
+
+      expect(cleanAdminGroupStorage).toHaveBeenCalledWith(1, GROUP_ID);
+      expect(getOrganizationStorage.mock.calls.length).toBeGreaterThan(1);
+      expect(listAdminOrganizationGroupStorage.mock.calls.length).toBeGreaterThan(1);
     });
   });
 });

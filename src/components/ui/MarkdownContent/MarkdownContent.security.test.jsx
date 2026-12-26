@@ -14,7 +14,7 @@ vi.mock('../../../utils/LANGUAGECOOKIE.js', () => ({
 import MarkdownContent from './MarkdownContent.jsx';
 
 const VALID_UUID = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
-const FORBIDDEN_SELECTOR = 'script, iframe, style, object, embed, form, input, svg:not(.markdown-image__icon), link, meta, base';
+const FORBIDDEN_SELECTOR = 'script, iframe, style, object, embed, form, input, svg:not(.markdown-image__icon):not(.markdown-attachment__icon), link, meta, base';
 
 describe('MarkdownContent — hostile input', () => {
   let container;
@@ -84,6 +84,8 @@ describe('MarkdownContent — hostile input', () => {
     ['http:', '![x](http://app.example.test/a.png)'],
     ['protocol-relative', '![x](//app.example.test/a.png)'],
     ['relative', '![x](/relative.png)'],
+    ['attachment path with a bad uuid', '![x](/attachments/not-a-uuid)'],
+    ['legacy group attachment path', '![x](/api/groups/12/attachments/3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41)'],
     ['bad drive uuid', '![x](drive:not-a-uuid)'],
     ['drive without uuid v4', '![x](drive:3f2b8c1e-9d4a-1e6b-8a1f-0c5d7e9b2a41)'],
     ['blob:', '![x](blob:https://app.example.test/1)'],
@@ -121,6 +123,21 @@ describe('MarkdownContent — hostile input', () => {
     expect(container.querySelector('a')).toBeNull();
   });
 
+  it('keeps a valid group attachment link and still blocks arbitrary relative urls', () => {
+    render('[ok](/attachments/3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41) [bad](/relative.png) [uuid](/attachments/not-a-uuid)');
+    const links = Array.from(container.querySelectorAll('a'));
+    expect(links).toHaveLength(1);
+    expect(links[0].className).toContain('markdown-attachment-link');
+    expect(container.querySelector('img')).toBeNull();
+    expectNoLiveMarkup();
+  });
+
+  it('does not render raw svg from markdown', () => {
+    render('<svg onload="alert(1)"><circle /></svg>');
+    expect(container.querySelector('svg:not(.markdown-image__icon):not(.markdown-attachment__icon)')).toBeNull();
+    expectNoLiveMarkup();
+  });
+
   it('does not render task-list checkboxes', () => {
     render('- [ ] open\n- [x] done');
     expect(container.querySelector('input')).toBeNull();
@@ -133,7 +150,7 @@ describe('MarkdownContent — hostile input', () => {
       expect(images).toHaveLength(1);
       const image = images[0];
       expect(image.getAttribute('src')).toBe('https://app.example.test/a.png');
-      expect(image.getAttribute('loading')).toBe('lazy');
+      expect(image.getAttribute('loading')).toBe('eager');
       expect(image.getAttribute('referrerpolicy')).toBe('no-referrer');
       expect(image.getAttribute('alt')).toBe('a');
       expect(image.hasAttribute('onerror')).toBe(false);

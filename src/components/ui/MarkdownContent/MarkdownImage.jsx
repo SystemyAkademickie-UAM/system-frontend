@@ -79,9 +79,10 @@ function MarkdownImageLoader({ resolved, alt, title, label }) {
         src={resolved.url}
         alt={alt}
         title={title || undefined}
-        loading="lazy"
+        loading="eager"
         decoding="async"
         referrerPolicy="no-referrer"
+        style={isLoading ? PLACEHOLDER_STYLE : undefined}
         onLoad={() => setStatus('loaded')}
         onError={() => setStatus('failed')}
       />

@@ -32,6 +32,8 @@
 .group-main-posts__card-surface {
   width: auto;
   max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .group-main-posts__card {
@@ -44,8 +46,15 @@
   padding: 1rem 1.25rem;
 }
 
+.smart-post-card .group-main-posts__card {
+  display: flow-root;
+}
+
 .group-main-posts__card-body {
   flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -70,6 +79,9 @@
 
 .group-main-posts__card-text {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   font-size: var(--font-size-body);
   line-height: 1.55;
   color: var(--color-text-secondary);

@@ -5,6 +5,7 @@
 
 // === IMPORTY I ZALEŻNOŚCI ===
 import { useCallback, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Button, SearchBar } from '../../../components/ui/index.js';
 import SmartPostCard from '../../../components/ui/SmartPostCard/SmartPostCard.jsx';
 import { DataTableRowActions } from '../../../components/ui/DataTable/DataTable.jsx';
@@ -131,6 +132,7 @@ function filterPosts(posts, query) {
 
 export default function PostsContent() {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
+  const { groupId } = useParams();
   const nav = useGroupSubNav('group-activities');
   const {
     posts,
@@ -295,6 +297,7 @@ const [modalLoading, setModalLoading] = useState(false);
         onClose={closeModal}
         onConfirm={handleCreateConfirm}
         isLoading={modalLoading}
+        groupId={groupId}
       />
       <PostFormModal
         isOpen={activeModal?.type === 'edit'}
@@ -302,6 +305,7 @@ const [modalLoading, setModalLoading] = useState(false);
         onClose={closeModal}
         onConfirm={handleEditConfirm}
         isLoading={modalLoading}
+        groupId={groupId}
       />
       <PostDeleteModal
         isOpen={activeModal?.type === 'delete'}

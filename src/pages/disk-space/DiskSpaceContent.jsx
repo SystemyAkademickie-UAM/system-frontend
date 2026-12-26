@@ -27,6 +27,7 @@ import {
   USEDINENTRIES__TEXTLABEL,
 } from './diskSpaceDeletionMessages.js';
 import useDiskSpaceFileDeletion from './useDiskSpaceFileDeletion.js';
+import GroupAttachmentsStorageSection from './GroupAttachmentsStorageSection.jsx';
 import './DiskSpaceContent.css';
 
 const TEXTS = {
@@ -170,6 +171,7 @@ export default function DiskSpaceContent() {
   const [loadingOrgs, setLoadingOrgs] = useState(true);
   const [loadingStorage, setLoadingStorage] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [groupStorageReloadToken, setGroupStorageReloadToken] = useState(0);
 
   // Search & Sort state
   const [searchQuery, setSearchQuery] = useState('');
@@ -215,6 +217,7 @@ export default function DiskSpaceContent() {
       try {
         const data = await getOrganizationStorage(orgId);
         setStorageData(data);
+        setGroupStorageReloadToken((token) => token + 1);
       } catch (err) {
         setErrorMessage(err instanceof Error ? err.message : copy.errorLoading);
       } finally {
@@ -653,6 +656,12 @@ export default function DiskSpaceContent() {
                 </div>
               )}
             </section>
+            <GroupAttachmentsStorageSection
+              organizationId={selectedOrgId}
+              language={language}
+              reloadToken={groupStorageReloadToken}
+              onStorageChanged={() => fetchStorage(selectedOrgId, { silent: true })}
+            />
           </>
         ) : null}
       </div>

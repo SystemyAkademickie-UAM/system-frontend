@@ -92,4 +92,24 @@ describe('MarkdownContent — rendering', () => {
     expect(wrapper.className).toContain('markdown-content--preview');
     expect(wrapper.className).toContain('extra');
   });
+
+  it('renders a group attachment link as a pill that opens in a new tab', () => {
+    const attachmentId = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
+    render(`[notes.pdf](/attachments/${attachmentId})`);
+    const link = container.querySelector('a.markdown-attachment-link');
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href').endsWith(`/attachments/${attachmentId}`)).toBe(true);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.querySelector('svg.markdown-attachment__icon')).not.toBeNull();
+    expect(link.textContent).toContain('notes.pdf');
+  });
+
+  it('renders a group attachment image through the API base URL', () => {
+    const attachmentId = '3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a41';
+    render(`![wykres](/attachments/${attachmentId})`);
+    const image = container.querySelector('img');
+    expect(image).not.toBeNull();
+    expect(image.getAttribute('src').endsWith(`/attachments/${attachmentId}`)).toBe(true);
+  });
 });

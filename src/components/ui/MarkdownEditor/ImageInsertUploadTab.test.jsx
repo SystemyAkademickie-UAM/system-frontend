@@ -33,6 +33,7 @@ const usageAt = (usedMb, overrides = {}) => ({
   availableBytes: (100 - usedMb) * MB,
   usagePercent: usedMb,
   maxFileSizeBytes: 4 * MB,
+  entryImageMaxFileBytes: 10 * MB,
   entryImageMaxDimension: 1600,
   ...overrides,
 });
@@ -164,7 +165,7 @@ describe('ImageInsertDialog upload tab', () => {
       await click(byText('Prześlij'));
       await flush();
 
-      expect(uploadEntryImage).toHaveBeenCalledWith(file);
+      expect(uploadEntryImage).toHaveBeenCalledWith(file, undefined);
       expect(body().querySelector('[data-testid="image-upload-result"]').textContent).toContain('Zoptymalizowano: 3,1 MB → 420 KB');
       expect(getStorageUsage).toHaveBeenCalledTimes(2);
       expect(body().querySelector('[data-testid="storage-usage"]').textContent).toContain('Wykorzystano 43 MB z 100 MB (43%)');
@@ -254,11 +255,19 @@ describe('ImageInsertDialog upload tab', () => {
       expect(uploadEntryImage).not.toHaveBeenCalled();
     });
 
-    it('rejects a file over maxFileSizeBytes and shows the limit', async () => {
+    it('accepts an image between the banner limit and the shared file limit', async () => {
       await openUploadTab();
-      await pickFile(imageFile('big.png', 'image/png', 5 * MB));
+      await pickFile(imageFile('wide.png', 'image/png', 5 * MB));
 
-      expect(errorText()).toContain('Plik jest za duży (limit: 4 MB)');
+      expect(errorText()).toBeNull();
+      expect(byText('Prześlij')).toBeDefined();
+    });
+
+    it('rejects a file over entryImageMaxFileBytes and shows the shared limit', async () => {
+      await openUploadTab();
+      await pickFile(imageFile('big.png', 'image/png', 11 * MB));
+
+      expect(errorText()).toContain('Plik jest za duży (limit: 10 MB)');
       expect(uploadEntryImage).not.toHaveBeenCalled();
       expect(byText('Wstaw').disabled).toBe(true);
     });
@@ -291,7 +300,7 @@ describe('ImageInsertDialog upload tab', () => {
       ['unsupported_image_type', {}, 'Ten typ pliku nie jest obsługiwany. Wybierz obraz PNG, JPEG, GIF lub WebP.'],
       ['image_dimensions_too_large', {}, 'Obraz ma zbyt wiele pikseli. Zmniejsz jego wymiary i spróbuj ponownie.'],
       ['image_too_many_frames', {}, 'Animacja ma zbyt wiele klatek. Skróć ją i spróbuj ponownie.'],
-      ['too_large', {}, 'Plik jest za duży (limit: 4 MB). Wybierz mniejszy obraz.'],
+      ['too_large', {}, 'Plik jest za duży (limit: 10 MB). Wybierz mniejszy obraz.'],
       ['forbidden', {}, 'Obrazy do wpisów mogą przesyłać tylko osoby prowadzące.'],
       ['network', {}, 'Nie udało się przesłać pliku. Sprawdź połączenie z internetem i spróbuj ponownie.'],
       ['unknown', {}, 'Nie udało się przesłać obrazu. Spróbuj ponownie.'],
@@ -344,6 +353,53 @@ describe('ImageInsertDialog upload tab', () => {
       await flush();
 
       expect(byText('Spróbuj ponownie')).toBeUndefined();
+    });
+  });
+
+  describe('group quota', () => {
+    const GROUP_ID = 100012;
+    const GROUP_QUOTA_BYTES = 50 * MB;
+
+    const groupUsageAt = (usedMb) => usageAt(usedMb, {
+      quotaBytes: GROUP_QUOTA_BYTES,
+      usedBytes: usedMb * MB,
+      availableBytes: (50 - usedMb) * MB,
+      usagePercent: (usedMb / 50) * 100,
+      maxFileSizeBytes: 10 * MB,
+      entryImageMaxFileBytes: 10 * MB,
+    });
+
+    it('shows the same group quota bar and 10 MB / 50 MB limits', async () => {
+      getStorageUsage.mockResolvedValue(groupUsageAt(4));
+      await openUploadTab({ groupId: GROUP_ID });
+
+      expect(getStorageUsage).toHaveBeenCalledWith(GROUP_ID);
+      expect(body().querySelector('[data-testid="storage-usage"]').textContent).toContain('Wykorzystano 4 MB z 50 MB (8%)');
+      expect(body().textContent).toContain('Maksymalny rozmiar pliku: 10 MB. Limit grupy: 50 MB.');
+    });
+
+    it('shows the group limits in English', async () => {
+      languageState.current = 'english';
+      getStorageUsage.mockResolvedValue(groupUsageAt(4));
+      await openUploadTab({ groupId: GROUP_ID });
+
+      expect(body().querySelector('[data-testid="storage-usage"]').textContent).toContain('Used 4 MB of 50 MB (8%)');
+      expect(body().textContent).toContain('Maximum file size: 10 MB. Group quota: 50 MB.');
+    });
+
+    it('sends groupId with the entry-image upload and refreshes group usage', async () => {
+      getStorageUsage.mockResolvedValue(groupUsageAt(4));
+      uploadEntryImage.mockResolvedValue({ driveRef: DRIVE_REF, size: 420 * 1024, originalSize: Math.round(3.1 * MB), width: 1600, height: 900 });
+      await openUploadTab({ groupId: GROUP_ID });
+      const file = imageFile();
+      await pickFile(file);
+      getStorageUsage.mockResolvedValue(groupUsageAt(5));
+      await click(byText('Prześlij'));
+      await flush();
+
+      expect(uploadEntryImage).toHaveBeenCalledWith(file, GROUP_ID);
+      expect(getStorageUsage).toHaveBeenCalledWith(GROUP_ID);
+      expect(body().querySelector('[data-testid="storage-usage"]').textContent).toContain('Wykorzystano 5 MB z 50 MB (10%)');
     });
   });
 });

@@ -61,6 +61,17 @@ describe('driveUpload.api', () => {
     });
   });
 
+  it('includes the public groupId when uploading from a group editor', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({
+      statusCode: 200, method: 'post', driveRef: DRIVE_REF, size: 100, mimeType: 'image/webp', originalSize: 200, width: 10, height: 10,
+    }));
+
+    await uploadEntryImage(file, 100012);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body.get('json'))).toEqual({
+      drive: { method: 'post', driveRef: '', size: file.size, purpose: 'entry', groupId: 100012 },
+    });
+  });
+
   it.each([
     ['413 with the quota body', jsonResponse(QUOTA_BODY, 413), 'storage_quota_exceeded'],
     ['415 unsupported type', jsonResponse({ statusCode: 415, code: 'unsupported_image_type' }, 415), 'unsupported_image_type'],
@@ -95,6 +106,14 @@ describe('driveUpload.api', () => {
 
     await expect(getStorageUsage()).resolves.toEqual(usage);
     expect(fetchMock.mock.calls[0][0].endsWith('/storage/usage')).toBe(true);
+  });
+
+  it('reads group storage usage when groupId is provided', async () => {
+    const usage = { quotaBytes: 52428800, usedBytes: 42, availableBytes: 52428758, usagePercent: 0, maxFileSizeBytes: 10485760, entryImageMaxFileBytes: 10485760, entryImageMaxDimension: 1600 };
+    fetchMock.mockResolvedValue(jsonResponse(usage));
+
+    await expect(getStorageUsage(100012)).resolves.toEqual(usage);
+    expect(fetchMock.mock.calls[0][0]).toContain('/storage/usage?groupId=100012');
   });
 
   it('maps a 403 usage answer to "forbidden"', async () => {

@@ -49,9 +49,12 @@ const [cardWidth, setCardWidth] = useState(null);
 
       const innerStyles = getComputedStyle(anchor);
       const paddingX = parseFloat(innerStyles.paddingLeft) + parseFloat(innerStyles.paddingRight);
-      const gap = parseFloat(innerStyles.gap) || 0;
       const trailingElement = anchor.querySelector('[data-smart-post-trailing]');
       const trailingWidth = trailingElement?.getBoundingClientRect().width ?? 0;
+      const trailingMargin = trailingElement
+        ? parseFloat(getComputedStyle(trailingElement).marginLeft) || 0
+        : 0;
+      const gap = parseFloat(innerStyles.gap) || trailingMargin;
       const maxContentWidth = Math.max(
         MIN_TEXT_WIDTH,
         listWidth - paddingX - trailingWidth - gap,
@@ -64,6 +67,7 @@ const [cardWidth, setCardWidth] = useState(null);
       const titleElement = anchor.querySelector('[data-smart-post-title]');
       const titleWidth = titleElement?.scrollWidth ?? 0;
       const resolvedContentWidth = Math.max(contentWidth, titleWidth, MIN_TEXT_WIDTH);
+      anchor.style.setProperty('--smart-post-trailing-space', `${trailingWidth + gap}px`);
       setCardWidth(resolvedContentWidth + paddingX + trailingWidth + gap);
     };
 

@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { applyFormat, buildDiagramTemplate, continueListOnEnter, FORMAT_KIND, insertImage } from './markdownEditing.js';
+import { applyFormat, buildDiagramTemplate, continueListOnEnter, FORMAT_KIND, insertImage, insertSnippet } from './markdownEditing.js';
 
 const selected = (result) => result.text.slice(result.selStart, result.selEnd);
 
@@ -267,5 +267,20 @@ describe('insertImage', () => {
   it('percent-encodes characters that would break the markdown url', () => {
     const result = insertImage('', 0, 0, { alt: 'a', src: 'https://app.example.test/a (1).png' });
     expect(result.text).toBe('![a](https://app.example.test/a%20%281%29.png)');
+  });
+});
+
+describe('insertSnippet', () => {
+  it('inserts the snippet at the caret and places the caret after it', () => {
+    const result = insertSnippet('ab', 1, 1, '[plik](/attachments/x)');
+    expect(result.text).toBe('a[plik](/attachments/x)b');
+    expect(result.selStart).toBe(1 + '[plik](/attachments/x)'.length);
+    expect(result.selEnd).toBe(result.selStart);
+  });
+
+  it('replaces the current selection with the snippet', () => {
+    const result = insertSnippet('ala ma kota', 4, 6, '[pdf](/x)');
+    expect(result.text).toBe('ala [pdf](/x) kota');
+    expect(result.selStart).toBe(4 + '[pdf](/x)'.length);
   });
 });

@@ -5,8 +5,10 @@
 
 /* === STYLE BAZOWE I UKŁAD ELEMENTU === */
 .markdown-content {
+  width: 100%;
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
   font-size: var(--font-size-body);
   line-height: 1.55;
   color: var(--color-text-secondary);
@@ -61,6 +63,35 @@
 .markdown-content a {
   color: var(--color-accent);
   text-decoration: underline;
+}
+
+.markdown-attachment-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-modal-border, rgba(255, 255, 255, 0.16));
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.markdown-attachment-link__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.smart-post-card .markdown-attachment-link {
+  max-width: calc(100% - var(--smart-post-trailing-space, 0px));
+}
+
+.markdown-attachment__icon {
+  flex-shrink: 0;
 }
 
 .markdown-content hr {
@@ -125,16 +156,25 @@
 /* === OBRAZY I PLACEHOLDER === */
 .markdown-image {
   display: block;
+  clear: both;
+  width: 100%;
   max-width: 100%;
   margin: 0.25rem 0;
+  box-sizing: border-box;
+}
+
+.markdown-content p:has(> .markdown-image) {
+  clear: both;
 }
 
 .markdown-image__img {
   display: block;
+  width: 100%;
   max-width: 100%;
-  max-height: 480px;
   height: auto;
-  object-fit: contain;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 10px;
 }
 
 .markdown-image--loading {

@@ -385,3 +385,25 @@ export function insertImage(text, selStart, selEnd, { alt = '', src }) {
     selEnd: caret,
   };
 }
+
+/**
+ * Inserts a markdown snippet at the caret. A non-empty selection is replaced.
+ *
+ * @param {string} text
+ * @param {number} selStart
+ * @param {number} selEnd
+ * @param {string} snippet
+ * @returns {{ text: string, selStart: number, selEnd: number }}
+ */
+export function insertSnippet(text, selStart, selEnd, snippet) {
+  const source = String(text ?? '');
+  const [start, end] = normalizeSelection(source, selStart, selEnd);
+  const insertion = String(snippet ?? '');
+  const caret = start + insertion.length;
+
+  return {
+    text: source.slice(0, start) + insertion + source.slice(end),
+    selStart: caret,
+    selEnd: caret,
+  };
+}

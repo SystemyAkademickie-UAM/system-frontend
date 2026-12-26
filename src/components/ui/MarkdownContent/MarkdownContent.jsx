@@ -13,6 +13,7 @@ import MarkdownImage from './MarkdownImage.jsx';
 import MermaidDiagram from './MermaidDiagram.jsx';
 import rehypeMermaidIndex, { getHastText, MERMAID_INDEX_PROPERTY } from './rehypeMermaidIndex.js';
 import { markdownSchema, markdownUrlTransform } from './markdownSchema.js';
+import { buildGroupAttachmentUrl, isGroupAttachmentPath } from '../../../services/groupAttachments.api.js';
 import './MarkdownContent.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
@@ -27,9 +28,44 @@ function shiftedHeading(Tag) {
   };
 }
 
+function AttachmentIcon() {
+  return (
+    <svg
+      className="markdown-attachment__icon"
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 0 1 4.95 4.95l-8.5 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78"
+      />
+    </svg>
+  );
+}
+
 function MarkdownLink({ href, children }) {
   if (!href) {
     return <span>{children}</span>;
+  }
+
+  if (isGroupAttachmentPath(href)) {
+    const resolvedHref = buildGroupAttachmentUrl(href);
+    if (!resolvedHref) {
+      return <span>{children}</span>;
+    }
+    return (
+      <a className="markdown-attachment-link" href={resolvedHref} target="_blank" rel="noopener noreferrer">
+        <AttachmentIcon />
+        <span className="markdown-attachment-link__name">{children}</span>
+      </a>
+    );
   }
 
   return (

@@ -492,6 +492,7 @@ const [posts, setPosts] = useState([]);
                       onChange={(value) => onPostChange(post.id, 'text', value)}
                       value={post.text}
                       placeholder={POSTTEXTPLACEHOLDER__TEXTLABEL[LANGUAGE]}
+                      groupId={groupId}
                     />
                   </div>
                   <div className="group-main-posts__edit-actions">
