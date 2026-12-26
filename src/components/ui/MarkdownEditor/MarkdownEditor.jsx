@@ -354,6 +354,7 @@ export default function MarkdownEditor({
       <ImageInsertDialog
         isOpen={imageDialog !== null}
         initialAlt={imageDialog?.selectedText ?? ''}
+        groupId={groupId}
         onClose={() => setImageDialog(null)}
         onInsert={handleImageInsert}
       />

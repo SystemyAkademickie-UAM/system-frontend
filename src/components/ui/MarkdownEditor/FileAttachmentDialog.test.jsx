@@ -92,6 +92,8 @@ describe('FileAttachmentDialog', () => {
     await renderDialog();
     expect(listGroupAttachments).toHaveBeenCalledWith(GROUP_ID);
     expect(dialog().querySelector('[data-testid="storage-usage"]')).not.toBeNull();
+    expect(dialog().querySelector('[data-testid="storage-usage"]').textContent).toContain('Wykorzystano 2 KB z 50 MB');
+    expect(dialog().textContent).toContain('Maksymalny rozmiar pliku: 10 MB. Limit grupy: 50 MB.');
     expect(dialog().textContent).toContain('notes.pdf');
     expect(dialog().textContent).toContain('Załączone pliki grupy');
   });

@@ -70,8 +70,9 @@ const EMPTY_DRAFT = { url: '', alt: '', file: null, uploaded: null, isUploading:
  * @param {() => void} props.onClose
  * @param {(image: { alt: string, src: string }) => void} props.onInsert
  * @param {string} [props.initialAlt] e.g. the text selected in the editor
+ * @param {number | string | null} [props.groupId]
  */
-export default function ImageInsertDialog({ isOpen, onClose, onInsert, initialAlt = '' }) {
+export default function ImageInsertDialog({ isOpen, onClose, onInsert, initialAlt = '', groupId = null }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
   const [activeTabId, setActiveTabId] = useState(IMAGE_INSERT_TABS[0].id);
   const [draft, setDraft] = useState({ ...EMPTY_DRAFT, alt: initialAlt });
@@ -126,6 +127,7 @@ export default function ImageInsertDialog({ isOpen, onClose, onInsert, initialAl
         <activeTab.Panel
           language={LANGUAGE}
           draft={draft}
+          groupId={groupId}
           onDraftChange={(patch) => setDraft((previous) => ({ ...previous, ...patch }))}
         />
       </div>

@@ -33,6 +33,7 @@ export const HTTP_STATUS_UNSUPPORTED_MEDIA_TYPE = 415;
 /** Typed error codes thrown by `driveUpload.api.js` and returned by the backend in `code`. */
 export const DRIVE_UPLOAD_ERROR_CODE = Object.freeze({
   QUOTA_EXCEEDED: 'storage_quota_exceeded',
+  GROUP_QUOTA_EXCEEDED: 'group_storage_quota_exceeded',
   UNSUPPORTED_TYPE: 'unsupported_image_type',
   DIMENSIONS_TOO_LARGE: 'image_dimensions_too_large',
   TOO_MANY_FRAMES: 'image_too_many_frames',
@@ -45,6 +46,7 @@ export const DRIVE_UPLOAD_ERROR_CODE = Object.freeze({
 /** Backend `code` values that map one-to-one onto a typed upload error. */
 export const DRIVE_UPLOAD_BACKEND_CODES = [
   DRIVE_UPLOAD_ERROR_CODE.QUOTA_EXCEEDED,
+  DRIVE_UPLOAD_ERROR_CODE.GROUP_QUOTA_EXCEEDED,
   DRIVE_UPLOAD_ERROR_CODE.UNSUPPORTED_TYPE,
   DRIVE_UPLOAD_ERROR_CODE.DIMENSIONS_TOO_LARGE,
   DRIVE_UPLOAD_ERROR_CODE.TOO_MANY_FRAMES,

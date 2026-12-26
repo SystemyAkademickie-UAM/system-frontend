@@ -75,14 +75,19 @@ export function findQuotaExceededError(status, body) {
 }
 
 /**
- * Reads the organization's storage usage (lecturer or administrator, own organization).
+ * Reads storage usage. Without `groupId` this is the organization quota.
+ * With a public `groupId` it is the unified group quota (attachments + entry images).
+ * @param {number | string} [groupId]
  * @returns {Promise<{ quotaBytes: number, usedBytes: number, availableBytes: number, usagePercent: number, maxFileSizeBytes: number, entryImageMaxFileBytes: number, entryImageMaxDimension: number }>}
  * @throws {DriveUploadError}
  */
-export async function getStorageUsage() {
+export async function getStorageUsage(groupId) {
+  const path = groupId === undefined || groupId === null || groupId === ''
+    ? '/storage/usage'
+    : `/storage/usage?groupId=${encodeURIComponent(String(groupId))}`;
   let result;
   try {
-    result = await getJson('/storage/usage');
+    result = await getJson(path);
   } catch (cause) {
     throw new DriveUploadError(DRIVE_UPLOAD_ERROR_CODE.NETWORK, { cause });
   }
@@ -96,16 +101,19 @@ export async function getStorageUsage() {
  * Uploads an entry image. The server optimizes it (resized WebP without metadata) and
  * counts the stored size against the organization quota.
  * @param {File} file
+ * @param {number | string} [groupId] public group id; when set, the image counts toward that group quota
  * @returns {Promise<{ driveRef: string, size: number, originalSize: number, width: number | null, height: number | null }>}
  * @throws {DriveUploadError}
  */
-export async function uploadEntryImage(file) {
+export async function uploadEntryImage(file, groupId) {
+  const drive = { method: 'post', driveRef: '', size: file.size, purpose: DRIVE_UPLOAD_PURPOSE_ENTRY };
+  if (groupId !== undefined && groupId !== null && groupId !== '') {
+    drive.groupId = Number(groupId);
+  }
   const formData = new FormData();
   formData.append(
     DRIVE_UPLOAD_JSON_FIELD,
-    JSON.stringify({
-      drive: { method: 'post', driveRef: '', size: file.size, purpose: DRIVE_UPLOAD_PURPOSE_ENTRY },
-    }),
+    JSON.stringify({ drive }),
   );
   formData.append(DRIVE_UPLOAD_FILE_FIELD, file, file.name);
 
