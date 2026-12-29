@@ -114,6 +114,38 @@
 .group-stats__kpi-meta {
   font-size: 14px;
   color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.group-stats__table-wrap {
+  inline-size: 100%;
+  overflow-x: auto;
+}
+
+.group-stats__named-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.group-stats__named-table th,
+.group-stats__named-table td {
+  padding: 0.65rem 0.75rem;
+  border-block-end: 1px solid var(--color-divider);
+  white-space: nowrap;
+}
+
+.group-stats__named-table th {
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.group-stats__named-table td:first-child {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* === SEKCJE ANALITYCZNE === */
