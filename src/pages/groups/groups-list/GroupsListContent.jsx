@@ -65,6 +65,10 @@ const NOTINANYGROUP__TEXTLABEL = {
   polish: 'Nie należysz jeszcze do żadnej grupy.',
   english: 'You are not in any group yet.',
 };
+const ALLGROUPSHIDDEN__TEXTLABEL = {
+  polish: 'Wszystkie Twoje grupy są ukryte.',
+  english: 'All your groups are hidden.',
+};
 const OTHERGROUPS__TEXTLABEL = {
   polish: 'Pozostałe grupy',
   english: 'Other Groups',
@@ -77,11 +81,21 @@ const NOOTHERGROUPS__TEXTLABEL = {
   polish: 'Brak innych grup w systemie.',
   english: 'No other groups in the system.',
 };
+const HIDDENGROUPS__TEXTLABEL = {
+  polish: 'Ukryte grupy',
+  english: 'Hidden groups',
+};
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
-function GroupsGrid({ groups, emptyMessage, onEditGroup, onDeleteGroup }) {
-
-if (groups.length === 0) {
+function GroupsGrid({
+  groups,
+  emptyMessage,
+  onEditGroup,
+  onDeleteGroup,
+  onToggleHideGroup = null,
+  pendingHiddenIds = null,
+}) {
+  if (groups.length === 0) {
     return <p className="groups-list__message groups-list__message--section">{emptyMessage}</p>;
   }
 
@@ -93,6 +107,8 @@ if (groups.length === 0) {
             group={group}
             onEditGroup={onEditGroup}
             onDeleteGroup={onDeleteGroup}
+            onToggleHideGroup={onToggleHideGroup}
+            isHidePending={Boolean(pendingHiddenIds?.has(String(group.id)))}
           />
         </li>
       ))}
@@ -105,22 +121,38 @@ export default function GroupsListContent() {
   const navigate = useNavigate();
   const {
     myGroups,
+    hiddenGroups,
     otherGroups,
+    totalHiddenCount,
     searchQuery,
     setSearchQuery,
     isLoading,
     errorMessage,
+    pendingHiddenIds,
+    toggleGroupHidden,
     refetch,
   } = useGroupsList();
   const { role } = useAppRole();
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState(null);
   const [deletingGroup, setDeletingGroup] = useState(null);
+  const [isHiddenGroupsExpanded, setIsHiddenGroupsExpanded] = useState(false);
 
   const showOtherGroups = role !== APP_ROLE.LECTURER && role !== APP_ROLE.ADMIN && role !== APP_ROLE.SUPERADMIN;
-  const hasAnyGroups = myGroups.length > 0 || (showOtherGroups && otherGroups.length > 0);
+  const canHideGroups = role === APP_ROLE.LECTURER || role === APP_ROLE.STUDENT;
+  const showHiddenGroupsSection = canHideGroups && hiddenGroups.length > 0;
+  const hasAnyGroups =
+    myGroups.length > 0 ||
+    showHiddenGroupsSection ||
+    (showOtherGroups && otherGroups.length > 0);
 
-const isFiltering = searchQuery.trim().length > 0;
+  const isFiltering = searchQuery.trim().length > 0;
+
+  const emptyMyGroupsMessage = isFiltering
+    ? NOMYGROUPSSEARCH__TEXTLABEL[LANGUAGE]
+    : (canHideGroups && totalHiddenCount > 0
+      ? ALLGROUPSHIDDEN__TEXTLABEL[LANGUAGE]
+      : NOTINANYGROUP__TEXTLABEL[LANGUAGE]);
 
   const handleCreatorClose = () => {
     setIsCreatorOpen(false);
@@ -149,7 +181,7 @@ const isFiltering = searchQuery.trim().length > 0;
     });
   };
 
-// === RENDEROWANIE WIDOKU ===
+  // === RENDEROWANIE WIDOKU ===
   return (
     <section className="groups-list" aria-labelledby="groups-list-section-title">
       <GroupsListHero />
@@ -232,13 +264,11 @@ const isFiltering = searchQuery.trim().length > 0;
           <div className="groups-list__section">
             <GroupsGrid
               groups={myGroups}
-              emptyMessage={
-                isFiltering
-                  ? NOMYGROUPSSEARCH__TEXTLABEL[LANGUAGE]
-                  : NOTINANYGROUP__TEXTLABEL[LANGUAGE]
-              }
+              emptyMessage={emptyMyGroupsMessage}
               onEditGroup={(g) => setEditingGroup(g)}
               onDeleteGroup={(g) => setDeletingGroup(g)}
+              onToggleHideGroup={canHideGroups ? toggleGroupHidden : null}
+              pendingHiddenIds={pendingHiddenIds}
             />
           </div>
 
@@ -258,6 +288,51 @@ const isFiltering = searchQuery.trim().length > 0;
                   onEditGroup={(g) => setEditingGroup(g)}
                   onDeleteGroup={(g) => setDeletingGroup(g)}
                 />
+              </div>
+            </>
+          ) : null}
+
+          {showHiddenGroupsSection ? (
+            <>
+              <hr className="groups-list__divider" aria-hidden="true" />
+
+              <div className="groups-list__section groups-list__hidden-section">
+                <button
+                  type="button"
+                  className="groups-list__hidden-toggle"
+                  aria-expanded={isHiddenGroupsExpanded}
+                  aria-controls="groups-list-hidden-panel"
+                  onClick={() => setIsHiddenGroupsExpanded((prev) => !prev)}
+                >
+                  <svg
+                    className={`groups-list__hidden-chevron${isHiddenGroupsExpanded ? ' groups-list__hidden-chevron--open' : ''}`}
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="7 5 13 10 7 15" />
+                  </svg>
+                  <span>{`${HIDDENGROUPS__TEXTLABEL[LANGUAGE]} (${hiddenGroups.length})`}</span>
+                </button>
+
+                {isHiddenGroupsExpanded ? (
+                  <div id="groups-list-hidden-panel" className="groups-list__hidden-panel">
+                    <GroupsGrid
+                      groups={hiddenGroups}
+                      emptyMessage=""
+                      onEditGroup={(g) => setEditingGroup(g)}
+                      onDeleteGroup={(g) => setDeletingGroup(g)}
+                      onToggleHideGroup={toggleGroupHidden}
+                      pendingHiddenIds={pendingHiddenIds}
+                    />
+                  </div>
+                ) : null}
               </div>
             </>
           ) : null}

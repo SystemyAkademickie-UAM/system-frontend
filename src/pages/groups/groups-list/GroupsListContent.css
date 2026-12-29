@@ -92,7 +92,7 @@
 }
 
 .groups-list__message--error {
-  color: #f87171;
+  color: var(--color-input-error);
 }
 
 .groups-list__subsection-title {
@@ -118,6 +118,57 @@
 
 .groups-list__message--section {
   padding: 0.5rem 0 0.25rem;
+}
+
+.groups-list__hidden-section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.groups-list__hidden-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-modal-border);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-app);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.groups-list__hidden-toggle:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  border-color: var(--color-accent);
+}
+
+.groups-list__hidden-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.groups-list__hidden-chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.groups-list__hidden-chevron--open {
+  transform: rotate(90deg);
+}
+
+.groups-list__hidden-panel {
+  width: 100%;
 }
 
 /* === RESPONSYWNOŚĆ I WIDOK MOBILNY === */
