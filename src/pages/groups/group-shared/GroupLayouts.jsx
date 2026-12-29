@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import GroupBannerSection from '../../../components/layout/GroupBannerSection.jsx';
+import ItemGiftClaimModal from '../../../components/group-main/ItemGiftClaimModal.jsx';
 import { useToast } from '../../../components/ui/index.js';
 import { useAppRole } from '../../../context/AppRoleContext.jsx';
 import { APP_ROLE } from '../../../navigation/shellTemplates.config.js';
@@ -29,6 +30,8 @@ export function GroupMainLayout() {
   const { groupId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { role } = useAppRole();
+  const isStudentView = role === APP_ROLE.STUDENT;
 
 const { showSuccess } = useToast();
 
@@ -56,6 +59,7 @@ const { showSuccess } = useToast();
       <div className="group-main-layout__content">
         <Outlet />
       </div>
+      <ItemGiftClaimModal groupId={groupId} enabled={isStudentView} />
     </div>
   );
 }
@@ -79,6 +83,7 @@ const { groupId } = useParams();
       <div className="group-main-layout__content">
         <Outlet />
       </div>
+      <ItemGiftClaimModal groupId={groupId} enabled={isStudentView} />
     </div>
   );
 }

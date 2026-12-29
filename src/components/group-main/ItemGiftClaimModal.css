@@ -1,0 +1,154 @@
+/**
+ * @file ItemGiftClaimModal.css
+ * @description Style modalu odbioru prezentu w stylu Fortnite (tokens.css, min. 14px, bez zbędnych neonów).
+ */
+
+.item-gift-claim-modal .maq-modal__footer {
+  display: none;
+}
+
+.item-gift-claim-modal__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  padding-block: 0.75rem;
+  font-family: var(--font-family-app);
+  font-size: var(--font-size-body, 14px);
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.item-gift-claim-modal__counter {
+  padding: 0.2rem 0.65rem;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+}
+
+.item-gift-claim-modal__box {
+  position: relative;
+  inline-size: 132px;
+  block-size: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-elevated);
+  border: 3px solid var(--color-accent);
+  border-radius: 16px;
+  animation: maq-gift-float 2.2s ease-in-out infinite;
+}
+
+.item-gift-claim-modal__ribbon-v {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 18px;
+  background-color: var(--color-accent);
+}
+
+.item-gift-claim-modal__ribbon-h {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 18px;
+  background-color: var(--color-accent);
+}
+
+.item-gift-claim-modal__bow {
+  position: relative;
+  z-index: 1;
+  padding: 0.35rem 0.6rem;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-bg-surface);
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-bg-surface);
+  border-radius: 999px;
+}
+
+.item-gift-claim-modal__from {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.item-gift-claim-modal__reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 1.15rem;
+  background-color: var(--color-bg-elevated);
+  border: 2px solid var(--color-accent);
+  border-radius: 14px;
+  animation: maq-gift-pop 0.32s ease-out;
+}
+
+.item-gift-claim-modal__item-img {
+  inline-size: 96px;
+  block-size: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--color-divider);
+}
+
+.item-gift-claim-modal__item-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.item-gift-claim-modal__qty {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.item-gift-claim-modal__desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  max-inline-size: 46ch;
+}
+
+.item-gift-claim-modal__message {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.item-gift-claim-modal__error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-input-error);
+}
+
+@keyframes maq-gift-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes maq-gift-pop {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-gift-claim-modal__box,
+  .item-gift-claim-modal__reveal {
+    animation: none;
+  }
+}

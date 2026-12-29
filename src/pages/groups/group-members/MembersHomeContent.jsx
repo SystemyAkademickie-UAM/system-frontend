@@ -25,6 +25,7 @@ import LivesIcon from '../../../components/ui/Lives/LivesIcon.jsx';
 
 import MemberBadgesModal from './modals/MemberBadgesModal.jsx';
 import MemberCurrencyModal from './modals/MemberCurrencyModal.jsx';
+import MemberGiftItemModal from './modals/MemberGiftItemModal.jsx';
 import MemberTotalEarnedModal from './modals/MemberTotalEarnedModal.jsx';
 import MemberDeleteModal from './modals/MemberDeleteModal.jsx';
 import MemberProgressModal from './modals/MemberProgressModal.jsx';
@@ -63,6 +64,9 @@ const ROW_TOTAL_EARNED_LABEL__TEXTLABEL = { polish: 'Edytuj zgromadzoną walutę
 const ROW_TOTAL_EARNED_DESC__TEXTLABEL = { polish: 'Zmień tylko zgromadzoną walutę uczestnika.', english: 'Change only participant total earned currency.' };
 const ROW_HISTORY_LABEL__TEXTLABEL = { polish: 'Historia użytkownika', english: 'User history' };
 const ROW_HISTORY_DESC__TEXTLABEL = { polish: 'Podgląd rang, odznak, aktywności, zakupów i wyników w rankingach.', english: 'View ranks, badges, activities, purchases, and ranking results.' };
+const ROW_GIFT_LABEL__TEXTLABEL = { polish: 'Sprezentuj przedmiot', english: 'Gift item' };
+const ROW_GIFT_DESC__TEXTLABEL = { polish: 'Przekaż przedmiot jako prezent z opcjonalną wiadomością do odbioru przy wejściu do grupy.', english: 'Send an item as a gift with an optional message to claim on entering the group.' };
+const GIFT_SENT_SUCCESS__TEXTLABEL = { polish: 'Prezent został wysłany. Osoba studiująca odbierze go po wejściu do grupy.', english: 'Gift sent. The student will claim it upon entering the group.' };
 const SEARCH_PLACEHOLDER__TEXTLABEL = { polish: 'Szukaj członka grupy…', english: 'Search group member…' };
 const SEARCH_ARIA_LABEL__TEXTLABEL = { polish: 'Szukaj członka grupy', english: 'Search group member' };
 const LOADING_MESSAGE__TEXTLABEL = { polish: 'Ładowanie członków grupy…', english: 'Loading group members…' };
@@ -451,6 +455,12 @@ const [isManageOpen, setIsManageOpen] = useState(false);
         onSelect: (member) => openModal('totalEarned', member),
       },
       {
+        id: 'gift',
+        label: ROW_GIFT_LABEL__TEXTLABEL[LANGUAGE],
+        description: ROW_GIFT_DESC__TEXTLABEL[LANGUAGE],
+        onSelect: (member) => openModal('gift', member),
+      },
+      {
         id: 'history',
         label: ROW_HISTORY_LABEL__TEXTLABEL[LANGUAGE],
         description: ROW_HISTORY_DESC__TEXTLABEL[LANGUAGE],
@@ -578,6 +588,13 @@ const [isManageOpen, setIsManageOpen] = useState(false);
         onClose={closeModal}
         onConfirm={handleRankConfirm}
         isLoading={modalLoading}
+      />
+      <MemberGiftItemModal
+        isOpen={activeModal?.type === 'gift'}
+        member={modalMember}
+        groupId={groupId}
+        onClose={closeModal}
+        onSent={() => showSuccess(GIFT_SENT_SUCCESS__TEXTLABEL[LANGUAGE])}
       />
       <MemberHistoryModal
         isOpen={activeModal?.type === 'history'}
