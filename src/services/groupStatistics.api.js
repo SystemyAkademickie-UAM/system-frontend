@@ -14,8 +14,9 @@ const clientStatsCache = new Map();
 /** @type {Map<string, Promise<{ ok: boolean, status: number, stats: object | null, error?: string }>>} */
 const inFlightRequests = new Map();
 
-function toGroupCacheKey(groupId) {
-  return String(groupId ?? '').trim();
+function toGroupCacheKey(groupId, includeNames = false) {
+  const base = String(groupId ?? '').trim();
+  return includeNames ? `${base}:named` : base;
 }
 
 /**
@@ -28,7 +29,8 @@ export function invalidateGroupStatisticsClientCache(groupId) {
     clientStatsCache.clear();
     return;
   }
-  clientStatsCache.delete(toGroupCacheKey(groupId));
+  clientStatsCache.delete(toGroupCacheKey(groupId, false));
+  clientStatsCache.delete(toGroupCacheKey(groupId, true));
 }
 
 /**
@@ -36,15 +38,17 @@ export function invalidateGroupStatisticsClientCache(groupId) {
  * Wykorzystuje krótki cache po stronie klienta oraz deduplikację równoległych żądań.
  *
  * @param {string | number} groupId
- * @param {{ forceRefresh?: boolean, nowMs?: number }} [options]
+ * @param {{ forceRefresh?: boolean, includeNames?: boolean, nowMs?: number }} [options]
  * @returns {Promise<{ ok: boolean, status: number, stats: object | null, error?: string }>}
  */
 export async function fetchGroupStatistics(groupId, options = {}) {
-  const key = toGroupCacheKey(groupId);
-  if (!key) {
+  const baseKey = toGroupCacheKey(groupId, false);
+  if (!baseKey) {
     return { ok: false, status: 400, stats: null, error: 'Missing groupId' };
   }
 
+  const includeNames = Boolean(options.includeNames);
+  const key = toGroupCacheKey(groupId, includeNames);
   const forceRefresh = Boolean(options.forceRefresh);
   const nowMs = options.nowMs ?? Date.now();
   const cached = clientStatsCache.get(key);
@@ -58,8 +62,16 @@ export async function fetchGroupStatistics(groupId, options = {}) {
     return activeRequest;
   }
 
-  const querySuffix = forceRefresh ? '?refresh=1' : '';
-  const resourcePath = `/groups/${encodeURIComponent(key)}/statistics${querySuffix}`;
+  const params = new URLSearchParams();
+  if (forceRefresh) {
+    params.set('refresh', '1');
+  }
+  if (includeNames) {
+    params.set('includeNames', 'true');
+  }
+  const queryString = params.toString();
+  const querySuffix = queryString ? `?${queryString}` : '';
+  const resourcePath = `/groups/${encodeURIComponent(baseKey)}/statistics${querySuffix}`;
 
   const requestPromise = (async () => {
     try {

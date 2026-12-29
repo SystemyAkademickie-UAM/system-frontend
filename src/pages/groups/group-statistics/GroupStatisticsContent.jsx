@@ -41,6 +41,21 @@ const LABELS = {
     updatedAt: 'Aktualizacja',
     anonymityNotice:
       'Zagregowane statystyki całej grupy — dane nie ujawniają tożsamości osób studiujących ani indywidualnych rankingów.',
+    namedViewNotice:
+      'Widok imienny jest włączony — nazwy widzi wyłącznie osoba prowadząca. Osoby studiujące nadal widzą tylko anonimowe statystyki.',
+    showNamesLabel: 'Pokaż nazwy osób studiujących',
+    hideNamesLabel: 'Ukryj nazwy osób studiujących',
+    namedSectionTitle: 'Podgląd imienny (tylko osoba prowadząca)',
+    namedColParticipant: 'Osoba studiująca',
+    namedColRank: 'Ranga',
+    namedColEarned: 'Zdobyta waluta',
+    namedColBalance: 'Obecny stan',
+    namedColActivities: 'Aktywności',
+    namedColBadges: 'Odznaki',
+    namedColPurchases: 'Zakupy',
+    namedColLives: 'Życia',
+    namedEmpty: 'Brak osób studiujących w tej grupie.',
+    namedNoRank: 'Brak',
     sectionAria: 'Statystyki grupy',
     // KPI
     kpiStudents: 'Osoby studiujące w grupie',
@@ -129,6 +144,21 @@ const LABELS = {
     updatedAt: 'Updated',
     anonymityNotice:
       'Aggregated statistics for the entire group — data never reveals student identities or individual leaderboards.',
+    namedViewNotice:
+      'Named view is enabled — names are visible only to the instructor. Students still see anonymous statistics only.',
+    showNamesLabel: 'Show student names',
+    hideNamesLabel: 'Hide student names',
+    namedSectionTitle: 'Named breakdown (instructor only)',
+    namedColParticipant: 'Student',
+    namedColRank: 'Rank',
+    namedColEarned: 'Total earned',
+    namedColBalance: 'Current balance',
+    namedColActivities: 'Activities',
+    namedColBadges: 'Badges',
+    namedColPurchases: 'Purchases',
+    namedColLives: 'Lives',
+    namedEmpty: 'No students enrolled in this group.',
+    namedNoRank: 'None',
     sectionAria: 'Group Statistics',
     // KPI
     kpiStudents: 'Enrolled students',
@@ -245,13 +275,23 @@ export default function GroupStatisticsContent() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [showStudentNames, setShowStudentNames] = useState(() => {
+    if (typeof window === 'undefined' || !groupId) {
+      return false;
+    }
+    try {
+      return window.localStorage.getItem(`maq_stats_show_names_${groupId}`) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const lastLoadedAtRef = useRef(0);
   const statsRef = useRef(null);
   statsRef.current = stats;
 
   const loadStats = useCallback(
-    async ({ forceRefresh = false, silent = false } = {}) => {
+    async ({ forceRefresh = false, silent = false, includeNamesOverride } = {}) => {
       if (!groupId) {
         setErrorMessage(t.errorFallback);
         setIsLoading(false);
@@ -267,7 +307,12 @@ export default function GroupStatisticsContent() {
       }
       setErrorMessage('');
 
-      const result = await fetchGroupStatistics(groupId, { forceRefresh });
+      const wantsNames =
+        includeNamesOverride !== undefined ? includeNamesOverride : showStudentNames;
+      const result = await fetchGroupStatistics(
+        groupId,
+        wantsNames ? { forceRefresh, includeNames: true } : { forceRefresh },
+      );
       if (result.ok && result.stats) {
         setStats(result.stats);
         lastLoadedAtRef.current = Date.now();
@@ -278,8 +323,22 @@ export default function GroupStatisticsContent() {
       setIsLoading(false);
       setIsRefreshing(false);
     },
-    [groupId, t.errorFallback],
+    [groupId, showStudentNames, t.errorFallback],
   );
+
+  const handleToggleStudentNames = useCallback(() => {
+    setShowStudentNames((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined' && groupId) {
+        try {
+          window.localStorage.setItem(`maq_stats_show_names_${groupId}`, next ? '1' : '0');
+        } catch {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+      return next;
+    });
+  }, [groupId]);
 
   useEffect(() => {
     setStats(null);
@@ -454,8 +513,24 @@ export default function GroupStatisticsContent() {
       ? `${t.cooldownPrefix} ${cooldownSeconds}${t.cooldownUnit}`
       : t.refresh;
 
+  const canViewStudentNames = Boolean(stats?.canViewStudentNames);
+  const namedStudents = Array.isArray(stats?.students) ? stats.students : [];
+  const isNamedViewActive = canViewStudentNames && Boolean(stats?.studentNamesIncluded);
+
   const actionsNode = (
     <div className="group-stats__header-actions">
+      {canViewStudentNames ? (
+        <Button
+          type="button"
+          variant={showStudentNames ? 'primary' : 'secondary'}
+          size="md"
+          onClick={handleToggleStudentNames}
+          disabled={isRefreshing}
+          aria-pressed={showStudentNames}
+        >
+          {showStudentNames ? t.hideNamesLabel : t.showNamesLabel}
+        </Button>
+      ) : null}
       {formattedUpdatedTime ? (
         <span className="group-stats__updated-at" role="status">
           {t.updatedAt}: {formattedUpdatedTime}
@@ -478,8 +553,73 @@ export default function GroupStatisticsContent() {
       <GroupMainSubpageHeader eyebrow={t.eyebrow} title={t.title} actions={actionsNode} />
 
       <div className="group-stats__notice-banner" role="note">
-        <p className="group-stats__notice-text">{t.anonymityNotice}</p>
+        <p className="group-stats__notice-text">
+          {isNamedViewActive ? t.namedViewNotice : t.anonymityNotice}
+        </p>
       </div>
+
+      {isNamedViewActive ? (
+        <TexturedSurface className="group-stats__surface">
+          <section className="group-stats__card" aria-label={t.namedSectionTitle}>
+            <h2 className="group-stats__card-title">{t.namedSectionTitle}</h2>
+            <Divider className="group-stats__divider" />
+            {namedStudents.length === 0 ? (
+              <p className="group-stats__empty-text">{t.namedEmpty}</p>
+            ) : (
+              <div className="group-stats__table-wrap">
+                <table className="group-stats__named-table">
+                  <thead>
+                    <tr>
+                      <th>{t.namedColParticipant}</th>
+                      <th>{t.namedColRank}</th>
+                      <th>{t.namedColEarned}</th>
+                      <th>{t.namedColBalance}</th>
+                      <th>{t.namedColActivities}</th>
+                      <th>{t.namedColBadges}</th>
+                      <th>{t.namedColPurchases}</th>
+                      {lives.enabled ? <th>{lives.label || t.namedColLives}</th> : null}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {namedStudents.map((student) => {
+                      const fullName = [student.name, student.surname].filter(Boolean).join(' ').trim();
+                      const displayLabel = fullName && student.nickname
+                        ? `${fullName} (${student.nickname})`
+                        : fullName || student.nickname || `#${student.accountId}`;
+                      return (
+                        <tr key={student.accountId}>
+                          <td>{displayLabel}</td>
+                          <td>{student.rankName || t.namedNoRank}</td>
+                          <td>
+                            <CurrencyDisplay
+                              amount={numberFmt.format(student.totalEarned)}
+                              symbol={currencySymbolOverride}
+                              size="sm"
+                            />
+                          </td>
+                          <td>
+                            <CurrencyDisplay
+                              amount={numberFmt.format(student.currentBalance)}
+                              symbol={currencySymbolOverride}
+                              size="sm"
+                            />
+                          </td>
+                          <td>{numberFmt.format(student.completedActivities)}</td>
+                          <td>{numberFmt.format(student.earnedBadges)}</td>
+                          <td>{numberFmt.format(student.purchasesCount)}</td>
+                          {lives.enabled ? (
+                            <td>{student.lives != null ? numberFmt.format(student.lives) : '—'}</td>
+                          ) : null}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </TexturedSurface>
+      ) : null}
 
       {errorMessage ? (
         <div className="group-stats__error-box" role="alert">
