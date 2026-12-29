@@ -7,9 +7,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '../../../../components/ui/index.js';
 import { findRankUnlockingItem } from '../../../../utils/ranks/rankShopItemUnlock.js';
+import { READLANGUAGECOOKIE } from '../../../../utils/LANGUAGECOOKIE.js';
 import './shopModals.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
+const STORYDESCRIPTIONLABEL__TEXTLABEL = {
+  polish: 'Opis fabularny',
+  english: 'Story description',
+};
+
+const DIDACTICDESCRIPTIONLABEL__TEXTLABEL = {
+  polish: 'Opis dydaktyczny',
+  english: 'Didactic description',
+};
 const EMPTY_FORM = {
   name: '',
   basePrice: '',
@@ -35,8 +45,8 @@ export default function ShopEditModal({
   onClose,
   onConfirm,
 }) {
-
-const [form, setForm] = useState(EMPTY_FORM);
+  const [LANGUAGE] = useState(READLANGUAGECOOKIE);
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const rankOptions = useMemo(
     () => ranks.map((rank) => ({
@@ -130,11 +140,11 @@ const [form, setForm] = useState(EMPTY_FORM);
           <input className="shop-edit-form__input" type="number" min="0" value={form.basePrice} onChange={handleChange('basePrice')} />
         </label>
         <label className="shop-edit-form__field">
-          <span className="shop-edit-form__label">Opis fabularny</span>
+          <span className="shop-edit-form__label">{STORYDESCRIPTIONLABEL__TEXTLABEL[LANGUAGE]}</span>
           <textarea className="shop-edit-form__textarea" value={form.storyDescription} onChange={handleChange('storyDescription')} rows={3} />
         </label>
         <label className="shop-edit-form__field">
-          <span className="shop-edit-form__label">Opis edukacyjny</span>
+          <span className="shop-edit-form__label">{DIDACTICDESCRIPTIONLABEL__TEXTLABEL[LANGUAGE]}</span>
           <textarea className="shop-edit-form__textarea" value={form.didacticDescription} onChange={handleChange('didacticDescription')} rows={3} />
         </label>
         <label className="shop-edit-form__field">

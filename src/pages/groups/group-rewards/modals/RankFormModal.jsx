@@ -51,8 +51,13 @@ const ICONARIA__TEXTLABEL = {
 };
 
 const STORYLABEL__TEXTLABEL = {
-  polish: 'Status fabularny*',
-  english: 'Story status*'
+  polish: 'Opis fabularny',
+  english: 'Story description'
+};
+
+const DIDACTICLABEL__TEXTLABEL = {
+  polish: 'Opis dydaktyczny',
+  english: 'Didactic description'
 };
 
 const DISCOUNTLABEL__TEXTLABEL = {
@@ -70,6 +75,7 @@ const EMPTY_FORM = {
   icon: DEFAULT_RANK_EMOJI,
   costAmount: '',
   storyDescription: '',
+  didacticDescription: '',
   discount: '0',
 };
 
@@ -96,7 +102,8 @@ const isEdit = Boolean(rank);
         name: rank.name,
         icon: rank.icon || rank.iconFile || DEFAULT_RANK_EMOJI,
         costAmount: String(rank.costAmount),
-        storyDescription: rank.storyDescription,
+        storyDescription: rank.storyDescription ?? '',
+        didacticDescription: rank.didacticDescription ?? rank.educationalDescription ?? '',
         discount: String(rank.discount ?? 0),
       });
       return;
@@ -118,7 +125,6 @@ const isEdit = Boolean(rank);
   const isValid = useMemo(() => (
     form.name.trim()
     && form.icon.trim()
-    && form.storyDescription.trim()
     && costValidation.valid
     && discountValidation.valid
   ), [form, costValidation.valid, discountValidation.valid]);
@@ -143,6 +149,7 @@ const showDiscountError = form.discount.trim() !== '' && !discountValidation.val
       iconFile: form.icon.trim(),
       costAmount: costValidation.value,
       storyDescription: form.storyDescription.trim(),
+      didacticDescription: form.didacticDescription.trim(),
       discount: discountValidation.value,
     });
   };
@@ -212,13 +219,23 @@ const showDiscountError = form.discount.trim() !== '' && !discountValidation.val
 
         <Divider className="rewards-modal__divider" />
 
-        {/* Sekcja 2: Status fabularny */}
+        {/* Sekcja 2: Opisy */}
         <TextField
           id="rank-story"
           label={STORYLABEL__TEXTLABEL[LANGUAGE]}
           fieldKind="shortDescription"
           value={form.storyDescription}
           onChange={handleChange('storyDescription')}
+          className="rewards-modal__field"
+          inputClassName="rewards-modal__textarea"
+        />
+
+        <TextField
+          id="rank-edu"
+          label={DIDACTICLABEL__TEXTLABEL[LANGUAGE]}
+          fieldKind="shortDescription"
+          value={form.didacticDescription}
+          onChange={handleChange('didacticDescription')}
           className="rewards-modal__field"
           inputClassName="rewards-modal__textarea"
         />

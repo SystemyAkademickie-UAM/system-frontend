@@ -61,13 +61,13 @@ const RARITYTOOLTIPTEXT__TEXTLABEL = {
 };
 
 const STORYDESCRIPTIONLABEL__TEXTLABEL = {
-  polish: 'Opis fabularny*',
-  english: 'Story Description*',
+  polish: 'Opis fabularny',
+  english: 'Story description',
 };
 
 const DIDACTICDESCRIPTIONLABEL__TEXTLABEL = {
-  polish: 'Opis dydaktyczny*',
-  english: 'Didactic Description*',
+  polish: 'Opis dydaktyczny',
+  english: 'Didactic description',
 };
 
 const VISIBILITYLABEL__TEXTLABEL = {
@@ -106,8 +106,8 @@ export default function BadgeFormModal({
         name: badge.name,
         icon: badge.icon || badge.iconFile || DEFAULT_BADGE_EMOJI,
         rarity: badge.rarity,
-        storyDescription: badge.storyDescription,
-        didacticDescription: badge.didacticDescription,
+        storyDescription: badge.storyDescription ?? '',
+        didacticDescription: badge.didacticDescription ?? '',
         rewardAmount: String(badge.rewardAmount),
         visibility: getBadgeVisibilityMode(badge),
       });
@@ -125,8 +125,6 @@ export default function BadgeFormModal({
   const isValid = useMemo(() => (
     form.name.trim()
     && form.icon.trim()
-    && form.storyDescription.trim()
-    && form.didacticDescription.trim()
     && rewardValidation.valid
   ), [form, rewardValidation.valid]);
 

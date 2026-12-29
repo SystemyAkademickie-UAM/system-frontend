@@ -16,9 +16,14 @@ import { READLANGUAGECOOKIE } from '../../../utils/LANGUAGECOOKIE.js';
 import './Rank.css';
 
 // === STAŁE I ETYKIETY JĘZYKOWE ===
-const STORYSTATUS__TEXTLABEL = {
-  polish: 'Status fabularny',
-  english: 'Story status'
+const STORYDESCRIPTION__TEXTLABEL = {
+  polish: 'Opis fabularny',
+  english: 'Story description'
+};
+
+const DIDACTICDESCRIPTION__TEXTLABEL = {
+  polish: 'Opis dydaktyczny',
+  english: 'Didactic description'
 };
 
 const SHOPITEMS__TEXTLABEL = {
@@ -41,6 +46,8 @@ export default function Rank({
   costAmount = 0,
   costEmoji,
   storyDescription,
+  didacticDescription,
+  educationalDescription,
   shopItems = [],
   discountPercent = 0,
   iconFile,
@@ -52,7 +59,11 @@ export default function Rank({
 }) {
   const [LANGUAGE] = useState(READLANGUAGECOOKIE);
 
-const emoji = normalizeRankBadgeIcon(icon ?? iconFile, DEFAULT_RANK_EMOJI);
+  const emoji = normalizeRankBadgeIcon(icon ?? iconFile, DEFAULT_RANK_EMOJI);
+  const resolvedStoryDescription = typeof storyDescription === 'string' ? storyDescription.trim() : '';
+  const rawDidactic = didacticDescription ?? educationalDescription ?? '';
+  const resolvedDidacticDescription = typeof rawDidactic === 'string' ? rawDidactic.trim() : '';
+  const hasDescriptions = Boolean(resolvedStoryDescription || resolvedDidacticDescription);
 
 // === RENDEROWANIE WIDOKU ===
   return (
@@ -71,11 +82,29 @@ const emoji = normalizeRankBadgeIcon(icon ?? iconFile, DEFAULT_RANK_EMOJI);
         </span>
       </header>
 
-      <div className="maq-rank__columns">
-        <section className="maq-rank__section">
-          <span className="maq-rank__label">{STORYSTATUS__TEXTLABEL[LANGUAGE]}</span>
-          <p className="maq-rank__text"><em>{storyDescription}</em></p>
-        </section>
+      <div
+        className={[
+          'maq-rank__columns',
+          hasDescriptions ? '' : 'maq-rank__columns--no-descriptions',
+        ].filter(Boolean).join(' ')}
+      >
+        {hasDescriptions ? (
+          <div className="maq-rank__descriptions">
+            {resolvedStoryDescription ? (
+              <section className="maq-rank__section">
+                <span className="maq-rank__label">{STORYDESCRIPTION__TEXTLABEL[LANGUAGE]}</span>
+                <p className="maq-rank__text"><em>{resolvedStoryDescription}</em></p>
+              </section>
+            ) : null}
+
+            {resolvedDidacticDescription ? (
+              <section className="maq-rank__section">
+                <span className="maq-rank__label">{DIDACTICDESCRIPTION__TEXTLABEL[LANGUAGE]}</span>
+                <p className="maq-rank__text">{resolvedDidacticDescription}</p>
+              </section>
+            ) : null}
+          </div>
+        ) : null}
 
         <section className="maq-rank__section">
           <span className="maq-rank__label">{SHOPITEMS__TEXTLABEL[LANGUAGE]}</span>

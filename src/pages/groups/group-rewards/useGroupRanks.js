@@ -41,6 +41,7 @@ const RANKNOTEXIST__TEXTLABEL = {
  * @property {number} costAmount - Required points
  * @property {string} costEmoji
  * @property {string} storyDescription
+ * @property {string} didacticDescription
  * @property {string[]} shopItems
  * @property {number} storeDiscount
  * @property {number} discount
@@ -75,6 +76,7 @@ function mapRank(rank, index) {
     iconFile: icon,
     costAmount: rank.requiredPoints || 0,
     storyDescription: rank.storyDescription || '',
+    didacticDescription: rank.educationalDescription || '',
     shopItems: (rank.uniqueStoreItems || []).map(normalizeShopItemId),
     storeDiscount: rank.globalDiscountValue ?? rank.storeDiscount ?? 0,
     discount: mapRankDiscount(rank),
@@ -138,7 +140,8 @@ const [error, setError] = useState(null);
       name: values.name,
       icon,
       requiredPoints: values.costAmount || 0,
-      storyDescription: values.storyDescription || '',
+      storyDescription: values.storyDescription ?? '',
+      educationalDescription: values.didacticDescription ?? '',
       discount: values.discount ?? DEFAULT_RANK_DISCOUNT,
       uniqueStoreItems: (values.shopItems || []).map(normalizeShopItemId),
     });
@@ -164,6 +167,7 @@ const [error, setError] = useState(null);
       icon: values.icon != null ? icon : rank.icon,
       requiredPoints: values.costAmount ?? rank.costAmount,
       storyDescription: values.storyDescription ?? rank.storyDescription,
+      educationalDescription: values.didacticDescription ?? rank.didacticDescription ?? '',
       discount: values.discount ?? rank.discount ?? 0,
       uniqueStoreItems: (values.shopItems ?? rank.shopItems ?? []).map(normalizeShopItemId),
     };

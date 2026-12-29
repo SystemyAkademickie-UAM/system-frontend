@@ -726,12 +726,14 @@ const ShopItemFormContent = forwardRef(function ShopItemFormContent({
         payload.imageRef = `${currentIcon}*${iconBackground}`;
       }
 
-      if (storyDescription.trim()) {
-        payload.storyDescription = storyDescription.trim();
+      const trimmedStory = storyDescription.trim();
+      if (editingItemId || trimmedStory) {
+        payload.storyDescription = trimmedStory;
       }
 
-      if (didacticDescription.trim()) {
-        payload.educationalDescription = didacticDescription.trim();
+      const trimmedDidactic = didacticDescription.trim();
+      if (editingItemId || trimmedDidactic) {
+        payload.educationalDescription = trimmedDidactic;
       }
 
       const categoryIds = categories.filter((c) => c.checked === 1).map((c) => c.id);

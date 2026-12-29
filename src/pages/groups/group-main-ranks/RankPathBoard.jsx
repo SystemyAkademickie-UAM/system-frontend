@@ -248,6 +248,7 @@ const studentProgressGradient = `linear-gradient(to bottom, ${RANK_GRADIENT_STAR
                 name={rank.name}
                 costAmount={rank.costAmount}
                 storyDescription={rank.storyDescription}
+                didacticDescription={rank.didacticDescription}
                 shopItems={rank.shopItems}
                 discountPercent={rank.discount ?? 0}
                 iconFile={rank.iconFile}

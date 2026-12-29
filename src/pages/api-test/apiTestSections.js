@@ -843,13 +843,13 @@ export const API_TEST_SECTIONS = [
       rewardAmount: payload.rewardAmount ?? '',
       rarity: typeof payload.rarity === 'string' ? payload.rarity : 'common',
     }),
-    requiredKeysForValues: () => ['name', 'icon', 'educationalDescription'],
+    requiredKeysForValues: () => ['name', 'icon'],
     fields: [
       { key: 'groupId', label: 'Group ID (public, URL path)', type: 'number' },
       { key: 'auth', label: 'auth (optional if cookie set)', type: 'textarea' },
       { key: 'name', label: 'name', type: 'text' },
       { key: 'icon', label: 'icon', type: 'text' },
-      { key: 'educationalDescription', label: 'educationalDescription', type: 'textarea' },
+      { key: 'educationalDescription', label: 'educationalDescription (optional)', type: 'textarea' },
       { key: 'storyDescription', label: 'storyDescription (optional)', type: 'textarea' },
       { key: 'rewardAmount', label: 'rewardAmount (optional)', type: 'number' },
       {

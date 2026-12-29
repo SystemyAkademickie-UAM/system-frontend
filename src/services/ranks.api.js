@@ -15,6 +15,7 @@ import { extractApiError } from './apiErrors.js';
  * @property {string | null} icon
  * @property {number} requiredPoints
  * @property {string | null} storyDescription
+ * @property {string | null} [educationalDescription]
  * @property {string | null} globalDiscountType
  * @property {number | null} globalDiscountValue
  * @property {string[] | null} uniqueStoreItems
@@ -83,6 +84,7 @@ export async function fetchGroupRanks(groupId) {
  * @param {string} rankData.icon
  * @param {number} rankData.requiredPoints
  * @param {string} [rankData.storyDescription]
+ * @param {string} [rankData.educationalDescription]
  * @param {number} [rankData.discount] — mapowane na globalDiscountType=percent
  * @param {string[]} [rankData.uniqueStoreItems]
  * @returns {Promise<{ ok: boolean, rank?: Rank, error?: string }>}

@@ -65,7 +65,7 @@ function CloseIcon({ className = '' }) {
 
 const STORYDESCLABEL__TEXTLABEL = {
   polish: 'Opis fabularny',
-  english: 'Story Description'
+  english: 'Story description'
 };
 
 const STORYDESCPLACEHOLDER__TEXTLABEL = {
@@ -75,7 +75,7 @@ const STORYDESCPLACEHOLDER__TEXTLABEL = {
 
 const EDUCDESCLABEL__TEXTLABEL = {
   polish: 'Opis dydaktyczny',
-  english: 'Didactic Description'
+  english: 'Didactic description'
 };
 
 const EDUCDESCPLACEHOLDER__TEXTLABEL = {

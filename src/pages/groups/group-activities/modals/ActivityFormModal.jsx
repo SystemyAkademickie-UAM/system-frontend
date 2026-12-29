@@ -68,16 +68,16 @@ export default function ActivityFormModal({
     english: 'e.g. 10',
   };
   const STORYDESCRIPTION__TEXTLABEL = {
-    polish: 'Opis fabularny*',
-    english: 'Story Description*',
+    polish: 'Opis fabularny',
+    english: 'Story description',
   };
   const STORYDESCRIPTIONPLACEHOLDER__TEXTLABEL = {
     polish: 'Krótki opis w kontekście fabuły kursu',
     english: 'Short description in the context of the course story',
   };
   const EDUCATIONALDESCRIPTION__TEXTLABEL = {
-    polish: 'Opis dydaktyczny*',
-    english: 'Educational Description*',
+    polish: 'Opis dydaktyczny',
+    english: 'Didactic description',
   };
   const EDUCATIONALDESCRIPTIONPLACEHOLDER__TEXTLABEL = {
     polish: 'Cele i wymagania edukacyjne',
@@ -118,10 +118,8 @@ const ISVISIBLE__TEXTLABEL = {
 
   const isValid = useMemo(() => (
     form.name.trim()
-    && form.description0.trim()
-    && form.description1.trim()
     && rewardValidation.valid
-  ), [form, rewardValidation.valid]);
+  ), [form.name, rewardValidation.valid]);
 
   const showRewardError = form.reward.trim() !== '' && !rewardValidation.valid;
 
