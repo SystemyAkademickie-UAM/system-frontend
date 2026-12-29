@@ -19,6 +19,7 @@ import { resolveRankIdFromTotalEarned } from '../../../utils/ranks/autoRankAssig
  * @property {number} costAmount
  * @property {string} costEmoji
  * @property {string} storyDescription
+ * @property {string} didacticDescription
  * @property {string[]} shopItems
  * @property {number} storeDiscount
  * @property {number} discount
@@ -72,6 +73,7 @@ export function mapRankForPath(rank, index) {
     iconFile: icon,
     costAmount: rank.requiredPoints ?? 0,
     storyDescription: rank.storyDescription || '',
+    didacticDescription: rank.educationalDescription || '',
     shopItems: rank.uniqueStoreItems || [],
     storeDiscount: rank.globalDiscountValue ?? rank.storeDiscount ?? 0,
     discount: mapRankDiscountValue(rank),

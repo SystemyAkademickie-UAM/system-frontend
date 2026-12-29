@@ -50,7 +50,7 @@ export default function BadgeMini({
   const isSelected = selected !== undefined ? selected : internalSelected;
   const config = getBadgeRarityConfig(rarity);
 
-const canPreview = previewOnHover && storyDescription && didacticDescription;
+const canPreview = previewOnHover;
 
   const toggleSelected = () => {
     const next = !isSelected;

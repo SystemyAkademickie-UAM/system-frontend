@@ -84,11 +84,23 @@
   padding-right: 24px;
 }
 
+.maq-rank__columns--no-descriptions {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.maq-rank__descriptions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
 .maq-rank__section {
   display: flex;
   flex-direction: column;
   gap: 7px;
   min-width: 0;
+  text-align: left;
 }
 
 .maq-rank__label {

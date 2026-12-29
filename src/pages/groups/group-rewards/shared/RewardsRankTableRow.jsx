@@ -80,6 +80,7 @@ const colorStyle = resolvedColor ? { '--row-color': resolvedColor } : undefined;
               name={row.name}
               costAmount={row.costAmount}
               storyDescription={row.storyDescription}
+              didacticDescription={row.didacticDescription}
               shopItems={row.shopItems ?? []}
               discountPercent={row.discount ?? 0}
               iconFile={row.iconFile}

@@ -100,8 +100,8 @@ export default function BadgeTreasuryCard({
         <Badge
           rarity={badge.rarity}
           name={badge.name}
-          storyDescription={badge.storyDescription || '—'}
-          didacticDescription={badge.didacticDescription || '—'}
+          storyDescription={badge.storyDescription || ''}
+          didacticDescription={badge.didacticDescription || ''}
           rewardAmount={badge.rewardAmount ?? 0}
           iconFile={badge.iconFile}
           showEarnedAt={false}

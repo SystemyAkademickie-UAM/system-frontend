@@ -154,9 +154,14 @@ const COLDISCOUNT__TEXTLABEL = {
   english: 'Discount'
 };
 
-const COLSTATUS__TEXTLABEL = {
-  polish: 'Status fabularny',
-  english: 'Story status'
+const COLSTORY__TEXTLABEL = {
+  polish: 'Opis fabularny',
+  english: 'Story description'
+};
+
+const COLDIDACTIC__TEXTLABEL = {
+  polish: 'Opis dydaktyczny',
+  english: 'Didactic description'
 };
 
 const COLSHOPITEMS__TEXTLABEL = {
@@ -275,14 +280,27 @@ const [LANGUAGE] = useState(READLANGUAGECOOKIE);
     },
     {
       key: 'storyDescription',
-      label: COLSTATUS__TEXTLABEL[LANGUAGE],
+      label: COLSTORY__TEXTLABEL[LANGUAGE],
       sort: 'text',
-      width: '240px',
+      width: '220px',
       cellClassName: 'rewards-table__cell--truncate',
       hiddenBelow: 768,
       render: (rank) => (
         <span className="rewards-table__cell-text" title={rank.storyDescription}>
-          <em>{rank.storyDescription}</em>
+          {rank.storyDescription ? <em>{rank.storyDescription}</em> : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'didacticDescription',
+      label: COLDIDACTIC__TEXTLABEL[LANGUAGE],
+      sort: 'text',
+      width: '220px',
+      cellClassName: 'rewards-table__cell--truncate',
+      hiddenBelow: 768,
+      render: (rank) => (
+        <span className="rewards-table__cell-text" title={rank.didacticDescription}>
+          {rank.didacticDescription || '—'}
         </span>
       ),
     },
@@ -573,7 +591,8 @@ const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
             value: searchQuery,
             filter: (rank, query) => (
               rank.name.toLowerCase().includes(query)
-              || rank.storyDescription.toLowerCase().includes(query)
+              || (rank.storyDescription || '').toLowerCase().includes(query)
+              || (rank.didacticDescription || '').toLowerCase().includes(query)
               || String(rank.discount ?? '').includes(query)
               || resolveShopItemNames(rank.shopItems).some((item) => item.toLowerCase().includes(query))
               || (rank.shopItems || []).some((item) => item.toLowerCase().includes(query))

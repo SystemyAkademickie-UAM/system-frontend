@@ -617,28 +617,28 @@ const { symbol: livesSymbol } = useGroupLives();
 
         </header>
 
-        {(storyDescription || didacticDescription || !isPreview) ? (
+        {(storyDescription?.trim() || didacticDescription?.trim()) ? (
           <div className="maq-product-card__descriptions">
-            {(storyDescription || !isPreview) ? (
+            {storyDescription?.trim() ? (
               <div className="maq-product-card__section">
                 <span className="maq-product-card__section-label">{STORYDESCRIPTION__TEXTLABEL[LANGUAGE]}</span>
                 <p
                   className="maq-product-card__story-text"
-                  title={isPreview ? undefined : storyDescription || undefined}
+                  title={isPreview ? undefined : storyDescription.trim()}
                 >
-                  {storyDescription || '\u00A0'}
+                  {storyDescription.trim()}
                 </p>
               </div>
             ) : null}
 
-            {(didacticDescription || !isPreview) ? (
+            {didacticDescription?.trim() ? (
               <div className="maq-product-card__section">
                 <span className="maq-product-card__section-label">{DIDACTICDESCRIPTION__TEXTLABEL[LANGUAGE]}</span>
                 <p
                   className="maq-product-card__didactic-text"
-                  title={isPreview ? undefined : didacticDescription || undefined}
+                  title={isPreview ? undefined : didacticDescription.trim()}
                 >
-                  {didacticDescription || '\u00A0'}
+                  {didacticDescription.trim()}
                 </p>
               </div>
             ) : null}

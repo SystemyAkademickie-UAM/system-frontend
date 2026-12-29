@@ -91,4 +91,25 @@ describe('Badge — secret badge rendering', () => {
     expect(text).toContain('Odkryty opis dydaktyczny');
     expect(container.querySelector('[data-testid="currency-display"]')?.textContent).toBe('250');
   });
+
+  it('omits empty description sections when story and didactic descriptions are blank', () => {
+    act(() => {
+      root.render(
+        createElement(Badge, {
+          rarity: BADGE_RARITY.common,
+          name: 'Minimalna odznaka',
+          iconFile: '⭐',
+          storyDescription: '',
+          didacticDescription: '',
+          rewardAmount: 15,
+        }),
+      );
+    });
+
+    const text = container.textContent ?? '';
+    expect(text).toContain('Minimalna odznaka');
+    expect(text).not.toContain('Opis fabularny');
+    expect(text).not.toContain('Opis dydaktyczny');
+    expect(container.querySelector('.maq-badge__descriptions')).toBeNull();
+  });
 });

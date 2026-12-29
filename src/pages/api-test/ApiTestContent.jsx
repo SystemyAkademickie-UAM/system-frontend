@@ -74,7 +74,7 @@ const ranksPath = `/groups/${groupId}/ranks`;
       <EndpointCard
         method="POST"
         path={badgesPath}
-        description="Tworzy nową odznakę (badge) w kontekście grupy. Wymaga: name, icon, educationalDescription. Opcjonalne: storyDescription, rewardAmount."
+        description="Tworzy nową odznakę (badge) w kontekście grupy. Wymaga: name, icon. Opcjonalne: educationalDescription, storyDescription, rewardAmount."
         payload={BADGE_PAYLOAD}
       />
 

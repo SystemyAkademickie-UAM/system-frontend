@@ -15,12 +15,12 @@ import './Badge.css';
 // === STAŁE I ETYKIETY JĘZYKOWE ===
 const STORYDESCRIPTION__TEXTLABEL = {
   polish: 'Opis fabularny',
-  english: 'Story Description',
+  english: 'Story description',
 };
 
 const DIDACTICDESCRIPTIONL__TEXTLABEL = {
   polish: 'Opis dydaktyczny',
-  english: 'Didactic Description',
+  english: 'Didactic description',
 };
 
 const REWARD__TEXTLABEL = {
@@ -77,6 +77,9 @@ export default function Badge({
   const config = getBadgeRarityConfig(rarity);
 
   const showDate = showEarnedAt && Boolean(earnedAt);
+  const resolvedStoryDescription = typeof storyDescription === 'string' ? storyDescription.trim() : '';
+  const resolvedDidacticDescription = typeof didacticDescription === 'string' ? didacticDescription.trim() : '';
+  const hasDescriptions = Boolean(resolvedStoryDescription || resolvedDidacticDescription);
 
   if (isSecretHidden) {
     return (
@@ -131,17 +134,23 @@ export default function Badge({
           ) : null}
         </header>
 
-        <div className="maq-badge__descriptions">
-          <div className="maq-badge__section">
-            <span className="maq-badge__section-label">{STORYDESCRIPTION__TEXTLABEL[LANGUAGE]}</span>
-            <p className="maq-badge__story-text">{storyDescription}</p>
-          </div>
+        {hasDescriptions ? (
+          <div className="maq-badge__descriptions">
+            {resolvedStoryDescription ? (
+              <div className="maq-badge__section">
+                <span className="maq-badge__section-label">{STORYDESCRIPTION__TEXTLABEL[LANGUAGE]}</span>
+                <p className="maq-badge__story-text">{resolvedStoryDescription}</p>
+              </div>
+            ) : null}
 
-          <div className="maq-badge__section">
-            <span className="maq-badge__section-label">{DIDACTICDESCRIPTIONL__TEXTLABEL[LANGUAGE]}</span>
-            <p className="maq-badge__didactic-text">{didacticDescription}</p>
+            {resolvedDidacticDescription ? (
+              <div className="maq-badge__section">
+                <span className="maq-badge__section-label">{DIDACTICDESCRIPTIONL__TEXTLABEL[LANGUAGE]}</span>
+                <p className="maq-badge__didactic-text">{resolvedDidacticDescription}</p>
+              </div>
+            ) : null}
           </div>
-        </div>
+        ) : null}
       </div>
 
       <footer className="maq-badge__reward">

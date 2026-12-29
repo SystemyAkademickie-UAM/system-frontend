@@ -65,11 +65,11 @@ function StageIsland({
   };
   const STORY__TEXTLABEL = {
     polish: 'Opis fabularny',
-    english: 'Story Description',
+    english: 'Story description',
   };
   const EDUCATIONAL__TEXTLABEL = {
     polish: 'Opis dydaktyczny',
-    english: 'Educational Description',
+    english: 'Didactic description',
   };
   const REWARD__TEXTLABEL = {
     polish: 'Nagroda',

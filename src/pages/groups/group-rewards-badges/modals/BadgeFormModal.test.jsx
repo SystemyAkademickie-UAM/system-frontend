@@ -146,4 +146,36 @@ describe('BadgeFormModal — visibility dropdown', () => {
     });
     expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isPublished: false, isSecret: false }));
   });
+
+  it('renders description labels without asterisks and allows creating a badge without descriptions', () => {
+    const onConfirm = vi.fn();
+
+    act(() => {
+      root.render(createElement(BadgeFormModal, { isOpen: true, onClose: vi.fn(), onConfirm }));
+    });
+
+    const storyLabel = container.querySelector('label[for="badge-story"]')?.textContent;
+    const didacticLabel = container.querySelector('label[for="badge-edu"]')?.textContent;
+    expect(storyLabel).toBe('Opis fabularny');
+    expect(didacticLabel).toBe('Opis dydaktyczny');
+
+    act(() => {
+      setInputValue(container.querySelector('#badge-name'), 'Odznaka minimalna');
+      setInputValue(container.querySelector('#badge-reward'), '10');
+    });
+
+    const confirmBtn = container.querySelector('[data-testid="confirm-btn"]');
+    expect(confirmBtn.disabled).toBe(false);
+
+    act(() => {
+      confirmBtn.click();
+    });
+
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
+      name: 'Odznaka minimalna',
+      rewardAmount: 10,
+      storyDescription: '',
+      didacticDescription: '',
+    }));
+  });
 });
