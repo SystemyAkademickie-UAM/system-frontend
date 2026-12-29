@@ -4,7 +4,7 @@
  */
 
 // === IMPORTY I KONFIGURACJA KLIENTA API ===
-import { getJson, patchJson, postJson, deleteJson } from './api-client.js';
+import { getJson, patchJson, postJson, putJson, deleteJson } from './api-client.js';
 import { getAssetUrl } from '../constants/api.constants.js';
 import { buildDriveBannerUrl } from '../constants/drive.constants.js';
 
@@ -24,6 +24,7 @@ const GROUP_RESPONSE_NOT_AUTHORIZED = 1;
  * @property {string | null} [imageRef] - Raw image_ref from backend
  * @property {string | null} description - Group description
  * @property {boolean} [isMine] - Whether the user has access to this group
+ * @property {boolean} [isHidden] - Whether the user hid this group on their personal list
  */
 
 /**
@@ -44,6 +45,7 @@ function mapBackendGroup(backendGroup, options = {}) {
     bannerUrl: buildDriveBannerUrl(imageRef),
     description: backendGroup.description || null,
     isMine: options.isMine,
+    isHidden: Boolean(backendGroup.isHidden),
     shopOpensAt: backendGroup.shopOpensAt ?? null,
     rankShowMemberAvatars: backendGroup.rankShowMemberAvatars !== false,
   };
@@ -198,6 +200,27 @@ export async function deleteGroup(groupId) {
     return { ok: false, error: typeof result.data === 'object' && result.data?.message ? String(result.data.message) : 'Nie udało się usunąć grupy' };
   }
   return { ok: true };
+}
+
+/**
+ * Ukrywa lub odkrywa grupę na liście zalogowanej osoby prowadzącej lub studiującej.
+ * PUT /groups/:groupId/hidden
+ *
+ * @param {string | number} groupId
+ * @param {boolean} hidden
+ * @returns {Promise<{ ok: boolean, isHidden?: boolean, error?: string }>}
+ */
+export async function setGroupHidden(groupId, hidden) {
+  const result = await putJson(`/groups/${groupId}/hidden`, { hidden: Boolean(hidden) });
+  if (!result.ok) {
+    const errorMessage =
+      typeof result.data === 'object' && result.data !== null && 'message' in result.data
+        ? String(result.data.message)
+        : '';
+    return { ok: false, error: errorMessage };
+  }
+  const data = /** @type {{ isHidden?: boolean } | null} */ (result.data);
+  return { ok: true, isHidden: Boolean(data?.isHidden ?? hidden) };
 }
 
 /**

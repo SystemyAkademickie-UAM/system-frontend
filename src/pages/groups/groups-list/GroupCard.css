@@ -187,18 +187,24 @@
   border: none;
   border-radius: 6px;
   color: var(--color-text-primary);
-  font-size: 0.875rem;
+  font-family: var(--font-family-app);
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.12s ease;
 }
 
-.group-card__menu-item:hover {
+.group-card__menu-item:hover:not(:disabled) {
   background: var(--color-bg-surface);
 }
 
+.group-card__menu-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .group-card__menu-item--danger {
-  color: #ef4444;
+  color: var(--color-input-error-border);
 }
 
 .group-card__menu-item--danger:hover {
