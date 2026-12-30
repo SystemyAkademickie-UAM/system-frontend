@@ -4,31 +4,13 @@
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
-import { useState } from 'react';
-import AppSectionPage from '../../components/page/AppSectionPage.jsx';
-import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
-
-// === STAŁE I ETYKIETY JĘZYKOWE ===
-const PAGETITLE__TEXTLABEL = {
-  polish: 'Zarządzanie kursami',
-
-english: 'Course Management'
-};
-
-const PAGEDDESCRIPTION__TEXTLABEL = {
-  polish: 'Przeglądaj kursy, szablony grup i konfiguracje grywalizacji w organizacji.',
-  english: 'Browse courses, group templates, and gamification configurations in your organization.'
-};
+import CourseManagementContentContent from './CourseManagementContentContent.jsx';
 
 // === GŁÓWNY KOMPONENT WIDOKU ===
 export default function CourseManagementContent() {
 
-const [LANGUAGE] = useState(READLANGUAGECOOKIE);
-
+  // === RENDEROWANIE WIDOKU ===
   return (
-    <AppSectionPage
-      title={PAGETITLE__TEXTLABEL[LANGUAGE]}
-      description={PAGEDDESCRIPTION__TEXTLABEL[LANGUAGE]}
-    />
+    <CourseManagementContentContent />
   );
 }
