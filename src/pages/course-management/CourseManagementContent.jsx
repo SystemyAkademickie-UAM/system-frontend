@@ -1,23 +1,16 @@
 /**
- * @file StatisticsContent.jsx
- * @description Główny komponent widoku strony dla obszaru StatisticsContent.
+ * @file CourseManagementContent.jsx
+ * @description Główny komponent widoku strony dla obszaru CourseManagementContent.
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
-import StatisticsContentContent from './StatisticsContentContent.jsx';
+import CourseManagementContentContent from './CourseManagementContentContent.jsx';
 
-// === ZBIERANIE STATYSTYK (OSOBA NADZORUJĄCA / ADMINISTRUJĄCA: /statistics) ===
-/**
- * Rola: Osoba nadzorująca (statystyki globalne organizacji) oraz Osoba administrująca (statystyki własnej organizacji).
- * Ścieżka: /statistics.
- * Uprawnienia:
- * - Osoba nadzorująca: agregacja i zbieranie wskaźników w przekroju wszystkich organizacji
- * - Osoba administrująca: analityka logowań, aktywności grup i postępów w obrębie organizacji
- */
-export default function StatisticsContent() {
+// === GŁÓWNY KOMPONENT WIDOKU ===
+export default function CourseManagementContent() {
 
   // === RENDEROWANIE WIDOKU ===
   return (
-    <StatisticsContentContent />
+    <CourseManagementContentContent />
   );
 }
