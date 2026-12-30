@@ -38,6 +38,7 @@ import { LECTURER_SORT_OPTIONS, TREASURY_SORT } from '../group-main-badges/badge
 import BadgeFormModal from './modals/BadgeFormModal.jsx';
 import BadgeGiveModal from './modals/BadgeGiveModal.jsx';
 import BadgeDeleteModal from './modals/BadgeDeleteModal.jsx';
+import RaritiesManager from './modals/RaritiesManager.jsx';
 import RewardsBulkVisibilityButton from '../group-rewards/shared/RewardsBulkVisibilityButton.jsx';
 import GroupPeerProgressModal from '../group-shared/GroupPeerProgressModal/GroupPeerProgressModal.jsx';
 import { useGroupRankPathSettings } from '../../../hooks/groups/useGroupShopSchedule.js';
@@ -52,6 +53,11 @@ const CREATENEWBADGE__TEXTLABEL = {
 const SETTINGSBUTTON__TEXTLABEL = {
   polish: 'Ustawienia',
   english: 'Settings'
+};
+
+const RARITIESBUTTON__TEXTLABEL = {
+  polish: 'Rzadkości',
+  english: 'Rarities'
 };
 
 const LOADINBADGES__TEXTLABEL = {
@@ -310,7 +316,7 @@ const BADGE_COLUMNS = [
     hiddenBelow: 768,
     render: (badge) => (
       <span className="rewards-table__cell-text" title={badge.storyDescription}>
-        {badge.storyDescription ? <em>{badge.storyDescription}</em> : '—'}
+        <em>{badge.storyDescription}</em>
       </span>
     ),
   },
@@ -323,7 +329,7 @@ const BADGE_COLUMNS = [
     hiddenBelow: 768,
     render: (badge) => (
       <span className="rewards-table__cell-text" title={badge.didacticDescription}>
-        {badge.didacticDescription || '—'}
+        {badge.didacticDescription}
       </span>
     ),
   },
@@ -369,6 +375,7 @@ export default function RewardsBadgesContent() {
   const [bulkVisibilityLoading, setBulkVisibilityLoading] = useState(false);
 
 const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [isRaritiesModalOpen, setRaritiesModalOpen] = useState(false);
 
   const openModal = useCallback((type, badge = null) => {
     setActiveModal({ type, badge });
@@ -575,6 +582,15 @@ const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
                 variant="secondary"
                 size="md"
                 className="rewards-page__settings-btn"
+                onClick={() => setRaritiesModalOpen(true)}
+              >
+                {RARITIESBUTTON__TEXTLABEL[LANGUAGE]}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                className="rewards-page__settings-btn"
                 onClick={() => setSettingsModalOpen(true)}
               >
                 {SETTINGSBUTTON__TEXTLABEL[LANGUAGE]}
@@ -697,6 +713,11 @@ const [isSettingsModalOpen, setSettingsModalOpen] = useState(false);
         onSave={handleSaveMemberAvatars}
         onClose={() => setSettingsModalOpen(false)}
         LANGUAGE={LANGUAGE}
+      />
+      <RaritiesManager
+        isOpen={isRaritiesModalOpen}
+        groupId={groupId}
+        onClose={() => setRaritiesModalOpen(false)}
       />
     </SectionPageLayout>
   );
