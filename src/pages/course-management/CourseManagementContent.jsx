@@ -1,34 +1,23 @@
 /**
- * @file CourseManagementContent.jsx
- * @description Główny komponent widoku strony dla obszaru CourseManagementContent.
+ * @file StatisticsContent.jsx
+ * @description Główny komponent widoku strony dla obszaru StatisticsContent.
  */
 
 // === IMPORTY I ZALEŻNOŚCI ===
-import { useState } from 'react';
-import AppSectionPage from '../../components/page/AppSectionPage.jsx';
-import { READLANGUAGECOOKIE } from '../../utils/LANGUAGECOOKIE.js';
+import StatisticsContentContent from './StatisticsContentContent.jsx';
 
-// === STAŁE I ETYKIETY JĘZYKOWE ===
-const PAGETITLE__TEXTLABEL = {
-  polish: 'Zarządzanie kursami',
+// === ZBIERANIE STATYSTYK (OSOBA NADZORUJĄCA / ADMINISTRUJĄCA: /statistics) ===
+/**
+ * Rola: Osoba nadzorująca (statystyki globalne organizacji) oraz Osoba administrująca (statystyki własnej organizacji).
+ * Ścieżka: /statistics.
+ * Uprawnienia:
+ * - Osoba nadzorująca: agregacja i zbieranie wskaźników w przekroju wszystkich organizacji
+ * - Osoba administrująca: analityka logowań, aktywności grup i postępów w obrębie organizacji
+ */
+export default function StatisticsContent() {
 
-english: 'Course Management'
-};
-
-const PAGEDDESCRIPTION__TEXTLABEL = {
-  polish: 'Przeglądaj kursy, szablony grup i konfiguracje grywalizacji w organizacji.',
-  english: 'Browse courses, group templates, and gamification configurations in your organization.'
-};
-
-// === GŁÓWNY KOMPONENT WIDOKU ===
-export default function CourseManagementContent() {
-
-const [LANGUAGE] = useState(READLANGUAGECOOKIE);
-
+  // === RENDEROWANIE WIDOKU ===
   return (
-    <AppSectionPage
-      title={PAGETITLE__TEXTLABEL[LANGUAGE]}
-      description={PAGEDDESCRIPTION__TEXTLABEL[LANGUAGE]}
-    />
+    <StatisticsContentContent />
   );
 }
